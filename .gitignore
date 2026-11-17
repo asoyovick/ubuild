@@ -1,14 +1,14 @@
 # dependencies
-node_modules/
+**/node_modules/
 .pnp/
 .pnp.js
 
 # next.js
-.next/
+**/.next/
 out/
 
 # production
-build/
+**/build/
 
 # debug
 npm-debug.log*
@@ -18,14 +18,27 @@ yarn-error.log*
 # local env files
 .env*.local
 .env
+.env*.bak
+**/.env*.bak
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
+**/next-env.d.ts
 
-# local data store (development)
+# agent rules
+AGENTS.md
+CLAUDE.md
+
+# legacy JSON data and local SQLite database
 data/*.json
 !data/.gitkeep
+backend/data/
+backend/bin/
+backend/api
+backend/import-json
+*.db
+*.db-shm
+*.db-wal
