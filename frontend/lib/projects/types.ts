@@ -19,6 +19,43 @@ export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
   SUPPLIER: "Supplier",
 };
 
+export type AccountType = "PROJECT_OWNER" | "PROFESSIONAL";
+
+export type ProfessionalCategory =
+  | "ARCHITECT"
+  | "ENGINEER"
+  | "QUANTITY_SURVEYOR"
+  | "CONTRACTOR"
+  | "SITE_SUPERVISOR"
+  | "INTERIOR_DESIGNER"
+  | "ELECTRICIAN"
+  | "PLUMBER"
+  | "OTHER_PROFESSIONAL";
+
+export const PROFESSIONAL_CATEGORIES: ProfessionalCategory[] = [
+  "ARCHITECT",
+  "ENGINEER",
+  "QUANTITY_SURVEYOR",
+  "CONTRACTOR",
+  "SITE_SUPERVISOR",
+  "INTERIOR_DESIGNER",
+  "ELECTRICIAN",
+  "PLUMBER",
+  "OTHER_PROFESSIONAL",
+];
+
+export const PROFESSIONAL_CATEGORY_LABELS: Record<ProfessionalCategory, string> = {
+  ARCHITECT: "Architect",
+  ENGINEER: "Engineer",
+  QUANTITY_SURVEYOR: "Quantity Surveyor",
+  CONTRACTOR: "Contractor",
+  SITE_SUPERVISOR: "Site Supervisor",
+  INTERIOR_DESIGNER: "Interior Designer",
+  ELECTRICIAN: "Electrician",
+  PLUMBER: "Plumber",
+  OTHER_PROFESSIONAL: "Other Construction Professional",
+};
+
 export type MembershipStatus = "ACTIVE" | "PENDING" | "REMOVED";
 
 export interface Project {

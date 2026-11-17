@@ -5,7 +5,7 @@ import {
   removeSession,
   addSession,
 } from "@/lib/store";
-import type { ProjectRole } from "@/lib/projects/types";
+import type { AccountType, ProjectRole } from "@/lib/projects/types";
 import { backendJSON } from "@/lib/backend-api";
 
 const scryptAsync = promisify(scrypt);
@@ -35,7 +35,8 @@ export interface SessionUser {
   id: string;
   name: string;
   email: string;
-  profileRole: ProjectRole | null;
+  accountType: AccountType;
+  profileRole: ProjectRole | string | null;
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {

@@ -95,6 +95,7 @@ func migrationFiles(dialect string) []string {
 		"002_ubuild.sql",
 		"003_ubuild.sql",
 		"004_ubuild_integration.sql",
+		"005_account_types.sql",
 	}
 	files := make([]string, 0, len(names))
 	for _, name := range names {

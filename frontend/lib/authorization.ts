@@ -3,7 +3,7 @@ import {
   consumePasswordReset as consumePasswordResetRecord,
   PROJECT_ROLE_LABELS,
 } from "@/lib/projects/store";
-import type { ProjectRole } from "@/lib/projects/types";
+import type { AccountType, ProjectRole } from "@/lib/projects/types";
 import { getSessionUser, hashPassword } from "@/lib/auth";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -21,6 +21,18 @@ export async function requireAuthenticatedUser() {
     redirect("/login");
   }
   return user;
+}
+
+export async function requireAccountType(accountType: AccountType) {
+  const user = await requireAuthenticatedUser();
+  if (user.accountType !== accountType) {
+    redirect(user.accountType === "PROJECT_OWNER" ? "/owner/dashboard" : "/professional/dashboard");
+  }
+  return user;
+}
+
+export function dashboardPathFor(user: { accountType: AccountType }) {
+  return user.accountType === "PROJECT_OWNER" ? "/owner/dashboard" : "/professional/dashboard";
 }
 
 export function membershipLabel(role: ProjectRole): string {

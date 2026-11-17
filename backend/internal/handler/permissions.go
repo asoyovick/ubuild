@@ -95,7 +95,7 @@ func permissionsFor(role string) []string {
 }
 
 func validRole(role string) bool {
-	return roles[role]
+	return projectRoles[role]
 }
 
 func validTaskStatus(status string) bool {
