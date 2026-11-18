@@ -86,8 +86,7 @@ func (a *API) providers() *service.ProviderService {
 // --- Professional marketplace -------------------------------------------------
 
 func (a *API) listProfessionals(w http.ResponseWriter, r *http.Request) {
-	if _, err := a.currentUser(r); err != nil {
-		writeError(w, http.StatusUnauthorized, "Authentication required.")
+	if _, ok := a.requireAccountType(w, r, "PROJECT_OWNER"); !ok {
 		return
 	}
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
@@ -120,9 +119,8 @@ func (a *API) getProfessional(w http.ResponseWriter, r *http.Request) {
 // saveProfessionalProfile lets the signed-in user describe the professional
 // services they offer. It is information only and grants no project access.
 func (a *API) saveProfessionalProfile(w http.ResponseWriter, r *http.Request) {
-	u, err := a.currentUser(r)
-	if err != nil {
-		writeError(w, http.StatusUnauthorized, "Authentication required.")
+	u, ok := a.requireAccountType(w, r, "PROFESSIONAL")
+	if !ok {
 		return
 	}
 	var in struct {
@@ -148,8 +146,7 @@ func (a *API) saveProfessionalProfile(w http.ResponseWriter, r *http.Request) {
 // recommendProfessionals returns a suitability ranking for a stage and scope.
 // The ranking is advisory: it approves nothing and releases nothing.
 func (a *API) recommendProfessionals(w http.ResponseWriter, r *http.Request) {
-	if _, err := a.currentUser(r); err != nil {
-		writeError(w, http.StatusUnauthorized, "Authentication required.")
+	if _, ok := a.requireAccountType(w, r, "PROJECT_OWNER"); !ok {
 		return
 	}
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))

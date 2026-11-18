@@ -181,10 +181,11 @@ func (a *API) listProjectOpportunities(w http.ResponseWriter, r *http.Request) {
 // listOpenOpportunities is the marketplace listing any signed-in professional
 // can browse.
 func (a *API) listOpenOpportunities(w http.ResponseWriter, r *http.Request) {
-	if _, err := a.currentUser(r); err != nil {
-		writeError(w, http.StatusUnauthorized, "Authentication required.")
+	u, ok := a.requireAccountType(w, r, "PROFESSIONAL")
+	if !ok {
 		return
 	}
+	_ = u
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
 	items, err := a.opportunities().Open(r.URL.Query().Get("stage"), r.URL.Query().Get("q"), limit)
 	if err != nil {
@@ -225,9 +226,8 @@ func (a *API) getOpportunity(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) applyToOpportunity(w http.ResponseWriter, r *http.Request) {
-	u, err := a.currentUser(r)
-	if err != nil {
-		writeError(w, http.StatusUnauthorized, "Authentication required.")
+	u, ok := a.requireAccountType(w, r, "PROFESSIONAL")
+	if !ok {
 		return
 	}
 	var in struct {
@@ -247,9 +247,8 @@ func (a *API) applyToOpportunity(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) listMyApplications(w http.ResponseWriter, r *http.Request) {
-	u, err := a.currentUser(r)
-	if err != nil {
-		writeError(w, http.StatusUnauthorized, "Authentication required.")
+	u, ok := a.requireAccountType(w, r, "PROFESSIONAL")
+	if !ok {
 		return
 	}
 	items, err := a.opportunities().MyApplications(u.ID)
@@ -314,9 +313,8 @@ func (a *API) closeOpportunity(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) withdrawApplication(w http.ResponseWriter, r *http.Request) {
-	u, err := a.currentUser(r)
-	if err != nil {
-		writeError(w, http.StatusUnauthorized, "Authentication required.")
+	u, ok := a.requireAccountType(w, r, "PROFESSIONAL")
+	if !ok {
 		return
 	}
 	application, err := a.opportunities().Withdraw(r.PathValue("applicationId"), u.ID)

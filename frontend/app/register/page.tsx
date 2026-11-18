@@ -6,13 +6,19 @@ import Link from "next/link";
 import { AuthLayout } from "@/components/ui/AuthLayout";
 import { Button } from "@/components/ui/Button";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
-import { PROJECT_ROLES, PROJECT_ROLE_LABELS, type ProjectRole } from "@/lib/projects/types";
+import {
+  PROFESSIONAL_CATEGORIES,
+  PROFESSIONAL_CATEGORY_LABELS,
+  type AccountType,
+  type ProfessionalCategory,
+} from "@/lib/projects/types";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const [accountType, setAccountType] = useState<AccountType>("PROJECT_OWNER");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<ProjectRole | "">("");
+  const [professionalCategory, setProfessionalCategory] = useState<ProfessionalCategory | "">("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -34,8 +40,8 @@ export default function RegisterPage() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       localErrors.email = "Please enter a valid email address.";
     }
-    if (!role || !PROJECT_ROLES.includes(role)) {
-      localErrors.role = "Choose a role from the list.";
+    if (accountType === "PROFESSIONAL" && !professionalCategory) {
+      localErrors.professionalCategory = "Choose a professional category from the list.";
     }
     if (password.length < 8) {
       localErrors.password = "Choose a password of at least 8 characters.";
@@ -59,7 +65,8 @@ export default function RegisterPage() {
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim().toLowerCase(),
-          role,
+          accountType,
+          ...(accountType === "PROFESSIONAL" ? { professionalCategory } : {}),
           password,
           confirmPassword,
         }),
@@ -82,7 +89,8 @@ export default function RegisterPage() {
       return;
     }
 
-    router.push("/dashboard");
+    const type = data?.user?.accountType as AccountType | undefined;
+    router.push(type === "PROFESSIONAL" ? "/professional/dashboard" : "/owner/dashboard");
     router.refresh();
   }
 
@@ -108,6 +116,42 @@ export default function RegisterPage() {
     >
       <form onSubmit={handleSubmit} noValidate>
         <div className="space-y-5">
+          <div>
+            <span className="mb-1.5 block text-sm font-semibold text-ink">Account type</span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => { setAccountType("PROJECT_OWNER"); setProfessionalCategory(""); }}
+                className={`rounded-md border px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  accountType === "PROJECT_OWNER"
+                    ? "border-primary bg-primary/10 text-navy"
+                    : "border-navy/20 bg-white text-ink/70 hover:border-navy/40"
+                }`}
+                aria-pressed={accountType === "PROJECT_OWNER"}
+              >
+                Project Owner
+              </button>
+              <button
+                type="button"
+                onClick={() => setAccountType("PROFESSIONAL")}
+                className={`rounded-md border px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  accountType === "PROFESSIONAL"
+                    ? "border-primary bg-primary/10 text-navy"
+                    : "border-navy/20 bg-white text-ink/70 hover:border-navy/40"
+                }`}
+                aria-pressed={accountType === "PROFESSIONAL"}
+              >
+                Professional
+              </button>
+            </div>
+            {errors.accountType && (
+              <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600" role="alert">
+                <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                {errors.accountType}
+              </p>
+            )}
+          </div>
+
           <div>
             <label htmlFor="register-name" className="mb-1.5 block text-sm font-semibold text-ink">
               Full name
@@ -156,32 +200,34 @@ export default function RegisterPage() {
             )}
           </div>
 
-          <div>
-            <label htmlFor="register-role" className="mb-1.5 block text-sm font-semibold text-ink">
-              Role
-            </label>
-            <select
-              id="register-role"
-              name="role"
-              value={role}
-              onChange={(e) => setRole(e.target.value as ProjectRole | "")}
-              className={inputClass("role")}
-              aria-invalid={Boolean(errors.role)}
-              aria-describedby={errors.role ? "register-role-error" : undefined}
-              required
-            >
-              <option value="">Select your role</option>
-              {PROJECT_ROLES.map((option) => (
-                <option key={option} value={option}>{PROJECT_ROLE_LABELS[option]}</option>
-              ))}
-            </select>
-            {errors.role && (
-              <p id="register-role-error" className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600" role="alert">
-                <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                {errors.role}
-              </p>
-            )}
-          </div>
+          {accountType === "PROFESSIONAL" && (
+            <div>
+              <label htmlFor="register-category" className="mb-1.5 block text-sm font-semibold text-ink">
+                Professional category
+              </label>
+              <select
+                id="register-category"
+                name="professionalCategory"
+                value={professionalCategory}
+                onChange={(e) => setProfessionalCategory(e.target.value as ProfessionalCategory | "")}
+                className={inputClass("professionalCategory")}
+                aria-invalid={Boolean(errors.professionalCategory)}
+                aria-describedby={errors.professionalCategory ? "register-category-error" : undefined}
+                required
+              >
+                <option value="">Select your professional category</option>
+                {PROFESSIONAL_CATEGORIES.map((option) => (
+                  <option key={option} value={option}>{PROFESSIONAL_CATEGORY_LABELS[option]}</option>
+                ))}
+              </select>
+              {errors.professionalCategory && (
+                <p id="register-category-error" className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600" role="alert">
+                  <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  {errors.professionalCategory}
+                </p>
+              )}
+            </div>
+          )}
 
           <div>
             <label htmlFor="register-password" className="mb-1.5 block text-sm font-semibold text-ink">

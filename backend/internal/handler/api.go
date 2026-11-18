@@ -24,7 +24,18 @@ import (
 
 const sessionCookie = "ubuild_session"
 
-var roles = map[string]bool{"OWNER": true, "COORDINATOR": true, "ARCHITECT": true, "ENGINEER": true, "QUANTITY_SURVEYOR": true, "SITE_SUPERVISOR": true, "CONTRACTOR": true, "SUPPLIER": true}
+var projectRoles = map[string]bool{"OWNER": true, "COORDINATOR": true, "ARCHITECT": true, "ENGINEER": true, "QUANTITY_SURVEYOR": true, "SITE_SUPERVISOR": true, "CONTRACTOR": true, "SUPPLIER": true}
+var professionalCategories = map[string]bool{
+	"ARCHITECT":          true,
+	"ENGINEER":           true,
+	"QUANTITY_SURVEYOR":  true,
+	"CONTRACTOR":         true,
+	"SITE_SUPERVISOR":    true,
+	"INTERIOR_DESIGNER":  true,
+	"ELECTRICIAN":        true,
+	"PLUMBER":            true,
+	"OTHER_PROFESSIONAL": true,
+}
 
 type API struct {
 	DB           *sql.DB
@@ -211,18 +222,34 @@ func (a *API) rateLimit(next http.Handler) http.Handler {
 
 func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	var input struct {
-		Name            string `json:"name"`
-		Email           string `json:"email"`
-		Role            string `json:"role"`
-		Password        string `json:"password"`
-		ConfirmPassword string `json:"confirmPassword"`
+		Name                 string `json:"name"`
+		Email                string `json:"email"`
+		Password             string `json:"password"`
+		ConfirmPassword      string `json:"confirmPassword"`
+		AccountType          string `json:"accountType"`
+		ProfessionalCategory string `json:"professionalCategory"`
+		// Legacy field kept for backward compatibility with older clients.
+		Role string `json:"role"`
 	}
 	if !decode(w, r, &input) {
 		return
 	}
 	input.Name = strings.TrimSpace(input.Name)
 	input.Email = strings.ToLower(strings.TrimSpace(input.Email))
-	input.Role = strings.TrimSpace(input.Role)
+	input.AccountType = strings.ToUpper(strings.TrimSpace(input.AccountType))
+	input.ProfessionalCategory = strings.ToUpper(strings.TrimSpace(input.ProfessionalCategory))
+	input.Role = strings.ToUpper(strings.TrimSpace(input.Role))
+
+	// Backward compatibility: legacy registrations sent a project role in `role`.
+	if input.AccountType == "" && input.Role != "" {
+		if input.Role == "OWNER" {
+			input.AccountType = "PROJECT_OWNER"
+		} else if projectRoles[input.Role] || professionalCategories[input.Role] {
+			input.AccountType = "PROFESSIONAL"
+			input.ProfessionalCategory = input.Role
+		}
+	}
+
 	errs := map[string]string{}
 	if len([]rune(input.Name)) < 2 {
 		errs["name"] = "Please enter your full name."
@@ -235,18 +262,31 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	} else if len(input.Password) > 128 {
 		errs["password"] = "Choose a password of 128 characters or fewer."
 	}
-	if !roles[input.Role] {
-		errs["role"] = "Choose a role from the list."
-	}
 	if input.ConfirmPassword == "" {
 		errs["confirmPassword"] = "Please confirm your password."
 	} else if input.Password != input.ConfirmPassword {
 		errs["confirmPassword"] = "The passwords do not match."
 	}
+
+	var profileRole *string
+	switch input.AccountType {
+	case "PROJECT_OWNER":
+		// Project owners are clients; no project/professional category is required.
+	case "PROFESSIONAL":
+		if !professionalCategories[input.ProfessionalCategory] {
+			errs["professionalCategory"] = "Choose a professional category from the list."
+		} else {
+			category := input.ProfessionalCategory
+			profileRole = &category
+		}
+	default:
+		errs["accountType"] = "Choose a valid account type."
+	}
 	if len(errs) > 0 {
 		writeJSON(w, 422, map[string]any{"errors": errs})
 		return
 	}
+
 	var exists int
 	if err := a.DB.QueryRow("SELECT 1 FROM users WHERE email=$1", input.Email).Scan(&exists); err == nil {
 		writeJSON(w, 409, map[string]any{"errors": map[string]string{"email": "An account with this email already exists. Try logging in."}})
@@ -260,13 +300,50 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, "Unable to create account.")
 		return
 	}
+
 	id := newID()
 	now := time.Now().UTC().Format(time.RFC3339Nano)
-	if _, err = a.DB.Exec("INSERT INTO users(id,name,email,password_hash,profile_role,created_at) VALUES($1,$2,$3,$4,$5,$6)", id, input.Name, input.Email, hash, input.Role, now); err != nil {
+	tx, err := a.DB.Begin()
+	if err != nil {
 		writeError(w, 500, "Unable to create account.")
 		return
 	}
-	user := model.User{ID: id, Name: input.Name, Email: input.Email, ProfileRole: &input.Role}
+	defer tx.Rollback()
+
+	if _, err = tx.Exec(`INSERT INTO users(id,name,email,password_hash,profile_role,account_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7)`,
+		id, input.Name, input.Email, hash, profileRole, input.AccountType, now); err != nil {
+		writeError(w, 500, "Unable to create account.")
+		return
+	}
+	switch input.AccountType {
+	case "PROJECT_OWNER":
+		if _, err = tx.Exec(`INSERT INTO owner_profiles(user_id,phone,company_name,created_at,updated_at) VALUES($1,'','',$2,$3)`, id, now, now); err != nil {
+			writeError(w, 500, "Unable to create account.")
+			return
+		}
+	case "PROFESSIONAL":
+		projectRole := "CONTRACTOR"
+		if profileRole != nil && projectRoles[*profileRole] {
+			projectRole = *profileRole
+		}
+		disciplines := "[]"
+		if profileRole != nil {
+			if b, marshalErr := json.Marshal([]string{*profileRole}); marshalErr == nil {
+				disciplines = string(b)
+			}
+		}
+		if _, err = tx.Exec(`INSERT INTO professionals(user_id,headline,disciplines,qualifications,years_experience,location,availability,verified,created_at,updated_at,project_role)
+			VALUES($1,'',$2,'[]',0,'','AVAILABLE',0,$3,$4,$5)`, id, disciplines, now, now, projectRole); err != nil {
+			writeError(w, 500, "Unable to create account.")
+			return
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		writeError(w, 500, "Unable to create account.")
+		return
+	}
+
+	user := model.User{ID: id, Name: input.Name, Email: input.Email, AccountType: input.AccountType, ProfileRole: profileRole}
 	if !a.newSession(w, user.ID) {
 		writeError(w, 500, "Unable to establish a session.")
 		return
@@ -296,7 +373,8 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 	}
 	var id, name, email, hash string
 	var role sql.NullString
-	err := a.DB.QueryRow("SELECT id,name,email,password_hash,profile_role FROM users WHERE email=$1", input.Email).Scan(&id, &name, &email, &hash, &role)
+	var accountType sql.NullString
+	err := a.DB.QueryRow("SELECT id,name,email,password_hash,profile_role,account_type FROM users WHERE email=$1", input.Email).Scan(&id, &name, &email, &hash, &role, &accountType)
 	if errors.Is(err, sql.ErrNoRows) {
 		// Spend comparable work so the response time does not reveal whether
 		// the email is registered, and return the same message as a bad
@@ -318,7 +396,13 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 	if role.Valid {
 		profileRole = &role.String
 	}
-	user := model.User{ID: id, Name: name, Email: email, ProfileRole: profileRole}
+	resolvedAccountType := "PROJECT_OWNER"
+	if accountType.Valid && strings.TrimSpace(accountType.String) != "" {
+		resolvedAccountType = accountType.String
+	} else if profileRole != nil && *profileRole != "OWNER" {
+		resolvedAccountType = "PROFESSIONAL"
+	}
+	user := model.User{ID: id, Name: name, Email: email, AccountType: resolvedAccountType, ProfileRole: profileRole}
 	if !a.newSession(w, id) {
 		writeError(w, 500, "Unable to establish a session.")
 		return
@@ -349,8 +433,9 @@ func (a *API) currentUser(r *http.Request) (model.User, error) {
 	sum := sha256.Sum256([]byte(c.Value))
 	var u model.User
 	var role sql.NullString
+	var accountType sql.NullString
 	var createdAt string
-	err = a.DB.QueryRow(`SELECT u.id,u.name,u.email,u.profile_role,s.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1`, hex.EncodeToString(sum[:])).Scan(&u.ID, &u.Name, &u.Email, &role, &createdAt)
+	err = a.DB.QueryRow(`SELECT u.id,u.name,u.email,u.profile_role,u.account_type,s.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1`, hex.EncodeToString(sum[:])).Scan(&u.ID, &u.Name, &u.Email, &role, &accountType, &createdAt)
 	if err != nil {
 		return model.User{}, err
 	}
@@ -362,7 +447,14 @@ func (a *API) currentUser(r *http.Request) (model.User, error) {
 	if role.Valid {
 		u.ProfileRole = &role.String
 	}
-	return u, err
+	if accountType.Valid && strings.TrimSpace(accountType.String) != "" {
+		u.AccountType = accountType.String
+	} else if u.ProfileRole != nil && *u.ProfileRole != "OWNER" {
+		u.AccountType = "PROFESSIONAL"
+	} else {
+		u.AccountType = "PROJECT_OWNER"
+	}
+	return u, nil
 }
 func (a *API) me(w http.ResponseWriter, r *http.Request) {
 	u, err := a.currentUser(r)
@@ -407,9 +499,8 @@ func (a *API) projects(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) createProject(w http.ResponseWriter, r *http.Request) {
-	u, err := a.currentUser(r)
-	if err != nil {
-		writeError(w, 401, "Authentication required.")
+	u, ok := a.requireAccountType(w, r, "PROJECT_OWNER")
+	if !ok {
 		return
 	}
 	var in struct {
@@ -555,6 +646,21 @@ func (a *API) members(w http.ResponseWriter, r *http.Request) {
 }
 
 func roleCanManageMembers(role string) bool { return role == "OWNER" || role == "COORDINATOR" }
+
+func (a *API) requireAccountType(w http.ResponseWriter, r *http.Request, allowed ...string) (model.User, bool) {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
+		return model.User{}, false
+	}
+	for _, candidate := range allowed {
+		if u.AccountType == candidate {
+			return u, true
+		}
+	}
+	writeError(w, http.StatusForbidden, "You do not have permission to access this resource.")
+	return model.User{}, false
+}
 
 func (a *API) audit(w http.ResponseWriter, r *http.Request) {
 	u, err := a.currentUser(r)

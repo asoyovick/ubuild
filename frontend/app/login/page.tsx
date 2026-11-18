@@ -64,7 +64,9 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/dashboard");
+    const accountType = data?.user?.accountType;
+    const target = accountType === "PROFESSIONAL" ? "/professional/dashboard" : "/owner/dashboard";
+    router.push(target);
     router.refresh();
   }
 
