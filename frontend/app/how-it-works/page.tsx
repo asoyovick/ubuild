@@ -1,42 +1,129 @@
 import Link from "next/link";
-import { HOW_IT_WORKS } from "@/lib/data";
 
 export const metadata = {
   title: "How it works",
-  description: "Create a UBuild project, manage project access, and review recorded project activity.",
+  description:
+    "How UBuild works today: set up a project workspace, manage access, review activity, and optionally work with a coordinator on site.",
 };
+
+const WORKSPACE_STEPS = [
+  {
+    number: "1",
+    title: "Create a project",
+    description: "Add the project name, location, and type to start a shared workspace.",
+  },
+  {
+    number: "2",
+    title: "Set project access",
+    description: "Invite team members and assign roles that control what they can see and do.",
+  },
+  {
+    number: "3",
+    title: "Review project activity",
+    description: "See recorded changes to the project, its membership, and invitations.",
+  },
+];
+
+const SERVICE_STEPS = [
+  {
+    number: "1",
+    title: "Tell us about your build",
+    description: "Share where you are in the process, the project location, and the support you need.",
+  },
+  {
+    number: "2",
+    title: "Get a written scope and quote",
+    description: "We review the details and send a clear scope of work with pricing before anything starts.",
+  },
+  {
+    number: "3",
+    title: "Your coordinator works on site",
+    description: "Weekly photo-backed reports, budget and milestone tracking, and approvals handled with you.",
+  },
+  {
+    number: "4",
+    title: "Handover and close-out",
+    description: "Wrap up open items, confirm completion, and hand over the project record.",
+  },
+];
 
 export default function HowItWorksPage() {
   return (
     <>
-      <section className="bg-navy py-16 sm:py-20">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Project workspace</p>
-          <h1 className="heading-display mt-3 max-w-3xl text-5xl text-white sm:text-6xl">How UBuild works</h1>
-          <p className="mt-5 max-w-2xl text-base text-white/75">
-            Set up a project and manage who can access it. The workspace keeps the project details, team roles, and recorded activity together.
-          </p>
+      <section className="border-b border-[var(--border)] bg-[var(--bg)] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-[56ch]">
+            <h1 className="font-heading text-5xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-6xl">
+              How UBuild works.
+            </h1>
+            <p className="mt-5 text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+              Use the workspace to manage project access and activity, and add a coordinator when you need support on site.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="bg-white py-14 sm:py-18">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8">
-          <ol className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-            {HOW_IT_WORKS.map((step) => (
-              <li key={step.step} className="border-t border-navy/15 py-5">
-                <p className="text-sm font-semibold text-primary">{step.step}</p>
-                <h2 className="mt-3 text-lg font-semibold text-navy">{step.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink/70">{step.description}</p>
-              </li>
-            ))}
-          </ol>
+      <section className="bg-[var(--bg)] py-16 sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+            <p className="text-sm font-semibold text-[var(--muted)]">Live today</p>
+            <h2 className="mt-2 font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)]">The workspace</h2>
+            <ol className="mt-8 space-y-6">
+              {WORKSPACE_STEPS.map((step) => (
+                <li key={step.number} className="flex gap-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[var(--border)] text-sm font-bold text-[var(--text)]">{step.number}</span>
+                  <div>
+                    <h3 className="font-semibold text-[var(--text)]">{step.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{step.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8">
+              <Link href="/register" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">
+                Create an account
+              </Link>
+            </div>
+          </div>
 
-          <div className="mt-12 border-t border-navy/15 pt-6">
-            <h2 className="font-semibold text-navy">Workflows still in development</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">
-              Budget tracking, milestones, progress reports, approvals, and document uploads are not available in the workspace yet.
+          <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+            <p className="text-sm font-semibold text-[var(--muted)]">Optional, starts with a written quote</p>
+            <h2 className="mt-2 font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)]">The coordination service</h2>
+            <ol className="mt-8 space-y-6">
+              {SERVICE_STEPS.map((step) => (
+                <li key={step.number} className="flex gap-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[var(--border)] text-sm font-bold text-[var(--text)]">{step.number}</span>
+                  <div>
+                    <h3 className="font-semibold text-[var(--text)]">{step.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{step.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8">
+              <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-[var(--border)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--text)]">
+                Request a quote
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-[3px] border border-amber bg-amber/10 p-5 sm:p-6">
+            <p className="text-sm leading-relaxed text-[var(--text)]">
+              <span className="font-semibold">Still in development:</span> budget tracking, milestones, progress reports, approvals, and document uploads in the workspace. The coordinator covers these today.
             </p>
-            <Link href="/register" className="mt-5 inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline">Create an account</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Ready to start?</h2>
+          <p className="mt-3 max-w-[56ch] text-base text-[var(--muted)]">Create a workspace for your project, or talk to us about coordination support.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/register" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Create an account</Link>
+            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--text)]">Request a quote</Link>
           </div>
         </div>
       </section>
