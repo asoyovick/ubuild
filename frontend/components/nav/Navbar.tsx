@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { NAV_LINKS } from "@/lib/data";
 
-function Logo({ dark = false }: { dark?: boolean }) {
+function Logo() {
   return (
     <Link href="/" className="inline-flex items-center" aria-label="UBuild home">
       <Image
@@ -46,7 +46,7 @@ export function Navbar() {
         aria-label="Main navigation"
         className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-8"
       >
-        <Logo dark={dark} />
+        <Logo />
 
         <ul className="hidden items-center gap-7 lg:flex">
           {NAV_LINKS.map((link) => {
