@@ -50,7 +50,7 @@ export default function ProjectsPage() {
               <Image src={type.image} alt={type.imageAlt} width={800} height={500} className="aspect-[16/10] w-full border-b border-[var(--border)] object-cover" />
               <div className="p-6">
                 <h2 className="font-heading text-2xl font-bold leading-[1.1] text-[var(--text)]">{type.title}</h2>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{type.description}</p>
+                <p className="mt-3 text-base leading-relaxed text-[var(--muted)]">{type.description}</p>
               </div>
             </article>
           ))}
@@ -62,7 +62,7 @@ export default function ProjectsPage() {
           <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Have a project in mind?</h2>
           <p className="mt-3 max-w-none text-base text-[var(--muted)]">Tell us about your project’s location, scope, and stage of work.</p>
           <div className="mt-6">
-            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Contact UBuild</Link>
+            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-base font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Contact UBuild</Link>
           </div>
         </div>
       </section>

@@ -28,7 +28,7 @@ export function Button({
   className = "",
   ...props
 }: ButtonProps) {
-  const classes = `ub-btn inline-flex items-center justify-center gap-2 rounded-[3px] px-5 py-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`;
+  const classes = `ub-btn inline-flex items-center justify-center gap-2 rounded-[3px] px-5 py-3 text-base font-semibold transition-colors duration-150 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`;
 
   if (href) {
     return (
@@ -59,7 +59,7 @@ export function ArrowLink({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center gap-2 text-sm font-semibold transition-colors ${
+      className={`group inline-flex items-center gap-2 text-base font-semibold transition-colors ${
         light
           ? "text-white/85 hover:text-amber"
           : "text-[var(--text)] hover:text-navy"

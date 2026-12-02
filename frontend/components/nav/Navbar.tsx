@@ -33,7 +33,7 @@ export function Navbar() {
 
   const linkClass = (href: string) => {
     const active = pathname === href;
-    const base = "relative py-2 text-sm font-medium transition-colors";
+    const base = "relative py-2 text-base font-medium transition-colors";
     const color = active
       ? dark ? "text-white" : "text-[var(--text)]"
       : dark ? "text-white/80 hover:text-white" : "text-[var(--muted)] hover:text-[var(--text)]";
@@ -69,7 +69,7 @@ export function Navbar() {
         <div className="hidden items-center gap-3 lg:flex">
           <Link
             href="/login"
-            className={`inline-flex items-center justify-center rounded-[3px] border px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`inline-flex items-center justify-center rounded-[3px] border px-4 py-2 text-base font-semibold transition-colors ${
               dark
                 ? "border-white/40 text-white hover:border-white hover:bg-white/10"
                 : "border-[var(--border)] text-[var(--text)] hover:border-[var(--text)]"
@@ -79,7 +79,7 @@ export function Navbar() {
           </Link>
           <Link
             href="/register"
-            className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-4 py-2 text-sm font-semibold text-[#0D1B2E] transition-colors hover:bg-[#e3a900]"
+            className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-4 py-2 text-base font-semibold text-[#0D1B2E] transition-colors hover:bg-[#e3a900]"
           >
             Create account
           </Link>
@@ -108,7 +108,7 @@ export function Navbar() {
                     href={link.href}
                     onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`block rounded-[3px] px-3 py-2.5 text-sm font-medium ${
+                    className={`block rounded-[3px] px-3 py-2.5 text-base font-medium ${
                       active ? "bg-white/10 text-amber" : "text-white/85 hover:bg-white/5 hover:text-white"
                     }`}
                   >
@@ -121,14 +121,14 @@ export function Navbar() {
               <Link
                 href="/login"
                 onClick={() => setOpen(false)}
-                className="rounded-[3px] border border-white/35 px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-white/10"
+                className="rounded-[3px] border border-white/35 px-3 py-2.5 text-center text-base font-semibold text-white hover:bg-white/10"
               >
                 Log in
               </Link>
               <Link
                 href="/register"
                 onClick={() => setOpen(false)}
-                className="rounded-[3px] border border-amber bg-amber px-3 py-2.5 text-center text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]"
+                className="rounded-[3px] border border-amber bg-amber px-3 py-2.5 text-center text-base font-semibold text-[#0D1B2E] hover:bg-[#e3a900]"
               >
                 Create account
               </Link>

@@ -27,7 +27,7 @@ export function CardHeader({
       <div>
         <h2 className="text-base font-semibold text-[var(--text)]">{title}</h2>
         {subtitle && (
-          <p className="mt-0.5 text-sm text-[var(--muted)]">{subtitle}</p>
+          <p className="mt-0.5 text-base text-[var(--muted)]">{subtitle}</p>
         )}
       </div>
       {action}

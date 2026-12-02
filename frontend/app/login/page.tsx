@@ -68,7 +68,7 @@ export default function LoginPage() {
   }
 
   const inputClass = (field: string) =>
-    `w-full rounded-[3px] border bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 ${
+    `w-full rounded-[3px] border bg-[var(--surface)] px-4 py-3 text-base text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 ${
       errors[field]
         ? "border-red-400 focus:ring-red-200"
         : "border-[var(--border)] focus:border-amber focus:ring-amber/30"
@@ -89,7 +89,7 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} noValidate>
         <div className="space-y-5">
           <div>
-            <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+            <label htmlFor="login-email" className="mb-1.5 block text-base font-semibold text-[var(--text)]">
               Email
             </label>
             <input
@@ -103,7 +103,7 @@ export default function LoginPage() {
               aria-describedby={errors.email ? "login-email-error" : undefined}
             />
             {errors.email && (
-              <p id="login-email-error" className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600" role="alert">
+              <p id="login-email-error" className="mt-1.5 flex items-center gap-1.5 text-sm text-red-600" role="alert">
                 <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 {errors.email}
               </p>
@@ -111,7 +111,7 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="login-password" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+            <label htmlFor="login-password" className="mb-1.5 block text-base font-semibold text-[var(--text)]">
               Password
             </label>
             <input
@@ -125,7 +125,7 @@ export default function LoginPage() {
               aria-describedby={errors.password ? "login-password-error" : undefined}
             />
             {errors.password && (
-              <p id="login-password-error" className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600" role="alert">
+              <p id="login-password-error" className="mt-1.5 flex items-center gap-1.5 text-sm text-red-600" role="alert">
                 <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 {errors.password}
               </p>
@@ -134,13 +134,13 @@ export default function LoginPage() {
         </div>
 
         {status === "error" && serverError && (
-          <p role="alert" className="mt-5 flex items-center gap-2 rounded-[3px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p role="alert" className="mt-5 flex items-center gap-2 rounded-[3px] border border-red-200 bg-red-50 px-4 py-3 text-base text-red-700">
             <AlertCircle className="h-4 w-4" aria-hidden="true" />
             {serverError}
           </p>
         )}
 
-        <button type="submit" disabled={status === "submitting"} className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900] disabled:opacity-60">
+        <button type="submit" disabled={status === "submitting"} className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-[3px] border border-amber bg-amber px-5 py-3 text-base font-semibold text-[#0D1B2E] hover:bg-[#e3a900] disabled:opacity-60">
           {status === "submitting" ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

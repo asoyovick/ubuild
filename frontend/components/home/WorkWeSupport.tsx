@@ -11,7 +11,7 @@ export function WorkWeSupport() {
           {TYPES.map((type) => (
             <span
               key={type}
-              className="rounded-[3px] border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text)]"
+              className="rounded-[3px] border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-base font-medium text-[var(--text)]"
             >
               {type}
             </span>

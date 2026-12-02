@@ -15,13 +15,13 @@ export function HomeClosingCta() {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/register"
-            className="inline-flex items-center justify-center rounded-[3px] border border-[#062A59] bg-[#062A59] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#041C3E]"
+            className="inline-flex items-center justify-center rounded-[3px] border border-[#062A59] bg-[#062A59] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#041C3E]"
           >
             Create an account
           </Link>
           <Link
             href="/contact"
-            className="inline-flex items-center justify-center rounded-[3px] border border-[#0D1B2E]/25 bg-transparent px-5 py-3 text-sm font-semibold text-[#0D1B2E] transition-colors hover:border-[#0D1B2E]/50"
+            className="inline-flex items-center justify-center rounded-[3px] border border-[#0D1B2E]/25 bg-transparent px-5 py-3 text-base font-semibold text-[#0D1B2E] transition-colors hover:border-[#0D1B2E]/50"
           >
             Request a quote
           </Link>

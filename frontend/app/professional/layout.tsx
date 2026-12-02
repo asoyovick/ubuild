@@ -21,14 +21,14 @@ export default async function ProfessionalLayout({ children }: { children: React
       <div className="border-b border-navy/10 bg-white">
         <div className="mx-auto flex max-w-none flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Professional</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-ink/50">Professional</p>
             <h1 className="text-lg font-bold text-navy">{user.name}</h1>
           </div>
-          <div className="text-sm"><Link href="/dashboard/settings" className="font-semibold text-primary hover:underline">Settings</Link></div>
+          <div className="text-base"><Link href="/dashboard/settings" className="font-semibold text-primary hover:underline">Settings</Link></div>
         </div>
         <nav className="mx-auto flex max-w-none flex-wrap gap-2 px-4 pb-3 sm:px-6 lg:px-8" aria-label="Professional navigation">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-md border border-navy/15 bg-white px-3 py-1.5 text-sm font-medium text-navy hover:bg-pale">
+            <Link key={item.href} href={item.href} className="rounded-md border border-navy/15 bg-white px-3 py-1.5 text-base font-medium text-navy hover:bg-pale">
               {item.label}
             </Link>
           ))}

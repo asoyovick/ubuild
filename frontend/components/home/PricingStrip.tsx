@@ -19,7 +19,7 @@ export function PricingStrip() {
               Every engagement starts with a written quote.
             </p>
           </div>
-          <Link href="/pricing" className="text-sm font-semibold text-[var(--text)] underline-offset-4 hover:underline">
+          <Link href="/pricing" className="text-base font-semibold text-[var(--text)] underline-offset-4 hover:underline">
             View pricing details
           </Link>
         </div>
@@ -28,7 +28,7 @@ export function PricingStrip() {
             <div key={pkg.name} className="border border-[var(--border)] bg-[var(--surface)] p-6">
               <h3 className="font-heading text-xl font-bold leading-[1.1] text-[var(--text)]">{pkg.name}</h3>
               <p className="mt-4 text-2xl font-bold text-[var(--text)]">{pkg.price}</p>
-              <p className="mt-1 text-sm text-[var(--muted)]">{pkg.period}</p>
+              <p className="mt-1 text-base text-[var(--muted)]">{pkg.period}</p>
             </div>
           ))}
         </div>

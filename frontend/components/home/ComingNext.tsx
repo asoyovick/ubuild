@@ -14,7 +14,7 @@ export function ComingNext() {
           {ITEMS.map((item) => (
             <div
               key={item}
-              className="rounded-[3px] border border-dashed border-[var(--border)] bg-[var(--surface)] px-4 py-5 text-sm font-semibold text-[var(--text)]"
+              className="rounded-[3px] border border-dashed border-[var(--border)] bg-[var(--surface)] px-4 py-5 text-base font-semibold text-[var(--text)]"
             >
               {item}
             </div>

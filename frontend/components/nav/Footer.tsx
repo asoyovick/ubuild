@@ -13,20 +13,20 @@ export function Footer() {
             <Link href="/" className="inline-flex items-center" aria-label="UBuild home">
               <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} className="h-9 w-auto sm:h-10" />
             </Link>
-            <p className="mt-4 max-w-none text-sm leading-relaxed text-[#A8B8C8]">
+            <p className="mt-4 max-w-none text-base leading-relaxed text-[#A8B8C8]">
               {TAGLINE} A shared workspace and coordination support for construction projects in Kenya.
             </p>
           </div>
 
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <h3 className="text-sm font-semibold text-white">{column.title}</h3>
+              <h3 className="text-base font-semibold text-white">{column.title}</h3>
               <ul className="mt-4 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.href + link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm text-[#A8B8C8] transition-colors hover:text-amber"
+                      className="text-base text-[#A8B8C8] transition-colors hover:text-amber"
                     >
                       {link.label}
                     </Link>
@@ -37,13 +37,13 @@ export function Footer() {
           ))}
 
           <div>
-            <h3 className="text-sm font-semibold text-white">Contact</h3>
-            <ul className="mt-4 space-y-3 text-sm text-[#A8B8C8]">
+            <h3 className="text-base font-semibold text-white">Contact</h3>
+            <ul className="mt-4 space-y-3 text-base text-[#A8B8C8]">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
                 <span>
                   Nairobi, Kenya
-                  <span className="block text-xs text-[#8FA3B8]">
+                  <span className="block text-sm text-[#8FA3B8]">
                     Serving property owners across Kenya and abroad
                   </span>
                 </span>
@@ -64,10 +64,10 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-[#243A56] pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-[#8FA3B8]">
+          <p className="text-sm text-[#8FA3B8]">
             © {new Date().getFullYear()} UBuild. All rights reserved.
           </p>
-          <ul className="flex gap-6 text-xs text-[#8FA3B8]">
+          <ul className="flex gap-6 text-sm text-[#8FA3B8]">
             <li>
               <Link href="/privacy" className="transition-colors hover:text-amber">
                 Privacy Policy

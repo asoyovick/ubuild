@@ -11,7 +11,7 @@ export default function PrivacyPage() {
             Privacy policy
           </h1>
         </div>
-        <div className="mt-10 space-y-6 text-sm leading-relaxed text-[var(--muted)]">
+        <div className="mt-10 space-y-6 text-base leading-relaxed text-[var(--muted)]">
           <p>
             UBuild collects only the information needed to
             run your project: your name, email, the project

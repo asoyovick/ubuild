@@ -96,7 +96,7 @@ export default function ServicesPage() {
                 </div>
                 <div className="max-w-none">
                   <h2 className="font-heading text-2xl font-bold leading-[1.1] text-[var(--text)]">{service.title}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">{service.description}</p>
+                  <p className="mt-2 text-base leading-relaxed text-[var(--muted)] sm:text-base">{service.description}</p>
                 </div>
                 <div className="flex flex-wrap gap-2 lg:justify-end">
                   {service.chips.map((chip) => (
@@ -119,10 +119,10 @@ export default function ServicesPage() {
             Tell us where your project is and we’ll help you decide what to handle in the workspace and what needs a coordinator.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">
+            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-base font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">
               Describe your project
             </Link>
-            <Link href="/pricing" className="inline-flex items-center justify-center rounded-[3px] border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--text)]">
+            <Link href="/pricing" className="inline-flex items-center justify-center rounded-[3px] border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-base font-semibold text-[var(--text)] hover:border-[var(--text)]">
               See pricing
             </Link>
           </div>

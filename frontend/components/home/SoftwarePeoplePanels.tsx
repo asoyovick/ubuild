@@ -27,10 +27,10 @@ export function SoftwarePeoplePanels() {
           {PANELS.map((panel) => (
             <div key={panel.title} className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
               <h3 className="font-heading text-2xl font-bold leading-[1.1] text-[var(--text)]">{panel.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{panel.description}</p>
+              <p className="mt-2 text-base leading-relaxed text-[var(--muted)]">{panel.description}</p>
               <ul className="mt-6 space-y-3">
                 {panel.items.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm text-[var(--text)]">
+                  <li key={item} className="flex gap-3 text-base text-[var(--text)]">
                     <span className="mt-2 h-px w-4 shrink-0 bg-amber" aria-hidden="true" />
                     <span>{item}</span>
                   </li>

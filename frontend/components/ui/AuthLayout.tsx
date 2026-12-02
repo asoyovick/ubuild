@@ -17,12 +17,12 @@ export function AuthLayout({
           <h1 className="font-heading text-4xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)]">
             {title}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
+          <p className="mt-3 text-base leading-relaxed text-[var(--muted)]">
             {subtitle}
           </p>
           <div className="mt-8">{children}</div>
         </div>
-        <p className="mt-6 text-center text-sm text-[var(--muted)]">
+        <p className="mt-6 text-center text-base text-[var(--muted)]">
           Building in Kenya?{" "}
           <Link
             href="/how-it-works"

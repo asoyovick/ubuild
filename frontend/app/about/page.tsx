@@ -66,7 +66,7 @@ export default function AboutPage() {
             {PRINCIPLES.map((item) => (
               <article key={item.title} className="border border-[var(--border)] bg-[var(--surface)] p-6">
                 <h2 className="font-heading text-2xl font-bold leading-[1.1] text-[var(--text)]">{item.title}</h2>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{item.description}</p>
+                <p className="mt-3 text-base leading-relaxed text-[var(--muted)]">{item.description}</p>
               </article>
             ))}
           </div>
@@ -85,8 +85,8 @@ export default function AboutPage() {
               {[1, 2, 3].map((slot) => (
                 <div key={slot} className="border border-dashed border-[var(--border)] bg-[var(--surface-soft)] p-5">
                   <div className="h-14 w-14 rounded-[3px] border border-dashed border-[var(--border)] bg-[var(--surface)]" aria-hidden="true" />
-                  <p className="mt-4 text-sm font-semibold text-[var(--text)]">Team member name</p>
-                  <p className="mt-1 text-sm text-[var(--muted)]">Role / photo / business detail to be supplied</p>
+                  <p className="mt-4 text-base font-semibold text-[var(--text)]">Team member name</p>
+                  <p className="mt-1 text-base text-[var(--muted)]">Role / photo / business detail to be supplied</p>
                 </div>
               ))}
             </div>
@@ -102,7 +102,7 @@ export default function AboutPage() {
           <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Want to work with UBuild?</h2>
           <p className="mt-3 max-w-none text-base text-[var(--muted)]">Tell us about your project and we’ll help you figure out the right next step.</p>
           <div className="mt-6">
-            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Contact UBuild</Link>
+            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-base font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Contact UBuild</Link>
           </div>
         </div>
       </section>

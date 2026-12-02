@@ -13,7 +13,7 @@ export default async function OwnerProfessionalsPage() {
     return (
       <div className="space-y-6">
         <h1 className="text-2xl font-bold text-navy sm:text-3xl">Find Professionals</h1>
-        <Card><CardBody><p className="text-sm text-ink/65">{result.error}</p><div className="mt-4"><RetryButton /></div></CardBody></Card>
+        <Card><CardBody><p className="text-base text-ink/65">{result.error}</p><div className="mt-4"><RetryButton /></div></CardBody></Card>
       </div>
     );
   }
@@ -21,7 +21,7 @@ export default async function OwnerProfessionalsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-navy sm:text-3xl">Find Professionals</h1>
-        <p className="mt-1 text-sm text-ink/60">Search and review professionals for your construction projects, then engage them through project opportunities and engagements.</p>
+        <p className="mt-1 text-base text-ink/60">Search and review professionals for your construction projects, then engage them through project opportunities and engagements.</p>
       </div>
       <Card>
         <CardHeader title="Professional directory" subtitle="Ranked by suitability, qualifications, and platform history." />

@@ -11,7 +11,7 @@ export default function TermsPage() {
             Terms of service
           </h1>
         </div>
-        <div className="mt-10 space-y-6 text-sm leading-relaxed text-[var(--muted)]">
+        <div className="mt-10 space-y-6 text-base leading-relaxed text-[var(--muted)]">
           <p>
             UBuild provides a coordination workspace for
             construction projects. The platform connects

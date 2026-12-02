@@ -77,14 +77,14 @@ export default function PricingPage() {
                 className={`flex flex-col border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 ${pkg.highlighted ? "border-t-4 border-t-amber" : ""}`}
               >
                 <h2 className="font-heading text-2xl font-bold leading-[1.1] text-[var(--text)]">{pkg.name}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{pkg.description}</p>
+                <p className="mt-2 text-base leading-relaxed text-[var(--muted)]">{pkg.description}</p>
                 <p className="mt-6">
                   <span className="text-2xl font-bold text-[var(--text)]">{pkg.price}</span>
-                  <span className="ml-2 text-sm text-[var(--muted)]">{pkg.period}</span>
+                  <span className="ml-2 text-base text-[var(--muted)]">{pkg.period}</span>
                 </p>
                 <ul className="mt-6 flex-1 space-y-3">
                   {pkg.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-3 text-sm text-[var(--text)]">
+                    <li key={feature} className="flex items-start gap-3 text-base text-[var(--text)]">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
                       <span>{feature}</span>
                     </li>
@@ -93,7 +93,7 @@ export default function PricingPage() {
                 <div className="mt-8">
                   <Link
                     href="/contact"
-                    className={`inline-flex w-full items-center justify-center rounded-[3px] border px-5 py-3 text-sm font-semibold transition-colors ${
+                    className={`inline-flex w-full items-center justify-center rounded-[3px] border px-5 py-3 text-base font-semibold transition-colors ${
                       pkg.highlighted
                         ? "border-amber bg-amber text-[#0D1B2E] hover:bg-[#e3a900]"
                         : "border-[var(--border)] text-[var(--text)] hover:border-[var(--text)]"
@@ -106,7 +106,7 @@ export default function PricingPage() {
             ))}
           </div>
 
-          <p className="mx-auto mt-10 max-w-none text-center text-sm text-[var(--muted)]">
+          <p className="mx-auto mt-10 max-w-none text-center text-base text-[var(--muted)]">
             All engagements include a written scope and quotation before work begins. Currency shown in KES; projects outside Kenya are quoted in local currency.
           </p>
         </div>
@@ -117,7 +117,7 @@ export default function PricingPage() {
           <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Not sure which package fits?</h2>
           <p className="mt-3 max-w-none text-base text-[var(--muted)]">Tell us about your project and we’ll recommend the right level of support.</p>
           <div className="mt-6">
-            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Request a quote</Link>
+            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-base font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Request a quote</Link>
           </div>
         </div>
       </section>
