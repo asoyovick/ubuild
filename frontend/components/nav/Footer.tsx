@@ -1,56 +1,32 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Mail } from "lucide-react";
+import { MapPin, Mail } from "lucide-react";
 import { FOOTER_COLUMNS, TAGLINE } from "@/lib/data";
 import { NewsletterForm } from "@/components/nav/NewsletterForm";
 
 export function Footer() {
   return (
-    <footer className="bg-navy text-white">
-      {/* CTA band */}
-      <div className="border-b border-white/10">
-        <div className="mx-auto flex flex-col items-start gap-6 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div>
-            <h2 className="heading-display text-4xl text-white sm:text-5xl">
-              Planning a construction project?
-            </h2>
-            <p className="mt-3 max-w-xl text-base text-white/70">
-              Tell us where you are in the process and what support you need.
-            </p>
-          </div>
-          <Link
-            href="/contact"
-            className="inline-flex shrink-0 items-center gap-2 rounded-md bg-accent px-7 py-3.5 text-sm font-bold tracking-wide text-ink transition-all hover:bg-accent-dark hover:shadow-[0_12px_28px_-10px_rgb(255_211_35/0.6)]"
-          >
-            Talk to UBuild
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
-
-      {/* Main footer */}
-      <div className="mx-auto px-4 py-14 sm:px-6 lg:px-8">
+    <footer className="border-t border-[#243A56] bg-[#0B1522] text-[#E8EDF3]">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
           <div>
-            <span className="heading-display text-3xl tracking-wider text-white">
-              UBUILD
-            </span>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/65">
-              {TAGLINE} Plan, coordinate, and monitor your construction project
-              with a team on the ground and a workspace built for remote owners.
+            <Link href="/" className="inline-flex items-center gap-2" aria-label="UBuild home">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-amber bg-amber text-[13px] font-extrabold text-[#0D1B2E]" aria-hidden="true">U</span>
+              <span className="font-heading text-xl font-extrabold tracking-[-0.02em] text-white">U<span className="text-amber">BUILD</span></span>
+            </Link>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#A8B8C8]">
+              {TAGLINE} A shared workspace and coordination support for construction projects in Kenya.
             </p>
           </div>
 
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <h3 className="text-sm font-bold tracking-widest text-white uppercase">
-                {column.title}
-              </h3>
+              <h3 className="text-sm font-semibold text-white">{column.title}</h3>
               <ul className="mt-4 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.href + link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm text-white/65 transition-colors hover:text-accent"
+                      className="text-sm text-[#A8B8C8] transition-colors hover:text-amber"
                     >
                       {link.label}
                     </Link>
@@ -61,27 +37,22 @@ export function Footer() {
           ))}
 
           <div>
-            <h3 className="text-sm font-bold tracking-widest text-white uppercase">
-              Contact
-            </h3>
-            <ul className="mt-4 space-y-3 text-sm text-white/65">
+            <h3 className="text-sm font-semibold text-white">Contact</h3>
+            <ul className="mt-4 space-y-3 text-sm text-[#A8B8C8]">
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-light" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
                 <span>
                   Nairobi, Kenya
-                  <span className="block text-xs text-white/45">
+                  <span className="block text-xs text-[#8FA3B8]">
                     Serving property owners across Kenya and abroad
                   </span>
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary-light" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
                 <span>
-                  Email us through the
-                  <Link
-                    href="/contact"
-                    className="ml-1 text-accent underline-offset-2 hover:underline"
-                  >
+                  Email us through the{" "}
+                  <Link href="/contact" className="text-amber underline-offset-4 hover:underline">
                     contact form
                   </Link>
                 </span>
@@ -92,18 +63,18 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-white/45">
+        <div className="mt-12 flex flex-col gap-4 border-t border-[#243A56] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-[#8FA3B8]">
             © {new Date().getFullYear()} UBuild. All rights reserved.
           </p>
-          <ul className="flex gap-6 text-xs text-white/45">
+          <ul className="flex gap-6 text-xs text-[#8FA3B8]">
             <li>
-              <Link href="/privacy" className="transition-colors hover:text-accent">
+              <Link href="/privacy" className="transition-colors hover:text-amber">
                 Privacy Policy
               </Link>
             </li>
             <li>
-              <Link href="/terms" className="transition-colors hover:text-accent">
+              <Link href="/terms" className="transition-colors hover:text-amber">
                 Terms of Service
               </Link>
             </li>

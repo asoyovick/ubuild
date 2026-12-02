@@ -3,30 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { NAV_LINKS } from "@/lib/data";
 
 function Logo({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="UBuild home">
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-sm bg-accent">
-        {/* Geometric U / foundation mark */}
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-          <path
-            d="M4 4h4v9a4 4 0 0 0 8 0V4"
-            stroke="#062A59"
-            strokeWidth="3"
-            strokeLinecap="square"
-          />
-          <path d="M4 20h16" stroke="#062A59" strokeWidth="3" strokeLinecap="square" />
-        </svg>
-      </span>
+    <Link href="/" className="inline-flex items-center gap-2" aria-label="UBuild home">
       <span
-        className={`heading-display text-2xl tracking-wider ${
-          dark ? "text-white" : "text-navy"
-        }`}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-amber bg-amber text-[13px] font-extrabold text-[#0D1B2E]"
+        aria-hidden="true"
       >
-        UBUILD
+        U
+      </span>
+      <span className={`font-heading text-xl font-extrabold tracking-[-0.02em] ${dark ? "text-white" : "text-[var(--text)]"}`}>
+        U<span className={dark ? "text-amber" : "text-[#062A59]"}>BUILD</span>
       </span>
     </Link>
   );
@@ -38,52 +28,60 @@ export function Navbar() {
   const dark = pathname === "/";
 
   const navClasses = dark
-    ? "absolute inset-x-0 top-0 z-50 bg-navy/95 text-white backdrop-blur-sm lg:bg-transparent lg:backdrop-blur-0"
-    : "sticky top-0 z-50 border-b border-navy/10 bg-white/95 text-navy backdrop-blur-sm";
+    ? "absolute inset-x-0 top-0 z-50 bg-navy/90 text-white backdrop-blur-sm lg:bg-transparent lg:backdrop-blur-0"
+    : "sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--bg)]/95 text-[var(--text)] backdrop-blur-sm";
+
+  const linkClass = (href: string) => {
+    const active = pathname === href;
+    const base = "relative py-2 text-sm font-medium transition-colors";
+    const color = active
+      ? dark ? "text-white" : "text-[var(--text)]"
+      : dark ? "text-white/80 hover:text-white" : "text-[var(--muted)] hover:text-[var(--text)]";
+    return `${base} ${color}`;
+  };
 
   return (
     <header className={navClasses}>
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
       >
         <Logo dark={dark} />
 
-        <ul className="hidden items-center gap-8 lg:flex">
-          {NAV_LINKS.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                aria-current={pathname === link.href ? "page" : undefined}
-                className={`text-sm font-medium tracking-wide transition-colors ${
-                  pathname === link.href
-                    ? "text-accent"
-                    : dark
-                      ? "text-white/85 hover:text-accent"
-                      : "text-ink/75 hover:text-primary"
-                }`}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
+        <ul className="hidden items-center gap-7 lg:flex">
+          {NAV_LINKS.map((link) => {
+            const active = pathname === link.href;
+            return (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={linkClass(link.href)}
+                >
+                  {link.label}
+                  {active && <span className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-amber" aria-hidden="true" />}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <Link
             href="/login"
-            className={`text-sm font-medium tracking-wide transition-colors ${
-              dark ? "text-white/85 hover:text-accent" : "text-ink/75 hover:text-primary"
+            className={`inline-flex items-center justify-center rounded-[3px] border px-4 py-2 text-sm font-semibold transition-colors ${
+              dark
+                ? "border-white/40 text-white hover:border-white hover:bg-white/10"
+                : "border-[var(--border)] text-[var(--text)] hover:border-[var(--text)]"
             }`}
           >
-            Login
+            Log in
           </Link>
           <Link
-            href="/contact"
-            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 text-sm font-bold tracking-wide text-ink transition-all hover:bg-accent-dark hover:shadow-[0_8px_20px_-8px_rgb(255_211_35/0.7)]"
+            href="/register"
+            className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-4 py-2 text-sm font-semibold text-[#0D1B2E] transition-colors hover:bg-[#e3a900]"
           >
-            Talk to UBuild
-            <ArrowUpRight className="h-4 w-4" />
+            Create account
           </Link>
         </div>
 
@@ -93,50 +91,46 @@ export function Navbar() {
           aria-expanded={open}
           aria-controls="mobile-navigation"
           aria-label={open ? "Close menu" : "Open menu"}
-          className={`rounded-md p-2 lg:hidden ${
-            dark ? "text-white" : "text-navy"
-          }`}
+          className={`rounded-[3px] p-2 lg:hidden ${dark ? "text-white" : "text-[var(--text)]"}`}
         >
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </nav>
 
-      {/* Mobile menu */}
       {open && (
-        <div id="mobile-navigation" className="border-t border-white/10 bg-navy lg:hidden">
+        <div id="mobile-navigation" className="border-t border-white/10 bg-navy text-white lg:hidden">
           <ul className="space-y-1 px-4 py-4 sm:px-6">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={pathname === link.href ? "page" : undefined}
-                  className={`block rounded-md px-3 py-2.5 text-sm font-medium tracking-wide ${
-                    pathname === link.href
-                      ? "bg-white/10 text-accent"
-                      : "text-white/85 hover:bg-white/5 hover:text-accent"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-            <li className="pt-2">
+            {NAV_LINKS.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`block rounded-[3px] px-3 py-2.5 text-sm font-medium ${
+                      active ? "bg-white/10 text-amber" : "text-white/85 hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+            <li className="grid grid-cols-2 gap-2 pt-3">
               <Link
                 href="/login"
                 onClick={() => setOpen(false)}
-                className="block rounded-md px-3 py-2.5 text-sm font-medium text-white/85 hover:bg-white/5 hover:text-accent"
+                className="rounded-[3px] border border-white/35 px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-white/10"
               >
-                Login
+                Log in
               </Link>
-            </li>
-            <li className="pt-2">
               <Link
-                href="/contact"
+                href="/register"
                 onClick={() => setOpen(false)}
-                className="block rounded-md bg-accent px-3 py-3 text-center text-sm font-bold text-ink hover:bg-accent-dark"
+                className="rounded-[3px] border border-amber bg-amber px-3 py-2.5 text-center text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]"
               >
-                Talk to UBuild
+                Create account
               </Link>
             </li>
           </ul>
