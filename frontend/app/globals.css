@@ -82,6 +82,23 @@ body {
 [aria-labelledby="hero-heading"] {
   font-family: var(--font-hero-sans);
 }
+[aria-labelledby="hero-heading"] .ub-btn {
+  border-radius: 0.375rem;
+  letter-spacing: 0.025em;
+  font-weight: 600;
+  transition: all 200ms;
+}
+[aria-labelledby="hero-heading"] .ub-btn-primary {
+  background: var(--color-accent);
+  color: var(--color-ink);
+  border-color: transparent;
+}
+[aria-labelledby="hero-heading"] .ub-btn-primary:hover {
+  background: var(--color-accent-dark);
+}
+[aria-labelledby="hero-heading"] .ub-btn-outline {
+  border-width: 2px;
+}
 
 .heading-mark {
   font-family: var(--font-heading);

@@ -6,7 +6,7 @@ interface CardProps {
 export function Card({ children, className = "" }: CardProps) {
   return (
     <section
-      className={`rounded-xl bg-white shadow-card ${className}`}
+      className={`rounded-[3px] border border-[var(--border)] bg-[var(--surface)] ${className}`}
     >
       {children}
     </section>
@@ -23,11 +23,11 @@ export function CardHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="flex items-start justify-between gap-4 border-b border-navy/10 px-6 py-4">
+    <header className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-6 py-4">
       <div>
-        <h2 className="text-base font-bold text-navy">{title}</h2>
+        <h2 className="text-base font-semibold text-[var(--text)]">{title}</h2>
         {subtitle && (
-          <p className="mt-0.5 text-sm text-ink/55">{subtitle}</p>
+          <p className="mt-0.5 text-sm text-[var(--muted)]">{subtitle}</p>
         )}
       </div>
       {action}
