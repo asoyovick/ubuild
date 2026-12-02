@@ -64,52 +64,50 @@ export default function HowItWorksPage() {
       </section>
 
       <section className="bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto grid max-w-none gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
+          <div className="max-w-none">
             <p className="text-sm font-semibold text-[var(--muted)]">Live today</p>
-            <h2 className="mt-2 font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)]">The workspace</h2>
-            <ol className="mt-8 space-y-6">
-              {WORKSPACE_STEPS.map((step) => (
-                <li key={step.number} className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[var(--border)] text-sm font-bold text-[var(--text)]">{step.number}</span>
-                  <div>
-                    <h3 className="font-semibold text-[var(--text)]">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{step.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-8">
-              <Link href="/register" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">
-                Create an account
-              </Link>
-            </div>
+            <h2 className="mt-2 font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">The workspace</h2>
           </div>
-
-          <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-            <p className="text-sm font-semibold text-[var(--muted)]">Optional, starts with a written quote</p>
-            <h2 className="mt-2 font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)]">The coordination service</h2>
-            <ol className="mt-8 space-y-6">
-              {SERVICE_STEPS.map((step) => (
-                <li key={step.number} className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[var(--border)] text-sm font-bold text-[var(--text)]">{step.number}</span>
-                  <div>
-                    <h3 className="font-semibold text-[var(--text)]">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{step.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-8">
-              <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-[var(--border)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--text)]">
-                Request a quote
-              </Link>
-            </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {WORKSPACE_STEPS.map((step) => (
+              <article key={step.number} className="border border-[var(--border)] bg-[var(--surface)] p-6">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-[3px] bg-[#062A59] text-sm font-bold text-white">{step.number}</span>
+                <h3 className="mt-4 font-heading text-xl font-bold leading-[1.1] text-[var(--text)]">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{step.description}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-8">
+            <Link href="/register" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">
+              Create an account
+            </Link>
           </div>
         </div>
+      </section>
 
-        <div className="mx-auto mt-8 max-w-none px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[3px] border border-amber bg-amber/10 p-5 sm:p-6">
+      <section className="border-t border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
+          <div className="max-w-none">
+            <p className="text-sm font-semibold text-[var(--muted)]">Optional, starts with a written quote</p>
+            <h2 className="mt-2 font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">The coordination service</h2>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SERVICE_STEPS.map((step) => (
+              <article key={step.number} className="border border-[var(--border)] bg-[var(--surface)] p-6">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-[3px] bg-[#062A59] text-sm font-bold text-white">{step.number}</span>
+                <h3 className="mt-4 font-heading text-xl font-bold leading-[1.1] text-[var(--text)]">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{step.description}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-8">
+            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--text)]">
+              Request a quote
+            </Link>
+          </div>
+
+          <div className="mt-10 rounded-[3px] border border-amber bg-amber/10 p-5 sm:p-6">
             <p className="text-sm leading-relaxed text-[var(--text)]">
               <span className="font-semibold">Still in development:</span> budget tracking, milestones, progress reports, approvals, and document uploads in the workspace. The coordinator covers these today.
             </p>
