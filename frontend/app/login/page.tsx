@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthLayout } from "@/components/ui/AuthLayout";
-import { Button } from "@/components/ui/Button";
 import { AlertCircle, Loader2 } from "lucide-react";
 
 export default function LoginPage() {
@@ -57,9 +56,7 @@ export default function LoginPage() {
       if (data.errors) {
         setErrors(data.errors);
       } else {
-        setServerError(
-          data.error ?? "Something went wrong. Please try again.",
-        );
+        setServerError(data.error ?? "Something went wrong. Please try again.");
       }
       return;
     }
@@ -71,20 +68,19 @@ export default function LoginPage() {
   }
 
   const inputClass = (field: string) =>
-    `w-full rounded-md border bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 ${
+    `w-full rounded-[3px] border bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 ${
       errors[field]
         ? "border-red-400 focus:ring-red-200"
-        : "border-navy/20 focus:border-primary focus:ring-primary-light"
+        : "border-[var(--border)] focus:border-amber focus:ring-amber/30"
     }`;
 
   return (
     <AuthLayout
-      eyebrow="Welcome back"
       title="Log in"
       subtitle={
         <>
           New to UBuild?{" "}
-          <Link href="/register" className="font-semibold text-primary hover:underline">
+          <Link href="/register" className="font-semibold text-[var(--text)] underline-offset-4 hover:underline">
             Create an account
           </Link>
         </>
@@ -93,7 +89,7 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} noValidate>
         <div className="space-y-5">
           <div>
-            <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-ink">
+            <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
               Email
             </label>
             <input
@@ -115,7 +111,7 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="login-password" className="mb-1.5 block text-sm font-semibold text-ink">
+            <label htmlFor="login-password" className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
               Password
             </label>
             <input
@@ -138,13 +134,13 @@ export default function LoginPage() {
         </div>
 
         {status === "error" && serverError && (
-          <p role="alert" className="mt-5 flex items-center gap-2 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p role="alert" className="mt-5 flex items-center gap-2 rounded-[3px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             <AlertCircle className="h-4 w-4" aria-hidden="true" />
             {serverError}
           </p>
         )}
 
-        <Button type="submit" disabled={status === "submitting"} className="mt-7 w-full">
+        <button type="submit" disabled={status === "submitting"} className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900] disabled:opacity-60">
           {status === "submitting" ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -153,7 +149,7 @@ export default function LoginPage() {
           ) : (
             "Log in"
           )}
-        </Button>
+        </button>
       </form>
     </AuthLayout>
   );
