@@ -7,12 +7,13 @@ import { Footer } from "@/components/nav/Footer";
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isDashboard = pathname?.startsWith("/dashboard") ?? false;
+  const isAuthPage = pathname === "/login";
 
   return (
     <>
-      {!isDashboard && <Navbar />}
+      {!isDashboard && !isAuthPage && <Navbar />}
       <main id="main-content">{children}</main>
-      {!isDashboard && <Footer />}
+      {!isDashboard && !isAuthPage && <Footer />}
     </>
   );
 }
