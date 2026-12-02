@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -8,15 +9,16 @@ import { NAV_LINKS } from "@/lib/data";
 
 function Logo({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/" className="inline-flex items-center gap-2" aria-label="UBuild home">
-      <span
-        className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-amber bg-amber text-[13px] font-extrabold text-[#0D1B2E]"
-        aria-hidden="true"
-      >
-        U
-      </span>
-      <span className={`font-heading text-xl font-extrabold tracking-[-0.02em] ${dark ? "text-white" : "text-[var(--text)]"}`}>
-        U<span className={dark ? "text-amber" : "text-[#062A59]"}>BUILD</span>
+    <Link href="/" className="inline-flex items-center" aria-label="UBuild home">
+      <span className={dark ? "inline-flex rounded-[3px] bg-white/95 px-2 py-1" : "inline-flex"}>
+        <Image
+          src="/images/ubuildlogo.png"
+          alt="UBuild"
+          width={2172}
+          height={724}
+          priority
+          className="h-8 w-auto sm:h-9"
+        />
       </span>
     </Link>
   );

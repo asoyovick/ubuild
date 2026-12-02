@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Mail } from "lucide-react";
 import { FOOTER_COLUMNS, TAGLINE } from "@/lib/data";
@@ -9,9 +10,10 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
           <div>
-            <Link href="/" className="inline-flex items-center gap-2" aria-label="UBuild home">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-amber bg-amber text-[13px] font-extrabold text-[#0D1B2E]" aria-hidden="true">U</span>
-              <span className="font-heading text-xl font-extrabold tracking-[-0.02em] text-white">U<span className="text-amber">BUILD</span></span>
+            <Link href="/" className="inline-flex items-center" aria-label="UBuild home">
+              <span className="inline-flex rounded-[3px] bg-white/95 px-2 py-1">
+                <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} className="h-8 w-auto sm:h-9" />
+              </span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#A8B8C8]">
               {TAGLINE} A shared workspace and coordination support for construction projects in Kenya.
