@@ -10,16 +10,14 @@ import { NAV_LINKS } from "@/lib/data";
 function Logo({ dark = false }: { dark?: boolean }) {
   return (
     <Link href="/" className="inline-flex items-center" aria-label="UBuild home">
-      <span className={dark ? "inline-flex rounded-[3px] bg-white px-3 py-1.5 shadow-sm" : "inline-flex rounded-[3px] bg-white px-2 py-1"}>
-        <Image
-          src="/images/ubuildlogo.png"
-          alt="UBuild"
-          width={2172}
-          height={724}
-          priority
-          className="h-9 w-auto sm:h-10"
-        />
-      </span>
+      <Image
+        src="/images/ubuildlogo.png"
+        alt="UBuild"
+        width={2172}
+        height={724}
+        priority
+        className="h-9 w-auto sm:h-10"
+      />
     </Link>
   );
 }
