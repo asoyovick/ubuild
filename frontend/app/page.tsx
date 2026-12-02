@@ -1,15 +1,23 @@
 import { Hero } from "@/components/home/Hero";
-import { ServicesOverview } from "@/components/home/ServicesOverview";
-import { HowItWorks } from "@/components/home/HowItWorksSection";
-import { TrustSection } from "@/components/home/TrustSection";
+import { WorkspacePreview } from "@/components/home/WorkspacePreview";
+import { WorkspaceTodayBand } from "@/components/home/WorkspaceTodayBand";
+import { SoftwarePeoplePanels } from "@/components/home/SoftwarePeoplePanels";
+import { ComingNext } from "@/components/home/ComingNext";
+import { PricingStrip } from "@/components/home/PricingStrip";
+import { WorkWeSupport } from "@/components/home/WorkWeSupport";
+import { HomeClosingCta } from "@/components/home/HomeClosingCta";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <ServicesOverview />
-      <HowItWorks />
-      <TrustSection />
+      <WorkspacePreview />
+      <WorkspaceTodayBand />
+      <SoftwarePeoplePanels />
+      <ComingNext />
+      <PricingStrip />
+      <WorkWeSupport />
+      <HomeClosingCta />
     </>
   );
 }
