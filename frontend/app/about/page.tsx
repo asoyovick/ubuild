@@ -26,9 +26,9 @@ export default function AboutPage() {
   return (
     <>
       <section className="border-b border-[var(--border)] bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-end">
-            <div className="max-w-[56ch]">
+            <div className="max-w-none">
               <h1 className="font-heading text-5xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-6xl">
                 Construction projects, organized in one workspace.
               </h1>
@@ -44,14 +44,14 @@ export default function AboutPage() {
       </section>
 
       <section className="bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div className="max-w-[56ch]">
+        <div className="mx-auto grid max-w-none gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div className="max-w-none">
             <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Why we exist</h2>
             <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">
               Owners and teams make decisions from different places. A shared project record keeps people and information connected when a build is moving.
             </p>
           </div>
-          <div className="max-w-[56ch]">
+          <div className="max-w-none">
             <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Where we are</h2>
             <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">
               The workspace supports project setup, role-based access, invitations, and activity records today. Budgeting, milestones, reports, and documents are in development.
@@ -61,7 +61,7 @@ export default function AboutPage() {
       </section>
 
       <section className="border-y border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-3">
             {PRINCIPLES.map((item) => (
               <article key={item.title} className="border border-[var(--border)] bg-[var(--surface)] p-6">
@@ -74,10 +74,10 @@ export default function AboutPage() {
       </section>
 
       <section className="bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-start lg:px-8">
+        <div className="mx-auto grid max-w-none gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-start lg:px-8">
           <div>
             <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">The people behind UBuild</h2>
-            <p className="mt-4 max-w-[56ch] text-base leading-relaxed text-[var(--muted)]">
+            <p className="mt-4 max-w-none text-base leading-relaxed text-[var(--muted)]">
               The team section is ready for real details. Until then, this placeholder makes the gap clear.
             </p>
             {/* TODO: Replace this placeholder with real team names, photos, roles, and registered business details supplied by the UBuild team. */}
@@ -98,9 +98,9 @@ export default function AboutPage() {
       </section>
 
       <section className="border-t border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
           <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Want to work with UBuild?</h2>
-          <p className="mt-3 max-w-[56ch] text-base text-[var(--muted)]">Tell us about your project and we’ll help you figure out the right next step.</p>
+          <p className="mt-3 max-w-none text-base text-[var(--muted)]">Tell us about your project and we’ll help you figure out the right next step.</p>
           <div className="mt-6">
             <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Contact UBuild</Link>
           </div>

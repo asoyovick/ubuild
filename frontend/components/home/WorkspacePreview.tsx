@@ -14,12 +14,12 @@ const ACTIVITY = [
 export function WorkspacePreview() {
   return (
     <section className="bg-[var(--bg)] py-16 sm:py-20">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:px-8">
+      <div className="mx-auto grid max-w-none gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:px-8">
         <div>
           <h2 className="font-heading text-4xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-5xl">
             Know who can see what, and what changed.
           </h2>
-          <p className="mt-4 max-w-[56ch] text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+          <p className="mt-4 max-w-none text-base leading-relaxed text-[var(--muted)] sm:text-lg">
             Keep project access, team roles, and recorded activity in one shared workspace.
           </p>
         </div>

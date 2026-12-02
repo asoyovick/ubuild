@@ -62,8 +62,8 @@ export default function ContactPage() {
   return (
     <>
       <section className="border-b border-[var(--border)] bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-[56ch]">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
+          <div className="max-w-none">
             <h1 className="font-heading text-5xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-6xl">
               Tell us about your build.
             </h1>
@@ -75,7 +75,7 @@ export default function ContactPage() {
       </section>
 
       <section className="bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:px-8">
+        <div className="mx-auto grid max-w-none gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:px-8">
           <div>
             <div className="border border-[var(--border)] bg-[var(--surface-soft)] p-6 sm:p-8">
               <h2 className="font-heading text-2xl font-bold leading-[1.1] text-[var(--text)]">UBuild</h2>
@@ -94,7 +94,7 @@ export default function ContactPage() {
               <div role="status" className="flex flex-col items-start py-8">
                 <CheckCircle2 className="h-8 w-8 text-amber" aria-hidden="true" />
                 <h2 className="mt-4 font-heading text-3xl font-bold leading-[1.1] text-[var(--text)]">Your inquiry has been received</h2>
-                <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-[var(--muted)]">
+                <p className="mt-3 max-w-none text-sm leading-relaxed text-[var(--muted)]">
                   We’ve recorded the project details you sent. A coordinator will review your inquiry and follow up.
                 </p>
                 <button

@@ -51,8 +51,8 @@ export default function HowItWorksPage() {
   return (
     <>
       <section className="border-b border-[var(--border)] bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-[56ch]">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
+          <div className="max-w-none">
             <h1 className="font-heading text-5xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-6xl">
               How UBuild works.
             </h1>
@@ -64,7 +64,7 @@ export default function HowItWorksPage() {
       </section>
 
       <section className="bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div className="mx-auto grid max-w-none gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
             <p className="text-sm font-semibold text-[var(--muted)]">Live today</p>
             <h2 className="mt-2 font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)]">The workspace</h2>
@@ -108,7 +108,7 @@ export default function HowItWorksPage() {
           </div>
         </div>
 
-        <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mt-8 max-w-none px-4 sm:px-6 lg:px-8">
           <div className="rounded-[3px] border border-amber bg-amber/10 p-5 sm:p-6">
             <p className="text-sm leading-relaxed text-[var(--text)]">
               <span className="font-semibold">Still in development:</span> budget tracking, milestones, progress reports, approvals, and document uploads in the workspace. The coordinator covers these today.
@@ -118,9 +118,9 @@ export default function HowItWorksPage() {
       </section>
 
       <section className="border-t border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
           <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Ready to start?</h2>
-          <p className="mt-3 max-w-[56ch] text-base text-[var(--muted)]">Create a workspace for your project, or talk to us about coordination support.</p>
+          <p className="mt-3 max-w-none text-base text-[var(--muted)]">Create a workspace for your project, or talk to us about coordination support.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/register" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Create an account</Link>
             <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--text)]">Request a quote</Link>

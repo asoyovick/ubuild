@@ -19,7 +19,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-pale">
       <div className="border-b border-navy/10 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-none flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Project Owner</p>
             <h1 className="text-lg font-bold text-navy">{user.name}</h1>
@@ -28,7 +28,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
             <Link href="/dashboard/settings" className="mr-3 text-sm font-semibold text-primary hover:underline">Settings</Link>
           </form>
         </div>
-        <nav className="mx-auto flex max-w-7xl flex-wrap gap-2 px-4 pb-3 sm:px-6 lg:px-8" aria-label="Owner navigation">
+        <nav className="mx-auto flex max-w-none flex-wrap gap-2 px-4 pb-3 sm:px-6 lg:px-8" aria-label="Owner navigation">
           {nav.map((item) => (
             <Link key={item.href} href={item.href} className="rounded-md border border-navy/15 bg-white px-3 py-1.5 text-sm font-medium text-navy hover:bg-pale">
               {item.label}
@@ -41,7 +41,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
           )}
         </nav>
       </div>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+      <main className="mx-auto max-w-none px-4 py-8 sm:px-6 lg:px-8">{children}</main>
     </div>
   );
 }

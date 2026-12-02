@@ -7,7 +7,7 @@ import { NewsletterForm } from "@/components/nav/NewsletterForm";
 export function Footer() {
   return (
     <footer className="border-t border-[#243A56] bg-[#0B1522] text-[#E8EDF3]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-none px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
           <div>
             <Link href="/" className="inline-flex items-center" aria-label="UBuild home">
@@ -15,7 +15,7 @@ export function Footer() {
                 <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} className="h-8 w-auto sm:h-9" />
               </span>
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#A8B8C8]">
+            <p className="mt-4 max-w-none text-sm leading-relaxed text-[#A8B8C8]">
               {TAGLINE} A shared workspace and coordination support for construction projects in Kenya.
             </p>
           </div>

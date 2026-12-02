@@ -16,7 +16,7 @@ const FEATURES = [
 export function WorkspaceTodayBand() {
   return (
     <section className="bg-[#062A59] py-16 sm:py-20" aria-labelledby="workspace-today-heading">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
         <h2 id="workspace-today-heading" className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-white sm:text-4xl">
           What the workspace does today
         </h2>

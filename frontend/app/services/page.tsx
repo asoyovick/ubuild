@@ -64,8 +64,8 @@ export default function ServicesPage() {
   return (
     <>
       <section className="border-b border-[var(--border)] bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-[56ch]">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
+          <div className="max-w-none">
             <h1 className="font-heading text-5xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-6xl">
               Services for owners building from a distance.
             </h1>
@@ -77,7 +77,7 @@ export default function ServicesPage() {
       </section>
 
       <section className="bg-[var(--bg)] py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
           <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
             {SERVICES.map((service, index) => (
               <article key={service.title} className="grid gap-5 py-8 lg:grid-cols-[160px_1fr_auto] lg:items-start lg:gap-8">
@@ -94,7 +94,7 @@ export default function ServicesPage() {
                     <div className="aspect-[16/10] w-full rounded-[3px] border border-dashed border-[var(--border)] bg-[var(--surface-soft)]" aria-hidden="true" />
                   )}
                 </div>
-                <div className="max-w-2xl">
+                <div className="max-w-none">
                   <h2 className="font-heading text-2xl font-bold leading-[1.1] text-[var(--text)]">{service.title}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">{service.description}</p>
                 </div>
@@ -111,11 +111,11 @@ export default function ServicesPage() {
       </section>
 
       <section className="border-t border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
           <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">
             Need help choosing the right support?
           </h2>
-          <p className="mt-3 max-w-[56ch] text-base text-[var(--muted)]">
+          <p className="mt-3 max-w-none text-base text-[var(--muted)]">
             Tell us where your project is and we’ll help you decide what to handle in the workspace and what needs a coordinator.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">

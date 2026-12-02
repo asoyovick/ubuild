@@ -3,7 +3,7 @@ const TYPES = ["New builds", "Renovations", "Multi-unit developments"];
 export function WorkWeSupport() {
   return (
     <section className="bg-[var(--surface-soft)] py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
         <h2 className="font-heading text-4xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-5xl">
           Work we support
         </h2>

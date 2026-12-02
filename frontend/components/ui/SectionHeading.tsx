@@ -14,7 +14,7 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   return (
     <div
-      className={`max-w-3xl ${
+      className={`max-w-none ${
         align === "center" ? "mx-auto text-center" : "text-left"
       }`}
     >
@@ -27,7 +27,7 @@ export function SectionHeading({
       </h2>
       {description && (
         <p
-          className={`mt-4 max-w-[56ch] text-base leading-relaxed sm:text-lg ${
+          className={`mt-4 max-w-none text-base leading-relaxed sm:text-lg ${
             align === "center" ? "mx-auto" : ""
           } ${dark ? "text-white/75" : "text-[var(--muted)]"}`}
         >

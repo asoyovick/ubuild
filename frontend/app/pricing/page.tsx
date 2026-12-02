@@ -55,8 +55,8 @@ export default function PricingPage() {
   return (
     <>
       <section className="border-b border-[var(--border)] bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-[56ch]">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
+          <div className="max-w-none">
             <h1 className="font-heading text-5xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-6xl">
               Clear packages, quoted up front.
             </h1>
@@ -68,7 +68,7 @@ export default function PricingPage() {
       </section>
 
       <section className="bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
           {/* TODO: Decide whether to add workspace/software pricing once workspace plans are defined. */}
           <div className="grid gap-6 lg:grid-cols-3">
             {PACKAGES.map((pkg) => (
@@ -106,16 +106,16 @@ export default function PricingPage() {
             ))}
           </div>
 
-          <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-[var(--muted)]">
+          <p className="mx-auto mt-10 max-w-none text-center text-sm text-[var(--muted)]">
             All engagements include a written scope and quotation before work begins. Currency shown in KES; projects outside Kenya are quoted in local currency.
           </p>
         </div>
       </section>
 
       <section className="border-t border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
           <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Not sure which package fits?</h2>
-          <p className="mt-3 max-w-[56ch] text-base text-[var(--muted)]">Tell us about your project and we’ll recommend the right level of support.</p>
+          <p className="mt-3 max-w-none text-base text-[var(--muted)]">Tell us about your project and we’ll recommend the right level of support.</p>
           <div className="mt-6">
             <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-sm font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Request a quote</Link>
           </div>

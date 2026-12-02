@@ -12,7 +12,7 @@ export function AuthLayout({
 }) {
   return (
     <section className="bg-[var(--surface-soft)] py-16 sm:py-20">
-      <div className="mx-auto w-full max-w-[520px] px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-none px-4 sm:px-6">
         <div className="border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
           <h1 className="font-heading text-4xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)]">
             {title}

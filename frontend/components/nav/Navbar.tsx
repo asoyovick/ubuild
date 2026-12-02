@@ -30,7 +30,7 @@ export function Navbar() {
   const dark = pathname === "/";
 
   const navClasses = dark
-    ? "absolute inset-x-0 top-0 z-50 bg-navy/90 text-white backdrop-blur-sm lg:bg-transparent lg:backdrop-blur-0"
+    ? "absolute inset-x-0 top-0 z-50 bg-[#062A59] text-white"
     : "sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--bg)]/95 text-[var(--text)] backdrop-blur-sm";
 
   const linkClass = (href: string) => {
@@ -46,7 +46,7 @@ export function Navbar() {
     <header className={navClasses}>
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
+        className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-8"
       >
         <Logo dark={dark} />
 
