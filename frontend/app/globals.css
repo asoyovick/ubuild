@@ -1,24 +1,57 @@
 @import "tailwindcss";
 
 @theme {
-  /* UBuild brand palette */
+  /* Brand (kept for hero compatibility) */
   --color-navy: #062a59;
   --color-navy-deep: #041c3e;
+  --color-accent: #ffd323;
+  --color-accent-dark: #eab308;
+  --color-ink: #09294f;
+  --color-pale: #edf6fa;
   --color-primary: #0878d1;
   --color-primary-dark: #0662ac;
   --color-primary-light: #a9e6f5;
-  --color-accent: #ffd323;
-  --color-accent-dark: #eab308;
-  --color-pale: #edf6fa;
-  --color-ink: #09294f;
+
+  /* New design palette */
+  --color-amber: #f5b700;
+  --color-concrete: #eef0f2;
+  --color-ink-soft: #4a586a;
+  --color-border: #d3d8de;
+  --color-panel: #ffffff;
+  --color-panel-soft: #f5f6f7;
+  --color-ink-dark: #0d1b2e;
 
   /* Typography */
   --font-display: "Bebas Neue", "Oswald", "Arial Narrow", sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --shadow-card: 0 1px 2px rgb(9 41 79 / 0.06), 0 8px 24px -12px rgb(9 41 79 / 0.18);
   --shadow-lift: 0 2px 4px rgb(9 41 79 / 0.08), 0 16px 40px -16px rgb(9 41 79 / 0.28);
+}
 
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #eef0f2;
+  --text: #0d1b2e;
+  --muted: #4a586a;
+  --border: #d3d8de;
+  --navy: #062a59;
+  --amber: #f5b700;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1522;
+    --surface: #112136;
+    --surface-soft: #16304f;
+    --text: #e8edf3;
+    --muted: #a8b8c8;
+    --border: #243a56;
+    --navy: #062a59;
+    --amber: #f5b700;
+  }
 }
 
 html {
@@ -26,21 +59,60 @@ html {
 }
 
 body {
-  @apply bg-white font-sans text-ink antialiased;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-ink);
+  background: var(--color-amber);
+  color: #0d1b2e;
 }
 
-/* Condensed display helper for tight uppercase headings */
 .heading-display {
-  @apply font-display uppercase leading-[0.95] tracking-wide;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: 0.05em;
 }
 
-/* Thin scrollbar for dashboard tables */
+/* Preserve the existing homepage hero appearance. */
+[aria-labelledby="hero-heading"] {
+  font-family: var(--font-hero-sans);
+}
+
+.heading-mark {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
 * {
   scrollbar-width: thin;
   scrollbar-color: rgb(9 41 79 / 0.35) transparent;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
