@@ -55,7 +55,9 @@ export default async function DashboardSettingsPage() {
                   Registered Profile Role
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-ink">
-                  {user.profileRole ? PROJECT_ROLE_LABELS[user.profileRole] : "Not set"}
+                  {user.profileRole
+                    ? PROJECT_ROLE_LABELS[user.profileRole as keyof typeof PROJECT_ROLE_LABELS] ?? user.profileRole
+                    : "Not set"}
                 </dd>
               </div>
               <div>
