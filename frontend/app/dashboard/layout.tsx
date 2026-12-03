@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { listBackendProjects } from "@/lib/backend-projects";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import type { ProjectRole } from "@/lib/projects/types";
 
 export default async function DashboardLayout({
   children,
@@ -19,7 +20,7 @@ export default async function DashboardLayout({
       <DashboardSidebar
         userName={user.name}
         userEmail={user.email}
-        profileRole={user.profileRole}
+        profileRole={user.profileRole as ProjectRole | null}
         projects={projects.map(({ project, membership }) => ({
           id: project.id,
           name: project.name,
