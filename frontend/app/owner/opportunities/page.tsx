@@ -12,18 +12,18 @@ export default async function OwnerOpportunitiesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-navy sm:text-3xl">Applications & Engagements</h1>
-        <p className="mt-1 text-sm text-ink/60">Review professional applications, manage opportunities, and track active engagements from each project workspace.</p>
+        <p className="mt-1 text-base text-ink/60">Review professional applications, manage opportunities, and track active engagements from each project workspace.</p>
       </div>
       {projects.length === 0 ? (
-        <Card><CardBody><p className="text-sm text-ink/65">Create a project first to publish opportunities and review applications.</p><Link href="/owner/projects" className="mt-3 inline-block font-semibold text-primary hover:underline">Go to projects</Link></CardBody></Card>
+        <Card><CardBody><p className="text-base text-ink/65">Create a project first to publish opportunities and review applications.</p><Link href="/owner/projects" className="mt-3 inline-block font-semibold text-primary hover:underline">Go to projects</Link></CardBody></Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {projects.map(({ project }) => (
             <Card key={project.id}>
               <CardBody className="space-y-2">
                 <h2 className="font-semibold text-navy">{project.name}</h2>
-                <p className="text-sm text-ink/60">{project.location}</p>
-                <div className="flex flex-wrap gap-3 pt-1 text-sm">
+                <p className="text-base text-ink/60">{project.location}</p>
+                <div className="flex flex-wrap gap-3 pt-1 text-base">
                   <Link href={`/dashboard/projects/${project.id}/opportunities`} className="font-semibold text-primary hover:underline">Opportunities & applications</Link>
                   <Link href={`/dashboard/projects/${project.id}/engagements`} className="font-semibold text-primary hover:underline">Engagements</Link>
                   <Link href={`/dashboard/projects/${project.id}/payments`} className="font-semibold text-primary hover:underline">Payment requests</Link>

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Create account",
-  description: "Create a free UBuild account to plan and track your construction project.",
+  title: "Create account | UBuild",
+  description: "Create a UBuild account to set up a project workspace and manage team access.",
+  other: {
+    "color-scheme": "dark",
+  },
 };
 
 export default function RegisterLayout({

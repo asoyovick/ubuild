@@ -1,137 +1,109 @@
 import Image from "next/image";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ArrowLink } from "@/components/ui/Button";
-import { MapPin, Users, ClipboardList } from "lucide-react";
-
-const APPROACH = [
-  {
-    icon: MapPin,
-    title: "Built for projects in Kenya",
-    description:
-      "UBuild focuses on property owners and teams coordinating construction work in Kenya.",
-  },
-  {
-    icon: ClipboardList,
-    title: "Project access by role",
-    description:
-      "Project memberships use defined roles to control access to project information.",
-  },
-  {
-    icon: Users,
-    title: "A record of project changes",
-    description:
-      "Key changes to a project, its team, and invitations are recorded in its activity history.",
-  },
-] as const;
+import Link from "next/link";
 
 export const metadata = {
-  title: "About Us",
+  title: "About",
   description:
-    "UBuild provides project workspaces for property owners and construction teams in Kenya.",
+    "UBuild gives property owners and construction teams in Kenya a shared workspace for project access and activity records.",
 };
+
+const PRINCIPLES = [
+  {
+    title: "Built for Kenya",
+    description: "UBuild is designed for construction projects in Kenya, including owners managing builds from abroad.",
+  },
+  {
+    title: "Access by role",
+    description: "Project members get access based on their role, so the right people see the right information.",
+  },
+  {
+    title: "A record of changes",
+    description: "Important changes to projects, membership, and invitations are recorded in activity history.",
+  },
+];
 
 export default function AboutPage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-navy py-20 sm:py-24">
-        <div className="absolute inset-0">
-          <Image
-            src="/images/about-site.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover opacity-25"
-            aria-hidden="true"
-          />
-        </div>
-        <div className="relative mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold tracking-[0.22em] text-accent uppercase">
-            About UBuild
-          </p>
-          <h1 className="heading-display mt-3 max-w-3xl text-5xl text-white sm:text-6xl">
-            Construction projects, organized in one workspace
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/80">
-            UBuild gives property owners and project teams a shared place for project details, membership, and recorded activity.
-          </p>
-        </div>
-      </section>
-
-      <section className="bg-white py-20 sm:py-24">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-2">
-            <div>
-              <SectionHeading
-                eyebrow="Our mission"
-                title="Keep project details and access together."
-                description="Construction work involves owners and teams making decisions across different locations. A shared project record helps keep the people and project information connected."
-              />
-              <p className="mt-6 max-w-lg text-base leading-relaxed text-ink/70">
-                The current workspace supports project setup, role-based access, invitations, and activity records. Budgeting, milestones, reports, and document storage are still in development.
+      <section className="border-b border-[var(--border)] bg-[var(--bg)] py-16 sm:py-20">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-end">
+            <div className="max-w-none">
+              <h1 className="font-heading text-5xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-6xl">
+                Construction projects, organized in one workspace.
+              </h1>
+              <p className="mt-5 text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+                UBuild helps owners and teams keep project access, people, and activity in one place.
               </p>
-              <div className="mt-8">
-                <ArrowLink href="/contact">
-                  Talk to our team
-                </ArrowLink>
-              </div>
             </div>
-            <div className="relative overflow-hidden rounded-2xl shadow-lift">
-              <Image
-                src="/images/completed-house.jpg"
-                alt="Contemporary residential home"
-                width={820}
-                height={620}
-                className="aspect-[5/4] w-full object-cover"
-              />
+            <div className="relative overflow-hidden rounded-[3px] border border-[var(--border)]">
+              <Image src="/images/about-site.jpg" alt="Construction site in progress" width={1200} height={800} className="aspect-[16/10] w-full object-cover" priority />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-pale py-20 sm:py-24">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="Our approach"
-            title="A practical project workspace."
-            align="center"
-          />
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {APPROACH.map((item) => {
-              const Icon = item.icon;
-              return (
-                <article
-                  key={item.title}
-                  className="rounded-xl bg-white p-7 shadow-card"
-                >
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-primary text-white">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-5 text-xl font-bold text-navy">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-ink/70">
-                    {item.description}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white py-16">
-        <div className="mx-auto flex flex-col items-start gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div>
-            <h2 className="heading-display text-3xl text-navy sm:text-4xl">
-              Managing a build from abroad?
-            </h2>
-            <p className="mt-2 max-w-xl text-ink/70">
-              Keep team access and recorded changes tied to the project.
+      <section className="bg-[var(--bg)] py-16 sm:py-20">
+        <div className="mx-auto grid max-w-none gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div className="max-w-none">
+            <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Why we exist</h2>
+            <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">
+              Owners and teams make decisions from different places. A shared project record keeps people and information connected when a build is moving.
             </p>
           </div>
-          <ArrowLink href="/contact" className="shrink-0 text-base">
-            Describe your project
-          </ArrowLink>
+          <div className="max-w-none">
+            <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Where we are</h2>
+            <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">
+              The workspace supports project setup, role-based access, invitations, and activity records today. Budgeting, milestones, reports, and documents are in development.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-6 md:grid-cols-3">
+            {PRINCIPLES.map((item) => (
+              <article key={item.title} className="border border-[var(--border)] bg-[var(--surface)] p-6">
+                <h2 className="font-heading text-2xl font-bold leading-[1.1] text-[var(--text)]">{item.title}</h2>
+                <p className="mt-3 text-base leading-relaxed text-[var(--muted)]">{item.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[var(--bg)] py-16 sm:py-20">
+        <div className="mx-auto grid max-w-none gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-start lg:px-8">
+          <div>
+            <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">The people behind UBuild</h2>
+            <p className="mt-4 max-w-none text-base leading-relaxed text-[var(--muted)]">
+              The team section is ready for real details. Until then, this placeholder makes the gap clear.
+            </p>
+            {/* TODO: Replace this placeholder with real team names, photos, roles, and registered business details supplied by the UBuild team. */}
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {[1, 2, 3].map((slot) => (
+                <div key={slot} className="border border-dashed border-[var(--border)] bg-[var(--surface-soft)] p-5">
+                  <div className="h-14 w-14 rounded-[3px] border border-dashed border-[var(--border)] bg-[var(--surface)]" aria-hidden="true" />
+                  <p className="mt-4 text-base font-semibold text-[var(--text)]">Team member name</p>
+                  <p className="mt-1 text-base text-[var(--muted)]">Role / photo / business detail to be supplied</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="relative overflow-hidden rounded-[3px] border border-[var(--border)]">
+            <Image src="/images/completed-house.jpg" alt="Completed residential house" width={1200} height={900} className="aspect-[4/3] w-full object-cover" />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
+        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
+          <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">Want to work with UBuild?</h2>
+          <p className="mt-3 max-w-none text-base text-[var(--muted)]">Tell us about your project and we’ll help you figure out the right next step.</p>
+          <div className="mt-6">
+            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-base font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">Contact UBuild</Link>
+          </div>
         </div>
       </section>
     </>

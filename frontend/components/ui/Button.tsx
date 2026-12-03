@@ -12,13 +12,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-accent text-ink hover:bg-accent-dark shadow-[0_8px_20px_-8px_rgb(255_211_35/0.7)]",
+    "ub-btn-primary bg-amber text-[#0D1B2E] border border-[#0D1B2E]/15 hover:bg-[#e3a900]",
   secondary:
-    "bg-primary text-white hover:bg-primary-dark shadow-[0_8px_20px_-8px_rgb(8_120_209/0.7)]",
-  navy: "bg-navy text-white hover:bg-navy-deep",
+    "ub-btn-secondary bg-transparent text-[var(--text)] border border-[var(--border)] hover:border-[var(--text)]",
+  navy: "ub-btn-navy bg-navy text-white border border-navy hover:bg-navy-deep",
   outline:
-    "border-2 border-white/70 text-white hover:border-accent hover:text-accent bg-transparent",
-  ghost: "text-primary hover:text-primary-dark bg-transparent",
+    "ub-btn-outline border border-white/70 text-white hover:border-amber hover:text-amber bg-transparent",
+  ghost: "ub-btn-ghost text-[var(--text)] hover:text-navy bg-transparent underline-offset-4 hover:underline",
 };
 
 export function Button({
@@ -28,7 +28,7 @@ export function Button({
   className = "",
   ...props
 }: ButtonProps) {
-  const classes = `inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-semibold tracking-wide transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`;
+  const classes = `ub-btn inline-flex items-center justify-center gap-2 rounded-[3px] px-5 py-3 text-base font-semibold transition-colors duration-150 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-amber disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`;
 
   if (href) {
     return (
@@ -59,10 +59,10 @@ export function ArrowLink({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center gap-2 text-sm font-semibold tracking-wide transition-colors ${
+      className={`group inline-flex items-center gap-2 text-base font-semibold transition-colors ${
         light
-          ? "text-primary-light hover:text-accent"
-          : "text-primary hover:text-primary-dark"
+          ? "text-white/85 hover:text-amber"
+          : "text-[var(--text)] hover:text-navy"
       } ${className}`}
     >
       {children}
