@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Bebas_Neue, Instrument_Sans, Inter } from "next/font/google";
+import { Bebas_Neue, Gothic_A1, Inter } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/nav/SiteChrome";
 
@@ -10,15 +10,16 @@ const display = Bebas_Neue({
   display: "swap",
 });
 
-const heading = Archivo({
+const heading = Gothic_A1({
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: ["700", "800", "900"],
   variable: "--font-heading",
   display: "swap",
 });
 
-const sans = Instrument_Sans({
+const sans = Gothic_A1({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });

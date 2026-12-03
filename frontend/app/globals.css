@@ -23,8 +23,8 @@
 
   /* Typography */
   --font-display: "Bebas Neue", "Oswald", "Arial Narrow", sans-serif;
-  --font-heading: "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Gothic A1", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Gothic A1", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --shadow-card: 0 1px 2px rgb(9 41 79 / 0.06), 0 8px 24px -12px rgb(9 41 79 / 0.18);
   --shadow-lift: 0 2px 4px rgb(9 41 79 / 0.08), 0 16px 40px -16px rgb(9 41 79 / 0.28);
@@ -33,10 +33,10 @@
 :root {
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-soft: #eef0f2;
+  --surface-soft: #f7f8fa;
   --text: #0d1b2e;
-  --muted: #4a586a;
-  --border: #d3d8de;
+  --muted: #556476;
+  --border: #dde2e8;
   --navy: #062a59;
   --amber: #f5b700;
 }
@@ -62,7 +62,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 18px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
