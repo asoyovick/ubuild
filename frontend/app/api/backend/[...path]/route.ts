@@ -22,7 +22,8 @@ export async function DELETE(request: Request) {
 
 async function proxy(request: Request) {
   const backend = process.env.UBUILD_API_URL ?? "http://localhost:8080";
-  if (!backend || backend.startsWith("http://localhost")) {
+  const isProd = process.env.NODE_ENV === "production";
+  if (!backend || (isProd && backend.startsWith("http://localhost"))) {
     return NextResponse.json(
       { error: "UBUILD_API_URL is not configured for production." },
       { status: 500 },
