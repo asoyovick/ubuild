@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import { AlertCircle, Globe, Loader2 } from "lucide-react";
 
@@ -136,9 +137,8 @@ export default function LoginPage() {
 
       <div className="relative z-10 flex min-h-[100dvh] flex-col">
         <header className="px-5 py-[18px] sm:px-8 sm:py-[22px]">
-          <Link href="/" className="inline-flex items-center font-heading text-[2rem] font-extrabold tracking-[-0.03em] text-[#EEF2F7]">
-            <span>U</span>
-            <span className="text-[#F5B700]">BUILD</span>
+          <Link href="/" aria-label="UBuild home" className="inline-flex items-center">
+            <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} priority className="h-10 w-auto brightness-0 invert" />
           </Link>
         </header>
 
