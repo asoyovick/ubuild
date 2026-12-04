@@ -1,109 +1,79 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowRight, Play } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import Link from "next/link";
 
-// Array updated to exactly five items
-const heroImages = [
-  {
-    src: "/images/foundation.jpg",
-    alt: "Modern residential building under construction with tower crane",
-  },
-  {
-    src: "/images/new.jpeg",
-    alt: "Completed modern apartment interior",
-  },
-  {
-    src: "/images/complete.jpg",
-    alt: "Completed skyscraper in the city",
-  },
-  {
-    src: "/images/progress1.jpg",
-    alt: "Engineers inspecting site progress on location",
-  },
-  {
-    src: "/images/planning.jpg",
-    alt: "Architectural close-up of a modern commercial glass building façade",
-  },
+const SLOGANS = ["Plan | Budget | Approve", "Coordinate | Monitor | Report", "Invite | Assign | Track"];
+
+const SHORTCUTS = [
+  { label: "Planning and budgeting", href: "/services#planning-budgeting" },
+  { label: "Site coordination", href: "/services#site-coordination" },
+  { label: "Approvals and documents", href: "/services#approvals-documents" },
+  { label: "UBuild workspace", href: "/services#workspace" },
 ];
 
 export function Hero() {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      // Dynamically wraps cleanly at 5 using heroImages.length
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % heroImages.length);
-    }, 5000);
-
-    return () => clearInterval(timer);
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduceMotion(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
   }, []);
 
-  return (
-    <section
-      aria-labelledby="hero-heading"
-      className="relative flex min-h-[92vh] items-end overflow-hidden bg-navy"
-    >
-      {/* Image Wrapper Layer */}
-      <div className="absolute inset-0">
-        {heroImages.map((image, index) => (
-          <div
-            key={image.src}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              index === currentIndex ? "opacity-100 z-10" : "opacity-0 z-0"
-            }`}
-          >
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              priority={index === 0}
-              sizes="100vw"
-              className="object-cover"
-            />
-          </div>
-        ))}
+  useEffect(() => {
+    if (reduceMotion) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % SLOGANS.length), 3000);
+    return () => window.clearInterval(id);
+  }, [reduceMotion]);
 
-        {/* Gradient Scrim Overlay for ultimate text contrast */}
-        <div className="absolute inset-0 z-15 bg-gradient-to-tr from-navy/80 via-navy/40 to-transparent mix-blend-multiply" />
+  const slogan = reduceMotion ? SLOGANS[0] : SLOGANS[index];
+
+  return (
+    <section className="relative overflow-hidden bg-[#041C3D] text-white">
+      <div className="absolute inset-0">
+        <Image src="/images/hero-construction.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-[#041C3D]/80" />
+        <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.16)_1px,transparent_1px)] [background-size:48px_48px]" />
+        <div className="absolute -top-24 right-0 h-96 w-96 rounded-full bg-amber/20 blur-3xl" />
       </div>
 
-      {/* Content Layer */}
-      <div className="relative z-20 mx-auto w-full px-4 pb-20 pt-40 sm:px-6 lg:px-8 lg:pb-28">
-        <div className="max-w-3xl">
-          <h1
-            id="hero-heading"
-            className="heading-display text-6xl text-white font-bold tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)] sm:text-7xl lg:text-8xl"
-          >
-            Build from
-            <br />
-            anywhere in
-            <br />
-            the world.
+      <div className="site-container relative pb-0 pt-20 sm:pt-24 lg:pt-28">
+        <div className="max-w-4xl pb-16 sm:pb-20 lg:pb-24">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber">Construction coordination in Kenya</p>
+          <h1 className="mt-5 font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
+            Build in Kenya with clarity and control.
           </h1>
-
-          <p className="mt-6 max-w-xl text-lg font-medium leading-relaxed text-white/90 drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
-            Bring your vision to light. Plan,
-            coordinate, and monitor your construction project from wherever
-            you are.
+          <p className="mt-6 min-h-8 text-xl font-medium text-amber sm:text-2xl" aria-hidden="true">
+            {slogan}
           </p>
-
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Button href="/contact" className="px-8 py-4 text-base shadow-lg">
-              Start Your Project
-              <ArrowRight className="h-5 w-5" />
-            </Button>
-            <Button href="/services" variant="outline" className="px-8 py-4 text-base bg-navy/20 border-white text-white hover:bg-white hover:text-navy transition-colors backdrop-blur-xs">
-              Explore Our Services
-            </Button>
+          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-white/84 sm:text-xl">
+            Project coordination for property owners in Kenya and abroad: a team on site, and a workspace that records who can see what and what changed.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link href="/contact" className="inline-flex items-center justify-center rounded-[2px] border border-amber bg-amber px-6 py-3.5 text-base font-semibold text-[#0D1B2E] hover:bg-[#FFC928]">
+              Get in touch
+            </Link>
+            <Link href="/register" className="inline-flex items-center justify-center rounded-[2px] border border-white/70 bg-transparent px-6 py-3.5 text-base font-semibold text-white hover:border-amber hover:text-amber">
+              Create a workspace
+            </Link>
           </div>
         </div>
 
-        <div className="absolute bottom-6 right-8 hidden items-center gap-2 text-xs tracking-[0.2em] text-white font-semibold uppercase drop-shadow-sm lg:flex">
-          <Play className="h-3 w-3 fill-white" />
-          Scroll
+        <div className="grid border-t border-white/15 sm:grid-cols-2 xl:grid-cols-4">
+          {SHORTCUTS.map((item) => (
+            <Link key={item.href} href={item.href} className="group border-b border-white/10 px-0 py-5 pr-6 text-left transition-colors hover:bg-white/5 sm:border-r sm:border-b-0 sm:px-5 sm:last:border-r-0 xl:border-b-0">
+              <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-white/55">Service</span>
+              <span className="mt-2 flex items-center justify-between gap-4 text-base font-semibold text-white">
+                {item.label}
+                <span aria-hidden="true" className="text-amber transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </Link>
+          ))}
         </div>
       </div>
     </section>
