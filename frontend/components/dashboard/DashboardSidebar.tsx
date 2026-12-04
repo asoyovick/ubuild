@@ -227,7 +227,7 @@ export function DashboardSidebar({
   return (
     <>
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between bg-navy px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-40 flex items-center justify-between bg-navy px-4 py-3 text-white lg:hidden">
         <span className="heading-display text-lg tracking-wider text-white">UBUILD</span>
         <button
           type="button"
