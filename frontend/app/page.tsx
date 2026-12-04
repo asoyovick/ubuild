@@ -1,23 +1,19 @@
 import { Hero } from "@/components/home/Hero";
-import { WorkspacePreview } from "@/components/home/WorkspacePreview";
-import { WorkspaceTodayBand } from "@/components/home/WorkspaceTodayBand";
-import { SoftwarePeoplePanels } from "@/components/home/SoftwarePeoplePanels";
-import { ComingNext } from "@/components/home/ComingNext";
-import { PricingStrip } from "@/components/home/PricingStrip";
-import { WorkWeSupport } from "@/components/home/WorkWeSupport";
-import { HomeClosingCta } from "@/components/home/HomeClosingCta";
+import { WhoWeAre } from "@/components/home/WhoWeAre";
+import { ServicesPreview } from "@/components/home/ServicesPreview";
+import { WhoWeServe } from "@/components/home/WhoWeServe";
+import { HowItWorksPreview } from "@/components/home/HowItWorksPreview";
+import { ClosingBand } from "@/components/home/ClosingBand";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <WorkspacePreview />
-      <WorkspaceTodayBand />
-      <SoftwarePeoplePanels />
-      <ComingNext />
-      <PricingStrip />
-      <WorkWeSupport />
-      <HomeClosingCta />
+      <WhoWeAre />
+      <ServicesPreview />
+      <WhoWeServe />
+      <HowItWorksPreview />
+      <ClosingBand />
     </>
   );
 }

@@ -132,9 +132,8 @@ export default function RegisterPage() {
 
       <div className="relative z-10 flex min-h-[100dvh] flex-col">
         <header className="px-5 py-[18px] sm:px-8 sm:py-[22px]">
-          <Link href="/" className="inline-flex items-center font-heading text-[2rem] font-extrabold tracking-[-0.03em] text-[#EEF2F7]">
-            <span>U</span>
-            <span className="text-[#F5B700]">BUILD</span>
+          <Link href="/" aria-label="UBuild home" className="inline-flex items-center">
+            <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} priority className="h-10 w-auto sm:h-11" />
           </Link>
         </header>
 
@@ -143,18 +142,18 @@ export default function RegisterPage() {
             <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[280px] items-center min-[1000px]:flex">
               <div>
                 <p className="font-heading text-[clamp(40px,6vw,76px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white [text-shadow:0_8px_30px_rgba(0,0,0,0.45)]">
-                  Your build.
+                  Start a project.
                 </p>
-                <p className="mt-4 text-base text-[#A9B6C6]">Every project in one workspace.</p>
+                <p className="mt-4 text-base text-[#A9B6C6]">Create it, then invite your team.</p>
               </div>
             </div>
 
             <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[280px] items-center justify-end min-[1000px]:flex">
               <div className="text-right">
                 <p className="font-heading text-[clamp(40px,6vw,76px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white [text-shadow:0_8px_30px_rgba(0,0,0,0.45)]">
-                  Your team.
+                  Invite your team.
                 </p>
-                <p className="mt-4 text-base text-[#A9B6C6]">The right access for every role.</p>
+                <p className="mt-4 text-base text-[#A9B6C6]">Each member gets a role.</p>
               </div>
             </div>
 
@@ -272,7 +271,7 @@ export default function RegisterPage() {
                 </button>
 
                 <p className="mt-4 text-sm leading-relaxed text-[#A9B6C6]">
-                  After you sign up, you create a project, invite your team, and review activity.
+                  After you sign up you can create a project, invite your team and review every change in its activity history.
                 </p>
               </form>
             </div>

@@ -1,33 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Gothic_A1, Inter } from "next/font/google";
+import { Archivo, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/nav/SiteChrome";
 
-const display = Bebas_Neue({
+const heading = Archivo({
   subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const heading = Gothic_A1({
-  subsets: ["latin"],
-  weight: ["700", "800", "900"],
+  weight: ["700", "800"],
   variable: "--font-heading",
   display: "swap",
 });
 
-const sans = Gothic_A1({
+const sans = Instrument_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-/* Loaded only to preserve the existing homepage hero appearance. */
-const heroSans = Inter({
-  subsets: ["latin"],
-  variable: "--font-hero-sans",
   display: "swap",
 });
 
@@ -51,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${heading.variable} ${sans.variable} ${heroSans.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${heading.variable} ${sans.variable}`}>
       <body>
         <a
           href="#main-content"

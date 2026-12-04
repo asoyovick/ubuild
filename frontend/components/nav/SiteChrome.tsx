@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/nav/Navbar";
 import { Footer } from "@/components/nav/Footer";
+import { FloatingEnquiryForm } from "@/components/ui/FloatingEnquiryForm";
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -14,6 +15,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       {!isDashboard && !isAuthPage && <Navbar />}
       <main id="main-content">{children}</main>
       {!isDashboard && !isAuthPage && <Footer />}
+      {!isDashboard && !isAuthPage && <FloatingEnquiryForm />}
     </>
   );
 }
