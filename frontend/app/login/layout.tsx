@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Log in | UBuild",
+  title: "Log in",
   description: "Log in to your UBuild account to access your project dashboard.",
   other: {
     "color-scheme": "dark",
