@@ -63,18 +63,18 @@ export function DashboardSidebar({
     .toUpperCase();
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-navy text-white">
+    <div className="flex h-full flex-col border-r border-[var(--border)] bg-white text-[var(--text)]">
       <div className="flex items-center justify-between px-6 py-5">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent">
+          <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-amber">
             <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" aria-hidden="true">
               <path
                 d="M4 4h4v9a4 4 0 0 0 8 0V4"
-                stroke="#062A59"
+                stroke="#0D1B2E"
                 strokeWidth="3"
                 strokeLinecap="square"
               />
-              <path d="M4 20h16" stroke="#062A59" strokeWidth="3" strokeLinecap="square" />
+              <path d="M4 20h16" stroke="#0D1B2E" strokeWidth="3" strokeLinecap="square" />
             </svg>
           </span>
           <span className="heading-display text-xl tracking-wider">UBUILD</span>
@@ -83,7 +83,7 @@ export function DashboardSidebar({
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Close menu"
-          className="rounded p-1 text-white/60 hover:text-white lg:hidden"
+          className="rounded p-1 text-[var(--muted)] hover:text-[var(--text)] lg:hidden"
         >
           <X className="h-5 w-5" />
         </button>
@@ -105,17 +105,17 @@ export function DashboardSidebar({
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-primary/25 text-white"
-                      : "text-white/65 hover:bg-white/5 hover:text-white"
+                      ? "bg-[#062A59]/10 text-[#062A59]"
+                      : "text-[var(--muted)] hover:bg-[var(--bg-alt)] hover:text-[var(--text)]"
                   }`}
                 >
                   <Icon
-                    className={`h-4.5 w-4.5 ${active ? "text-accent" : "text-white/50"}`}
+                    className={`h-4.5 w-4.5 ${active ? "text-[#062A59]" : "text-[var(--muted)]"}`}
                     aria-hidden="true"
                   />
                   {item.label}
                   {active && (
-                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" />
                   )}
                 </Link>
               </li>
@@ -123,19 +123,19 @@ export function DashboardSidebar({
           })}
         </ul>
 
-        <div className="mt-6 border-t border-white/10 pt-4">
+        <div className="mt-6 border-t border-[var(--border)] pt-4">
           <div className="flex items-center justify-between px-3">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/35">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--muted)]">
               Project workspaces
             </p>
             {projects.length > 0 && (
-              <span className="text-[10px] text-white/40">
+              <span className="text-[10px] text-[var(--muted)]">
                 {projects.length} active
               </span>
             )}
           </div>
           {projects.length === 0 ? (
-            <p className="mt-2 px-3 text-xs leading-relaxed text-white/45">
+            <p className="mt-2 px-3 text-xs leading-relaxed text-[var(--muted)]">
               No active projects yet. Create one from Projects.
             </p>
           ) : (
@@ -153,13 +153,13 @@ export function DashboardSidebar({
                       setOpen(false);
                     }
                   }}
-                  className="w-full rounded border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-medium text-white focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full rounded border border-[var(--border)] bg-[var(--bg-alt)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] focus:border-amber focus:outline-none focus:ring-1 focus:ring-amber"
                 >
-                  <option value="" disabled className="bg-navy text-white">
+                  <option value="" disabled>
                     Select active project…
                   </option>
                   {projects.map((project) => (
-                    <option key={project.id} value={project.id} className="bg-navy text-white">
+                    <option key={project.id} value={project.id}>
                       {project.name} ({PROJECT_ROLE_LABELS[project.role]})
                     </option>
                   ))}
@@ -176,14 +176,14 @@ export function DashboardSidebar({
                         aria-current={active ? "page" : undefined}
                         className={`block rounded-md px-3 py-2 text-xs transition-colors ${
                           active
-                            ? "bg-white/10 text-white"
-                            : "text-white/60 hover:bg-white/5 hover:text-white"
+                            ? "bg-[#062A59]/10 text-[#062A59]"
+                            : "text-[var(--muted)] hover:bg-[var(--bg-alt)] hover:text-[var(--text)]"
                         }`}
                       >
                         <span className="block truncate font-semibold">
                           {project.name}
                         </span>
-                        <span className="mt-0.5 block truncate text-[11px] text-white/35">
+                        <span className="mt-0.5 block truncate text-[11px] text-[var(--muted)]">
                           {PROJECT_ROLE_LABELS[project.role]}
                         </span>
                       </Link>
@@ -203,7 +203,7 @@ export function DashboardSidebar({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{userName}</p>
-            <p className="truncate text-xs text-white/50">{userEmail}</p>
+            <p className="truncate text-xs text-[var(--muted)]">{userEmail}</p>
             <p className="truncate text-xs text-white/50">
               {profileRole ? PROJECT_ROLE_LABELS[profileRole] : "Profile role not set"}
             </p>
@@ -214,7 +214,7 @@ export function DashboardSidebar({
             type="button"
             onClick={handleSignOut}
             disabled={signingOut}
-            className="inline-flex items-center justify-center rounded-md border border-white/20 px-3 py-2 text-xs font-semibold text-white/70 transition-colors hover:border-white/40 hover:text-white disabled:opacity-50"
+            className="inline-flex items-center justify-center rounded-md border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--muted)] transition-colors hover:border-[#062A59] hover:text-[var(--text)] disabled:opacity-50"
           >
             <LogOut className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
             {signingOut ? "…" : "Sign out"}
@@ -227,13 +227,13 @@ export function DashboardSidebar({
   return (
     <>
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between bg-navy px-4 py-3 text-white lg:hidden">
-        <span className="heading-display text-lg tracking-wider text-white">UBUILD</span>
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--border)] bg-white px-4 py-3 text-[var(--text)] lg:hidden">
+        <span className="heading-display text-lg tracking-wider text-[var(--text)]">UBUILD</span>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
-          className="rounded p-2 text-white hover:bg-white/10"
+          className="rounded p-2 text-[var(--text)] hover:bg-[var(--bg-alt)]"
         >
           <Menu className="h-5 w-5" />
         </button>
