@@ -1,131 +1,127 @@
-import Image from "next/image";
 import Link from "next/link";
 import { StatusChip } from "@/components/ui/StatusChip";
+import { PricingPackages } from "@/components/sections/PricingPackages";
 
 export const metadata = {
   title: "Services",
-  description:
-    "UBuild services for owners building in Kenya: project planning, coordination, and a shared workspace for access and activity history.",
+  description: "Project planning, site coordination, approvals, and the UBuild workspace for construction projects in Kenya.",
 };
 
-const SERVICES = [
+type Band = {
+  id: string;
+  title: string;
+  chips: readonly ("coordinator" | "live" | "workspace" | "development")[];
+  items: string[];
+  inDevelopment?: string[];
+};
+
+const BANDS: Band[] = [
   {
-    title: "Project planning",
-    description: "Define scope, priorities, and early decisions before construction work begins on site.",
-    chips: ["coordinator"] as const,
-    image: "/images/architect-plans.jpg",
-    imageAlt: "Architectural plans laid out during project planning",
+    id: "planning-budgeting",
+    title: "Project planning and budgeting",
+    chips: ["coordinator", "development"],
+    items: [
+      "Organize project requirements",
+      "Prepare a preliminary budget",
+      "Set construction milestones",
+      "Structure quantities in a BOQ",
+      "Review quotations",
+      "Track approved spending",
+    ],
   },
   {
-    title: "Budget and BOQ management",
-    description: "Review quantities, quotations, and cost structure so spending decisions are clear.",
-    chips: ["coordinator", "development"] as const,
-    image: "/images/quantity-surveyor.jpg",
-    imageAlt: "Quantity surveyor reviewing project costs",
+    id: "site-coordination",
+    title: "Site coordination and monitoring",
+    chips: ["coordinator", "live"],
+    items: [
+      "Weekly photo-backed site reports",
+      "Milestone updates and open-issue lists",
+      "Coordination of architects, engineers, quantity surveyors, contractors and suppliers",
+      "Contractor and supplier liaison",
+      "Site visits and inspections (Full Project Management only)",
+    ],
   },
   {
-    title: "Construction progress monitoring",
-    description: "Weekly photo-backed site reports, milestone updates, and open issues from the ground.",
-    chips: ["coordinator", "development"] as const,
-    image: "/images/site-supervision.jpg",
-    imageAlt: "Site supervisor reviewing construction progress",
+    id: "approvals-documents",
+    title: "Approvals and documentation",
+    chips: ["coordinator", "development"],
+    items: [
+      "Review proposed changes with their cost and schedule impact before approval",
+      "Plans, quotations and records kept in one place",
+      "Close-out documentation (Full Project Management only)",
+    ],
   },
   {
-    title: "Professional coordination",
-    description: "Architects, engineers, quantity surveyors, contractors, and suppliers invited with the right role.",
-    chips: ["workspace", "coordinator"] as const,
-    image: "/images/construction-team.jpg",
-    imageAlt: "Construction professionals coordinating on site",
-  },
-  {
-    title: "Project documentation",
-    description: "Keep important project files organized so the team can find the right record.",
-    chips: ["development"] as const,
-    image: "/images/blueprint-review.jpg",
-    imageAlt: "Project team reviewing construction documents",
-  },
-  {
-    title: "Approvals and change management",
-    description: "Understand the cost and schedule impact before you say yes to a change.",
-    chips: ["coordinator", "development"] as const,
-    image: "/images/project-meeting.jpg",
-    imageAlt: "Project team discussing a proposed change",
-  },
-  {
-    title: "Project access and activity history",
-    description: "See who has access to the project and review a record of changes to membership and invitations.",
-    chips: ["workspace"] as const,
-    image: "/images/planning.jpg",
-    imageAlt: "Planning materials representing project records",
+    id: "workspace",
+    title: "UBuild workspace",
+    chips: ["live"],
+    items: [
+      "Create a project with name, location and type",
+      "Role-based access",
+      "Invitations with defined roles",
+      "Activity history of changes to the project, team and invitations",
+    ],
+    inDevelopment: ["Budget tracking", "Milestones", "Progress reports", "Approvals", "Documents"],
   },
 ];
 
 export default function ServicesPage() {
   return (
     <>
-      <section className="border-b border-[var(--border)] bg-[var(--bg)] py-16 sm:py-20">
-        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
-          <div className="max-w-none">
-            <h1 className="font-heading text-5xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-6xl">
-              Services for owners building from a distance.
-            </h1>
-            <p className="mt-5 text-base leading-relaxed text-[var(--muted)] sm:text-lg">
-              Some of this is software you use yourself, some is a coordinator on site, and each service shows which.
-            </p>
+      <section className="bg-[#041C3D] py-16 text-white sm:py-20">
+        <div className="site-container">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber">Our services</p>
+          <h1 className="mt-4 max-w-4xl font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-6xl">Everything UBuild offers.</h1>
+          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/82">Coordinator-led services for construction projects in Kenya, and a workspace for the records that are live today.</p>
+        </div>
+      </section>
+
+      {BANDS.map((band, i) => (
+        <section key={band.id} id={band.id} className={`border-b border-[var(--border)] py-16 sm:py-20 ${i % 2 === 0 ? "bg-[var(--bg)]" : "bg-[var(--bg-alt)]"}`}>
+          <div className="site-container grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+            <div>
+              <div className="flex flex-wrap gap-2">
+                {band.chips.map((chip) => <StatusChip key={chip} kind={chip} />)}
+              </div>
+              <h2 className="mt-5 font-heading text-4xl font-extrabold leading-[1.1] tracking-[-0.02em] text-[var(--text)]">{band.title}</h2>
+            </div>
+            <div>
+              <ul className="space-y-3">
+                {band.items.map((item) => (
+                  <li key={item} className="flex gap-3 text-base leading-relaxed text-[var(--text)]">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              {band.inDevelopment ? (
+                <div className="mt-8 border border-dashed border-[var(--border)] p-5">
+                  <p className="text-sm font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">In development, not available yet</p>
+                  <p className="mt-3 text-base text-[var(--muted)]">{band.inDevelopment.join(", ")}</p>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      ))}
+
+      <section id="pricing" className="bg-[var(--bg-alt)] py-16 sm:py-20">
+        <div className="site-container">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Pricing</p>
+          <h2 className="mt-4 max-w-4xl font-heading text-4xl font-extrabold leading-[1.1] tracking-[-0.02em] text-[var(--text)] sm:text-5xl">Clear starting points, confirmed in a written quote.</h2>
+          <div className="mt-12">
+            <PricingPackages />
           </div>
         </div>
       </section>
 
-      <section className="bg-[var(--bg)] py-12 sm:py-16">
-        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
-          <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-            {SERVICES.map((service, index) => (
-              <article key={service.title} className="grid gap-5 py-8 lg:grid-cols-[160px_1fr_auto] lg:items-start lg:gap-8">
-                <div className="hidden lg:block">
-                  {index < 4 ? (
-                    <Image
-                      src={service.image}
-                      alt={service.imageAlt}
-                      width={320}
-                      height={200}
-                      className="aspect-[16/10] w-full rounded-[3px] border border-[var(--border)] object-cover"
-                    />
-                  ) : (
-                    <div className="aspect-[16/10] w-full rounded-[3px] border border-dashed border-[var(--border)] bg-[var(--surface-soft)]" aria-hidden="true" />
-                  )}
-                </div>
-                <div className="max-w-none">
-                  <h2 className="font-heading text-2xl font-bold leading-[1.1] text-[var(--text)]">{service.title}</h2>
-                  <p className="mt-2 text-base leading-relaxed text-[var(--muted)] sm:text-base">{service.description}</p>
-                </div>
-                <div className="flex flex-wrap gap-2 lg:justify-end">
-                  {service.chips.map((chip) => (
-                    <StatusChip key={chip} kind={chip} />
-                  ))}
-                </div>
-              </article>
-            ))}
+      <section className="bg-[#062A59] py-16 text-white sm:py-20">
+        <div className="site-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-3xl">
+            <h2 className="font-heading text-4xl font-extrabold leading-[1.1] tracking-[-0.02em]">Need help choosing the right service?</h2>
+            <p className="mt-4 text-lg text-white/80">Tell us where your project is and we’ll recommend the right next step.</p>
           </div>
-
-        </div>
-      </section>
-
-      <section className="border-t border-[var(--border)] bg-[var(--surface-soft)] py-16 sm:py-20">
-        <div className="mx-auto max-w-none px-4 sm:px-6 lg:px-8">
-          <h2 className="font-heading text-3xl font-extrabold leading-[1.05] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">
-            Need help choosing the right support?
-          </h2>
-          <p className="mt-3 max-w-none text-base text-[var(--muted)]">
-            Tell us where your project is and we’ll help you decide what to handle in the workspace and what needs a coordinator.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/contact" className="inline-flex items-center justify-center rounded-[3px] border border-amber bg-amber px-5 py-3 text-base font-semibold text-[#0D1B2E] hover:bg-[#e3a900]">
-              Describe your project
-            </Link>
-            <Link href="/pricing" className="inline-flex items-center justify-center rounded-[3px] border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-base font-semibold text-[var(--text)] hover:border-[var(--text)]">
-              See pricing
-            </Link>
-          </div>
+          <Link href="/contact" className="inline-flex items-center justify-center rounded-[2px] border border-amber bg-amber px-6 py-3.5 text-base font-semibold text-[#0D1B2E] hover:bg-[#FFC928]">Request a quote</Link>
         </div>
       </section>
     </>
