@@ -8,14 +8,33 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export const NAV_LINKS = [
-  { label: "Services", href: "/services" },
-  { label: "How it works", href: "/how-it-works" },
+export type NavItem =
+  | { label: string; href: string; children?: undefined }
+  | { label: string; href: string; children: { label: string; href: string }[] };
+
+export const NAV_LINKS: NavItem[] = [
+  { label: "Home", href: "/" },
+  {
+    label: "About us",
+    href: "/about",
+    children: [
+      { label: "Who we are", href: "/about" },
+      { label: "How we work", href: "/about#how-we-work" },
+    ],
+  },
+  {
+    label: "Our services",
+    href: "/services",
+    children: [
+      { label: "Project planning and budgeting", href: "/services#planning-budgeting" },
+      { label: "Site coordination and monitoring", href: "/services#site-coordination" },
+      { label: "Approvals and documentation", href: "/services#approvals-documents" },
+      { label: "UBuild workspace", href: "/services#workspace" },
+    ],
+  },
   { label: "Pricing", href: "/pricing" },
-  { label: "Projects", href: "/projects" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-] as const;
+  { label: "Contact us", href: "/contact" },
+];
 
 export interface Service {
   title: string;
