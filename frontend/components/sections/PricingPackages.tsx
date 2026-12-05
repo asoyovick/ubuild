@@ -54,7 +54,7 @@ export function PricingPackages() {
             <ul className="mt-6 space-y-3">
               {pkg.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-3 text-base text-[var(--text)]">
-                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-navy" aria-hidden="true" />
+                  <Check className="mt-0.5 h-5 w-5 shrink-0 text-navy dark:text-white" aria-hidden="true" />
                   <span>{feature}</span>
                 </li>
               ))}

@@ -44,14 +44,14 @@ export function Hero() {
 
       <div className="site-container relative pb-0 pt-20 sm:pt-24 lg:pt-28">
         <div className="max-w-4xl pb-16 sm:pb-20 lg:pb-24">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber">Construction coordination in Kenya</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white">Construction coordination in Kenya</p>
           <h1 className="mt-5 font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
             Build in Kenya with clarity and control.
           </h1>
-          <p className="mt-6 min-h-8 text-xl font-medium text-amber sm:text-2xl" aria-hidden="true">
+          <p className="mt-6 min-h-8 text-xl font-medium text-white sm:text-2xl" aria-hidden="true">
             {slogan}
           </p>
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-white/84 sm:text-xl">
+          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-white sm:text-xl">
             Project coordination for property owners in Kenya and abroad: a team on site, and a workspace that records who can see what and what changed.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
@@ -67,10 +67,10 @@ export function Hero() {
         <div className="grid border-t border-white/15 sm:grid-cols-2 xl:grid-cols-4">
           {SHORTCUTS.map((item) => (
             <Link key={item.href} href={item.href} className="group border-b border-white/10 px-0 py-5 pr-6 text-left transition-colors hover:bg-white/5 sm:border-r sm:border-b-0 sm:px-5 sm:last:border-r-0 xl:border-b-0">
-              <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-white/55">Service</span>
+              <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-white">Service</span>
               <span className="mt-2 flex items-center justify-between gap-4 text-base font-semibold text-white">
                 {item.label}
-                <span aria-hidden="true" className="text-amber transition-transform group-hover:translate-x-1">→</span>
+                <span aria-hidden="true" className="text-white transition-transform group-hover:translate-x-1">→</span>
               </span>
             </Link>
           ))}

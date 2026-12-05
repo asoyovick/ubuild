@@ -18,9 +18,9 @@ export default async function ProfessionalApplicationsPage() {
         <p className="mt-1 text-base text-ink/60">Track the status of opportunities you have applied for.</p>
       </div>
       {!result.ok || !result.data ? (
-        <Card><CardBody><p className="text-base text-ink/65">{result.error}</p><div className="mt-4"><RetryButton /></div></CardBody></Card>
+        <Card><CardBody><p className="text-base text-ink/65 dark:text-white">{result.error}</p><div className="mt-4"><RetryButton /></div></CardBody></Card>
       ) : result.data.applications.length === 0 ? (
-        <Card><CardBody><p className="text-base text-ink/65">You haven&apos;t submitted any applications yet.</p><Link href="/professional/opportunities" className="mt-3 inline-block font-semibold text-primary hover:underline">Browse opportunities</Link></CardBody></Card>
+        <Card><CardBody><p className="text-base text-ink/65 dark:text-white">You haven&apos;t submitted any applications yet.</p><Link href="/professional/opportunities" className="mt-3 inline-block font-semibold text-primary hover:underline dark:text-white">Browse opportunities</Link></CardBody></Card>
       ) : (
         <div className="space-y-4">
           {result.data.applications.map((application: any) => (
@@ -28,14 +28,14 @@ export default async function ProfessionalApplicationsPage() {
               <CardBody className="space-y-2">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-semibold text-navy">{application.opportunityTitle ?? `Opportunity ${application.opportunityId}`}</p>
-                    <p className="text-sm text-ink/55">Submitted {formatDateTime(application.createdAt)} · Project {application.projectId}</p>
+                    <p className="font-semibold text-navy dark:text-white">{application.opportunityTitle ?? `Opportunity ${application.opportunityId}`}</p>
+                    <p className="text-sm text-ink/55 dark:text-white">Submitted {formatDateTime(application.createdAt)} · Project {application.projectId}</p>
                   </div>
-                  <span className="rounded bg-navy/10 px-2 py-0.5 text-sm font-bold text-navy">{label(application.status)}</span>
+                  <span className="rounded bg-navy/10 px-2 py-0.5 text-sm font-bold text-navy dark:text-white">{label(application.status)}</span>
                 </div>
-                {application.proposedFeeCents > 0 && <p className="text-base text-ink/70">Proposed fee: {formatMoney(application.proposedFeeCents, application.currency || "KES")}</p>}
-                {application.message && <p className="text-base text-ink/70">{application.message}</p>}
-                <Link href={`/dashboard/projects/${application.projectId}`} className="inline-block text-base font-semibold text-primary hover:underline">View project workspace</Link>
+                {application.proposedFeeCents > 0 && <p className="text-base text-ink/70 dark:text-white">Proposed fee: {formatMoney(application.proposedFeeCents, application.currency || "KES")}</p>}
+                {application.message && <p className="text-base text-ink/70 dark:text-white">{application.message}</p>}
+                <Link href={`/dashboard/projects/${application.projectId}`} className="inline-block text-base font-semibold text-primary hover:underline dark:text-white">View project workspace</Link>
               </CardBody>
             </Card>
           ))}

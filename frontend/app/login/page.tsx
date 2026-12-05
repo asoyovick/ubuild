@@ -123,7 +123,7 @@ export default function LoginPage() {
   }
 
   const fieldClass = (field: string) =>
-    `w-full rounded-[4px] border bg-[#2A3544] px-4 py-3.5 text-base text-[#EEF2F7] placeholder:text-[#A9B6C6] transition-colors focus:outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700] ${
+    `w-full rounded-[4px] border bg-[#2A3544] px-4 py-3.5 text-base text-white placeholder:text-white transition-colors focus:outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700] ${
       errors[field]
         ? "border-[#FF8A8A]"
         : "border-transparent hover:border-[#3A475A] focus:border-[#F5B700]"
@@ -132,7 +132,7 @@ export default function LoginPage() {
   const describedBy = (field: string, id: string) => (errors[field] ? id : undefined);
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#050D18] text-[#EEF2F7] [color-scheme:dark]">
+    <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#050D18] text-white [color-scheme:dark]">
       <BackgroundScene />
 
       <div className="relative z-10 flex min-h-[100dvh] flex-col">
@@ -149,7 +149,7 @@ export default function LoginPage() {
                 <p className="font-heading text-[clamp(40px,6vw,76px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white [text-shadow:0_8px_30px_rgba(0,0,0,0.45)]">
                   Your build.
                 </p>
-                <p className="mt-4 text-base text-[#A9B6C6]">Every project in one workspace.</p>
+                <p className="mt-4 text-base text-white">Every project in one workspace.</p>
               </div>
             </div>
 
@@ -158,12 +158,12 @@ export default function LoginPage() {
                 <p className="font-heading text-[clamp(40px,6vw,76px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white [text-shadow:0_8px_30px_rgba(0,0,0,0.45)]">
                   Your team.
                 </p>
-                <p className="mt-4 text-base text-[#A9B6C6]">The right access for every role.</p>
+                <p className="mt-4 text-base text-white">The right access for every role.</p>
               </div>
             </div>
 
             <div className="mx-auto w-full max-w-[400px] rounded-[4px] border-t-[6px] border-t-[#F5B700] bg-[rgba(8,16,28,0.82)] px-[22px] pb-[26px] pt-[30px] shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-[6px] sm:px-9 sm:pb-[34px] sm:pt-10">
-              <h1 className="font-heading text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#EEF2F7]">Log in</h1>
+              <h1 className="font-heading text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">Log in</h1>
 
               <form onSubmit={handleSubmit} noValidate className="mt-7">
                 <div className="space-y-4">
@@ -201,7 +201,7 @@ export default function LoginPage() {
                 </div>
 
                 {(errors.email || errors.password || (status === "error" && serverError)) && (
-                  <div className="mt-5 space-y-2 rounded-[4px] border border-[#FF8A8A]/40 bg-[#3A1D22] px-4 py-3 text-sm text-[#FFD1D1]" role="alert">
+                  <div className="mt-5 space-y-2 rounded-[4px] border border-[#FF8A8A]/40 bg-[#3A1D22] px-4 py-3 text-sm text-white" role="alert">
                     {errors.email && (
                       <p id="login-email-error" className="flex items-start gap-2">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -239,19 +239,19 @@ export default function LoginPage() {
                 </button>
 
                 <div className="mt-4 flex items-center justify-end text-[13px]">
-                  <Link href="/contact" className="text-[#A9B6C6] transition-colors hover:text-[#EEF2F7] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">
+                  <Link href="/contact" className="text-white transition-colors hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">
                     Need help?
                   </Link>
                 </div>
 
-                <p className="mt-8 text-sm text-[#A9B6C6]">
+                <p className="mt-8 text-sm text-white">
                   New to UBuild?{" "}
-                  <Link href="/register" className="font-semibold text-[#EEF2F7] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">
+                  <Link href="/register" className="font-semibold text-white underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">
                     Create an account
                   </Link>
                 </p>
 
-                <p className="mt-4 text-sm leading-relaxed text-[#A9B6C6]">
+                <p className="mt-4 text-sm leading-relaxed text-white">
                   Your project access depends on the role you were invited with. If you were invited to a project, use the email the invitation was sent to.
                 </p>
               </form>
@@ -259,27 +259,27 @@ export default function LoginPage() {
           </div>
         </main>
 
-        <footer className="bg-gradient-to-t from-[rgba(3,8,16,0.92)] to-transparent px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-10 text-[13.5px] text-[#A9B6C6] sm:px-8">
+        <footer className="bg-gradient-to-t from-[rgba(3,8,16,0.92)] to-transparent px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-10 text-[13.5px] text-white sm:px-8">
           <div className="mx-auto max-w-[960px]">
             <div className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
-              <Link href="/services" className="hover:text-[#EEF2F7] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Services</Link>
-              <Link href="/how-it-works" className="hover:text-[#EEF2F7] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">How it works</Link>
-              <Link href="/terms" className="hover:text-[#EEF2F7] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Terms of service</Link>
-              <Link href="/privacy" className="hover:text-[#EEF2F7] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Privacy</Link>
-              <Link href="/pricing" className="hover:text-[#EEF2F7] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Pricing</Link>
-              <Link href="/projects" className="hover:text-[#EEF2F7] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Projects</Link>
-              <Link href="/about" className="hover:text-[#EEF2F7] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">About us</Link>
-              <Link href="/contact" className="hover:text-[#EEF2F7] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Contact UBuild</Link>
+              <Link href="/services" className="hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Services</Link>
+              <Link href="/how-it-works" className="hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">How it works</Link>
+              <Link href="/terms" className="hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Terms of service</Link>
+              <Link href="/privacy" className="hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Privacy</Link>
+              <Link href="/pricing" className="hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Pricing</Link>
+              <Link href="/projects" className="hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Projects</Link>
+              <Link href="/about" className="hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">About us</Link>
+              <Link href="/contact" className="hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]">Contact UBuild</Link>
             </div>
 
             <div className="mt-8 flex justify-center">
-              <label className="inline-flex items-center gap-2 rounded-full border border-[#3A475A] bg-[rgba(8,16,28,0.35)] px-4 py-2 text-[#A9B6C6]">
+              <label className="inline-flex items-center gap-2 rounded-full border border-[#3A475A] bg-[rgba(8,16,28,0.35)] px-4 py-2 text-white">
                 <Globe className="h-4 w-4" aria-hidden="true" />
                 <span className="sr-only">Language</span>
                 <select
                   disabled
                   defaultValue="en"
-                  className="bg-transparent text-[13.5px] text-[#A9B6C6] focus:outline-none disabled:cursor-not-allowed"
+                  className="bg-transparent text-[13.5px] text-white focus:outline-none disabled:cursor-not-allowed"
                   aria-label="Language"
                 >
                   <option value="en">English</option>

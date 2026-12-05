@@ -29,7 +29,7 @@ export function SectionHeading({
         <p
           className={`mt-4 max-w-none text-base leading-relaxed sm:text-lg ${
             align === "center" ? "mx-auto" : ""
-          } ${dark ? "text-white/75" : "text-[var(--muted)]"}`}
+          } ${dark ? "text-white" : "text-[var(--muted)]"}`}
         >
           {description}
         </p>

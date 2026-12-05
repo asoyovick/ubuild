@@ -58,10 +58,10 @@ export default async function AcceptInvitationPage({
                   <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
                     <AlertCircle className="h-7 w-7 text-red-600" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 text-lg font-bold text-navy">
+                  <h2 className="mt-4 text-lg font-bold text-navy dark:text-white">
                     Could not accept invitation
                   </h2>
-                  <p className="mt-2 max-w-md text-sm text-ink/60">
+                  <p className="mt-2 max-w-md text-sm text-ink/60 dark:text-white">
                     {error}
                   </p>
                 </div>
@@ -72,12 +72,12 @@ export default async function AcceptInvitationPage({
               <CardBody>
                 <div className="flex flex-col items-center text-center">
                   <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                    <CheckCircle2 className="h-7 w-7 text-primary" aria-hidden="true" />
+                    <CheckCircle2 className="h-7 w-7 text-primary dark:text-white" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 text-lg font-bold text-navy">
+                  <h2 className="mt-4 text-lg font-bold text-navy dark:text-white">
                     You joined {result.project?.name ?? "the project"}
                   </h2>
-                  <p className="mt-2 max-w-md text-sm text-ink/60">
+                  <p className="mt-2 max-w-md text-sm text-ink/60 dark:text-white">
                     You are now a member of this project as{" "}
                     {result.membership?.role}.
                   </p>
@@ -89,12 +89,12 @@ export default async function AcceptInvitationPage({
               <CardBody>
                 <div className="flex flex-col items-center text-center">
                   <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                    <CheckCircle2 className="h-7 w-7 text-primary" aria-hidden="true" />
+                    <CheckCircle2 className="h-7 w-7 text-primary dark:text-white" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 text-lg font-bold text-navy">
+                  <h2 className="mt-4 text-lg font-bold text-navy dark:text-white">
                     No invitation to accept
                   </h2>
-                  <p className="mt-2 max-w-md text-sm text-ink/60">
+                  <p className="mt-2 max-w-md text-sm text-ink/60 dark:text-white">
                     Open the invitation link shared with you to join a project.
                   </p>
                 </div>

@@ -27,7 +27,7 @@ export function WorkspaceTodayBand() {
               className={`p-6 ${index < FEATURES.length - 1 ? "border-b border-white/15 sm:border-b-0 sm:border-r" : ""}`}
             >
               <h3 className="font-heading text-xl font-bold leading-[1.1] text-white">{feature.title}</h3>
-              <p className="mt-3 text-base leading-relaxed text-white/75">{feature.description}</p>
+              <p className="mt-3 text-base leading-relaxed text-white">{feature.description}</p>
             </div>
           ))}
         </div>

@@ -19,7 +19,7 @@ export default async function OwnerProjectsPage() {
       </div>
       <ProjectCreateForm />
       {projects.length === 0 ? (
-        <Card><CardBody><p className="text-base text-ink/65">No projects yet. Create your first project above.</p></CardBody></Card>
+        <Card><CardBody><p className="text-base text-ink/65 dark:text-white">No projects yet. Create your first project above.</p></CardBody></Card>
       ) : (
         <div className="space-y-4">
           {projects.map(({ membership, project }) => (

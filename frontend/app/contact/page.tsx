@@ -72,9 +72,9 @@ export default function ContactPage() {
     <>
       <section className="bg-[#041C3D] py-16 text-white sm:py-20">
         <div className="site-container">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber">Contact</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white">Contact</p>
           <h1 className="mt-4 max-w-4xl font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-6xl">Tell us about your build.</h1>
-          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/82">Share your project details and we’ll respond with the right next step.</p>
+          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white">Share your project details and we’ll respond with the right next step.</p>
         </div>
       </section>
 

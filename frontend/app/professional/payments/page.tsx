@@ -15,17 +15,17 @@ export default async function ProfessionalPaymentsPage() {
         <p className="mt-1 text-base text-ink/60">Submit payment requests for approved engagements and view your payment history and financial records per project.</p>
       </div>
       {projects.length === 0 ? (
-        <Card><CardBody><p className="text-base text-ink/65">No project engagements found. Payment requests are available once you are engaged on a project.</p></CardBody></Card>
+        <Card><CardBody><p className="text-base text-ink/65 dark:text-white">No project engagements found. Payment requests are available once you are engaged on a project.</p></CardBody></Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {projects.map(({ project }) => (
             <Card key={project.id}>
               <CardBody className="space-y-2">
-                <h2 className="font-semibold text-navy">{project.name}</h2>
-                <p className="text-base text-ink/65">Submit and track payment requests, and view releases and payment history for this engagement.</p>
+                <h2 className="font-semibold text-navy dark:text-white">{project.name}</h2>
+                <p className="text-base text-ink/65 dark:text-white">Submit and track payment requests, and view releases and payment history for this engagement.</p>
                 <div className="flex flex-wrap gap-3 pt-1 text-base">
-                  <Link href={`/dashboard/projects/${project.id}/payments`} className="font-semibold text-primary hover:underline">Payment requests</Link>
-                  <Link href={`/dashboard/projects/${project.id}/financials`} className="font-semibold text-primary hover:underline">Financials & history</Link>
+                  <Link href={`/dashboard/projects/${project.id}/payments`} className="font-semibold text-primary hover:underline dark:text-white">Payment requests</Link>
+                  <Link href={`/dashboard/projects/${project.id}/financials`} className="font-semibold text-primary hover:underline dark:text-white">Financials & history</Link>
                 </div>
               </CardBody>
             </Card>

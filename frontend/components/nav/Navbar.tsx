@@ -97,10 +97,10 @@ export function Navbar() {
     <>
       <div className="bg-[#041C3D] text-white">
         <div className="site-container flex min-h-10 items-center justify-between gap-4 py-2 text-sm">
-          <p className="text-white/80">Nairobi, Kenya · Serving property owners across Kenya and abroad</p>
+          <p className="text-white">Nairobi, Kenya · Serving property owners across Kenya and abroad</p>
           <div className="hidden items-center gap-5 sm:flex">
-            <Link href="/login" className="text-white/85 hover:text-amber">Log in</Link>
-            <Link href="/register" className="text-white/85 hover:text-amber">Create account</Link>
+            <Link href="/login" className="text-white hover:text-amber">Log in</Link>
+            <Link href="/register" className="text-white hover:text-amber">Create account</Link>
           </div>
         </div>
       </div>

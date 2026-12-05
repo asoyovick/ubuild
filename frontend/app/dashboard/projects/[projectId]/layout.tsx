@@ -38,12 +38,12 @@ export default async function ProjectLayout({
         <Card>
           <CardBody>
             <div className="flex flex-col items-start gap-4 py-6">
-              <h2 className="font-semibold text-navy">
+              <h2 className="font-semibold text-navy dark:text-white">
                 {result.status === 404
                   ? "Project not found or not available to you"
                   : "We couldn't load this project"}
               </h2>
-              <p className="text-sm text-ink/65">
+              <p className="text-sm text-ink/65 dark:text-white">
                 {result.status === 404
                   ? "This project does not exist or your membership is not active. Project data is only available to active members."
                   : result.error}
