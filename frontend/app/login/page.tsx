@@ -5,61 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { AlertCircle, Globe, Loader2 } from "lucide-react";
-
-function BackgroundScene() {
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,#071A33_0%,#0A2A52_48%,#061427_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_28%,rgba(245,183,0,0.16),transparent_28%),radial-gradient(circle_at_18%_82%,rgba(24,72,128,0.28),transparent_34%)]" />
-      <div className="absolute right-[9%] top-[8%] h-[min(30vw,300px)] w-[min(30vw,300px)] rounded-full bg-[radial-gradient(circle,rgba(255,236,180,0.35)_0%,rgba(255,236,180,0.12)_35%,rgba(255,236,180,0)_72%)]" />
-      <svg
-        className="absolute inset-x-0 bottom-0 h-[62vh] w-full"
-        viewBox="0 0 1440 720"
-        preserveAspectRatio="xMidYMax slice"
-        fill="none"
-      >
-        <path d="M0 520L90 500L170 525L280 470L390 505L520 455L640 500L760 460L900 510L1040 470L1160 500L1280 465L1440 505V720H0V520Z" fill="#03101F" fillOpacity="0.55" />
-        <g fill="#020B16">
-          <rect x="70" y="430" width="120" height="220" />
-          <rect x="210" y="390" width="90" height="260" />
-          <rect x="520" y="350" width="220" height="300" />
-          <rect x="610" y="290" width="40" height="360" />
-          <rect x="760" y="410" width="140" height="240" />
-          <rect x="1180" y="460" width="150" height="190" />
-        </g>
-        <g stroke="#03101F" strokeWidth="6" opacity="0.95">
-          <path d="M545 650V380M715 650V380M545 380H715M545 440H715M545 500H715M545 560H715M545 620H715M575 380V650M635 380V650M675 380V650M545 440L715 560M715 440L545 560M545 500L715 620M715 500L545 620" />
-        </g>
-        <g fill="#03101F">
-          <rect x="980" y="250" width="18" height="400" />
-          <rect x="940" y="290" width="220" height="12" />
-          <rect x="900" y="278" width="60" height="16" />
-          <rect x="1145" y="302" width="2" height="170" />
-          <path d="M1141 472h10l8 16h-26l8-16Z" />
-          <rect x="950" y="640" width="80" height="10" />
-          <path d="M960 250h58l-12 40h-34l-12-40Z" />
-        </g>
-        <g stroke="#03101F" strokeWidth="4">
-          <path d="M984 270L994 250M994 270L984 250M984 310L994 290M994 310L984 290M984 350L994 330M994 350L984 330M984 390L994 370M994 390L984 370M984 430L994 410M994 430L984 410M984 470L994 450M994 470L984 450M984 510L994 490M994 510L984 490M984 550L994 530M994 550L984 530M984 590L994 570M994 590L984 570M984 630L994 610M994 630L984 610" />
-        </g>
-        <g fill="#F5B700">
-          <circle cx="1158" cy="296" r="3" fillOpacity="0.9" />
-          <circle cx="900" cy="286" r="3" fillOpacity="0.9" />
-          <rect x="560" y="400" width="10" height="14" fillOpacity="0.55" />
-          <rect x="590" y="400" width="10" height="14" fillOpacity="0.55" />
-          <rect x="650" y="460" width="10" height="14" fillOpacity="0.55" />
-          <rect x="680" y="460" width="10" height="14" fillOpacity="0.55" />
-          <rect x="235" y="420" width="8" height="12" fillOpacity="0.55" />
-          <rect x="255" y="420" width="8" height="12" fillOpacity="0.55" />
-          <rect x="790" y="440" width="8" height="12" fillOpacity="0.55" />
-          <rect x="810" y="440" width="8" height="12" fillOpacity="0.55" />
-        </g>
-        <path d="M0 650H1440V720H0V650Z" fill="#020B16" />
-      </svg>
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[rgba(3,8,16,0.55)] to-transparent" />
-    </div>
-  );
-}
+import { AuthBackground } from "@/components/auth/AuthBackground";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -133,12 +79,12 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#050D18] text-white [color-scheme:dark]">
-      <BackgroundScene />
+      <AuthBackground />
 
       <div className="relative z-10 flex min-h-[100dvh] flex-col">
         <header className="px-5 py-[18px] sm:px-8 sm:py-[22px]">
           <Link href="/" aria-label="UBuild home" className="inline-flex items-center">
-            <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} priority className="h-10 w-auto sm:h-11" />
+            <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} sizes="132px" className="h-10 w-auto sm:h-11" />
           </Link>
         </header>
 
@@ -162,7 +108,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="mx-auto w-full max-w-[400px] rounded-[4px] border-t-[6px] border-t-[#F5B700] bg-[rgba(8,16,28,0.82)] px-[22px] pb-[26px] pt-[30px] shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-[6px] sm:px-9 sm:pb-[34px] sm:pt-10">
+            <div className="mx-auto w-full max-w-[440px] rounded-[4px] border-t-[6px] border-t-[#F5B700] bg-[rgba(8,16,28,0.82)] px-[22px] pb-[26px] pt-[30px] shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-[6px] sm:px-9 sm:pb-[34px] sm:pt-10">
               <h1 className="font-heading text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">Log in</h1>
 
               <form onSubmit={handleSubmit} noValidate className="mt-7">
@@ -273,19 +219,11 @@ export default function LoginPage() {
             </div>
 
             <div className="mt-8 flex justify-center">
-              <label className="inline-flex items-center gap-2 rounded-full border border-[#3A475A] bg-[rgba(8,16,28,0.35)] px-4 py-2 text-white">
+              <p className="inline-flex items-center gap-2 rounded-full border border-[#3A475A] bg-[rgba(8,16,28,0.35)] px-4 py-2 text-[13.5px] text-white">
                 <Globe className="h-4 w-4" aria-hidden="true" />
-                <span className="sr-only">Language</span>
-                <select
-                  disabled
-                  defaultValue="en"
-                  className="bg-transparent text-[13.5px] text-white focus:outline-none disabled:cursor-not-allowed"
-                  aria-label="Language"
-                >
-                  <option value="en">English</option>
-                  <option value="sw">Kiswahili</option>
-                </select>
-              </label>
+                <span>English</span>
+                <span className="text-white/70">· Kiswahili coming soon</span>
+              </p>
             </div>
           </div>
         </footer>

@@ -67,8 +67,7 @@ export function Hero() {
         <div className="grid border-t border-white/15 sm:grid-cols-2 xl:grid-cols-4">
           {SHORTCUTS.map((item) => (
             <Link key={item.href} href={item.href} className="group border-b border-white/10 px-0 py-5 pr-6 text-left transition-colors hover:bg-white/5 sm:border-r sm:border-b-0 sm:px-5 sm:last:border-r-0 xl:border-b-0">
-              <span className="block text-sm font-semibold uppercase tracking-[0.1em] text-white">Service</span>
-              <span className="mt-2 flex items-center justify-between gap-4 text-base font-semibold text-white">
+              <span className="flex items-center justify-between gap-4 text-base font-semibold text-white">
                 {item.label}
                 <span aria-hidden="true" className="text-white transition-transform group-hover:translate-x-1">→</span>
               </span>

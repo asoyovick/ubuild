@@ -10,7 +10,7 @@ export const metadata = {
 type Band = {
   id: string;
   title: string;
-  chips: readonly ("coordinator" | "live" | "workspace" | "development")[];
+  chips: readonly ("coordinator" | "live" | "invitations-live" | "workspace" | "development")[];
   items: string[];
   inDevelopment?: string[];
 };
@@ -32,7 +32,7 @@ const BANDS: Band[] = [
   {
     id: "site-coordination",
     title: "Site coordination and monitoring",
-    chips: ["coordinator", "live"],
+    chips: ["coordinator", "invitations-live"],
     items: [
       "Weekly photo-backed site reports",
       "Milestone updates and open-issue lists",

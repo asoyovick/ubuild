@@ -22,7 +22,7 @@ export function Footer() {
         <div className="grid gap-10 border-b border-white/10 pb-10 sm:grid-cols-2 xl:grid-cols-4">
           <div>
             <Link href="/" className="inline-flex items-center" aria-label="UBuild home">
-              <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} className="h-10 w-auto brightness-0 invert" />
+              <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} sizes="132px" className="h-10 w-auto brightness-0 invert" />
             </Link>
             <p className="mt-5 max-w-sm text-base leading-relaxed text-white">
               A construction project coordination firm and workspace for property owners and teams in Kenya.

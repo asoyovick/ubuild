@@ -5,30 +5,13 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { AlertCircle, Eye, EyeOff, Globe, Loader2 } from "lucide-react";
+import { AuthBackground } from "@/components/auth/AuthBackground";
 import {
   PROFESSIONAL_CATEGORIES,
   PROFESSIONAL_CATEGORY_LABELS,
   type AccountType,
   type ProfessionalCategory,
 } from "@/lib/projects/types";
-
-function BackgroundScene() {
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <Image
-        src="/images/construction-site.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-      />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,26,51,0.88)_0%,rgba(10,42,82,0.84)_48%,rgba(6,20,39,0.92)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_28%,rgba(245,183,0,0.14),transparent_28%),radial-gradient(circle_at_18%_82%,rgba(24,72,128,0.22),transparent_34%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[rgba(3,8,16,0.65)] to-transparent" />
-    </div>
-  );
-}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -128,12 +111,12 @@ export default function RegisterPage() {
 
   return (
     <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#050D18] text-white [color-scheme:dark]">
-      <BackgroundScene />
+      <AuthBackground />
 
       <div className="relative z-10 flex min-h-[100dvh] flex-col">
         <header className="px-5 py-[18px] sm:px-8 sm:py-[22px]">
           <Link href="/" aria-label="UBuild home" className="inline-flex items-center">
-            <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} priority className="h-10 w-auto sm:h-11" />
+            <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} sizes="132px" className="h-10 w-auto sm:h-11" />
           </Link>
         </header>
 
@@ -292,14 +275,11 @@ export default function RegisterPage() {
             </div>
 
             <div className="mt-8 flex justify-center">
-              <label className="inline-flex items-center gap-2 rounded-full border border-[#3A475A] bg-[rgba(8,16,28,0.35)] px-4 py-2 text-white">
+              <p className="inline-flex items-center gap-2 rounded-full border border-[#3A475A] bg-[rgba(8,16,28,0.35)] px-4 py-2 text-[13.5px] text-white">
                 <Globe className="h-4 w-4" aria-hidden="true" />
-                <span className="sr-only">Language</span>
-                <select disabled defaultValue="en" className="bg-transparent text-[13.5px] text-white focus:outline-none disabled:cursor-not-allowed" aria-label="Language">
-                  <option value="en">English</option>
-                  <option value="sw">Kiswahili</option>
-                </select>
-              </label>
+                <span>English</span>
+                <span className="text-white/70">· Kiswahili coming soon</span>
+              </p>
             </div>
           </div>
         </footer>
