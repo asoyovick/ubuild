@@ -35,36 +35,36 @@ export default async function DashboardSettingsPage() {
           <CardBody>
             <dl className="grid gap-5 sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-bold tracking-widest text-ink/45 uppercase">
+                <dt className="text-xs font-bold tracking-widest text-ink/45 uppercase dark:text-white">
                   Full Name
                 </dt>
-                <dd className="mt-1 text-sm font-semibold text-ink">
+                <dd className="mt-1 text-sm font-semibold text-ink dark:text-white">
                   {user.name}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-bold tracking-widest text-ink/45 uppercase">
+                <dt className="text-xs font-bold tracking-widest text-ink/45 uppercase dark:text-white">
                   Email Address
                 </dt>
-                <dd className="mt-1 text-sm font-semibold text-ink">
+                <dd className="mt-1 text-sm font-semibold text-ink dark:text-white">
                   {user.email}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-bold tracking-widest text-ink/45 uppercase">
+                <dt className="text-xs font-bold tracking-widest text-ink/45 uppercase dark:text-white">
                   Registered Profile Role
                 </dt>
-                <dd className="mt-1 text-sm font-semibold text-ink">
+                <dd className="mt-1 text-sm font-semibold text-ink dark:text-white">
                   {user.profileRole
                     ? PROJECT_ROLE_LABELS[user.profileRole as keyof typeof PROJECT_ROLE_LABELS] ?? user.profileRole
                     : "Not set"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-bold tracking-widest text-ink/45 uppercase">
+                <dt className="text-xs font-bold tracking-widest text-ink/45 uppercase dark:text-white">
                   Account Status
                 </dt>
-                <dd className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-primary-dark">
+                <dd className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-primary-dark dark:text-white">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   Active
                 </dd>
@@ -78,14 +78,14 @@ export default async function DashboardSettingsPage() {
             title="Project Memberships"
             subtitle={`${projects.length} active project${projects.length === 1 ? "" : "s"}`}
             action={
-              <Link href="/dashboard/projects" className="text-xs font-semibold text-primary hover:underline">
+              <Link href="/dashboard/projects" className="text-xs font-semibold text-primary hover:underline dark:text-white">
                 Manage
               </Link>
             }
           />
           <CardBody>
             {projects.length === 0 ? (
-              <p className="text-sm text-ink/60">
+              <p className="text-sm text-ink/60 dark:text-white">
                 You do not have any active project memberships.
               </p>
             ) : (
@@ -95,13 +95,13 @@ export default async function DashboardSettingsPage() {
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/dashboard/projects/${project.id}`}
-                        className="truncate text-sm font-semibold text-navy hover:text-primary"
+                        className="truncate text-sm font-semibold text-navy hover:text-primary dark:text-white dark:hover:text-white"
                       >
                         {project.name}
                       </Link>
-                      <p className="text-xs text-ink/50">{project.location} · {project.type}</p>
+                      <p className="text-xs text-ink/50 dark:text-white">{project.location} · {project.type}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-navy/10 px-2.5 py-0.5 text-xs font-bold text-navy">
+                    <span className="shrink-0 rounded-full bg-navy/10 px-2.5 py-0.5 text-xs font-bold text-navy dark:text-white">
                       {PROJECT_ROLE_LABELS[membership.role]}
                     </span>
                   </li>

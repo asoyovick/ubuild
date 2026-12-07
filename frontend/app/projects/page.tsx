@@ -32,9 +32,9 @@ export default function ProjectsPage() {
     <>
       <section className="bg-[#041C3D] py-16 text-white sm:py-20">
         <div className="site-container">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber">Projects</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white">Projects</p>
           <h1 className="mt-4 max-w-4xl font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-6xl">The work we support.</h1>
-          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/82">UBuild supports owners and teams across new builds, renovations, and multi-unit developments in Kenya.</p>
+          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white">UBuild supports owners and teams across new builds, renovations, and multi-unit developments in Kenya.</p>
         </div>
       </section>
 
@@ -60,7 +60,7 @@ export default function ProjectsPage() {
         <div className="site-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
             <h2 className="font-heading text-4xl font-extrabold leading-[1.1] tracking-[-0.02em]">Planning a project in Kenya?</h2>
-            <p className="mt-4 text-lg text-white/80">Tell us about your build and we’ll advise on the right level of support.</p>
+            <p className="mt-4 text-lg text-white">Tell us about your build and we’ll advise on the right level of support.</p>
           </div>
           <Link href="/contact" className="inline-flex items-center justify-center rounded-[2px] border border-amber bg-amber px-6 py-3.5 text-base font-semibold text-[#0D1B2E] hover:bg-[#FFC928]">Talk to us</Link>
         </div>

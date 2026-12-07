@@ -24,9 +24,9 @@ export default function AboutPage() {
     <>
       <section className="bg-[#041C3D] py-16 text-white sm:py-20">
         <div className="site-container">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber">About us</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white">About us</p>
           <h1 className="mt-4 max-w-5xl font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-6xl">Construction projects, organized in one workspace.</h1>
-          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/82">UBuild supports property owners and construction teams in Kenya with coordination on site and a workspace for access and activity records.</p>
+          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white">UBuild supports property owners and construction teams in Kenya with coordination on site and a workspace for access and activity records.</p>
         </div>
       </section>
 
@@ -65,7 +65,7 @@ export default function AboutPage() {
           <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {STEPS.map((step) => (
               <article key={step.number} className="border border-[var(--border)] bg-[var(--bg-alt)] p-6">
-                <p className="font-heading text-4xl font-extrabold text-navy">{step.number}</p>
+                <p className="font-heading text-4xl font-extrabold text-navy dark:text-white">{step.number}</p>
                 <h3 className="mt-4 font-heading text-2xl font-bold leading-[1.2] text-[var(--text)]">{step.title}</h3>
                 <p className="mt-3 text-base leading-relaxed text-[var(--muted)]">{step.description}</p>
               </article>
@@ -93,7 +93,7 @@ export default function AboutPage() {
         <div className="site-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
             <h2 className="font-heading text-4xl font-extrabold leading-[1.1] tracking-[-0.02em]">Want to work with UBuild?</h2>
-            <p className="mt-4 text-lg text-white/80">Tell us about your project and we’ll help you choose the right next step.</p>
+            <p className="mt-4 text-lg text-white">Tell us about your project and we’ll help you choose the right next step.</p>
           </div>
           <Link href="/contact" className="inline-flex items-center justify-center rounded-[2px] border border-amber bg-amber px-6 py-3.5 text-base font-semibold text-[#0D1B2E] hover:bg-[#FFC928]">Contact us</Link>
         </div>

@@ -61,7 +61,7 @@ export function ArrowLink({
       href={href}
       className={`group inline-flex items-center gap-2 text-base font-semibold transition-colors ${
         light
-          ? "text-white/85 hover:text-amber"
+          ? "text-white hover:text-amber"
           : "text-[var(--text)] hover:text-navy"
       } ${className}`}
     >

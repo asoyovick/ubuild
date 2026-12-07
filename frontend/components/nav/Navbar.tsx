@@ -15,7 +15,7 @@ function Logo() {
         alt="UBuild"
         width={2172}
         height={724}
-        priority
+        sizes="132px"
         className="h-10 w-auto sm:h-11"
       />
     </Link>
@@ -31,10 +31,16 @@ function NavDropdown({ item, pathname }: { item: Extract<NavItem, { children: un
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
   const active = isActive(pathname, item.href) || item.children.some((c) => isActive(pathname, c.href.split("#")[0]));
+  const current = isActive(pathname, item.href);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        if (ref.current?.contains(document.activeElement)) {
+          (ref.current.querySelector('button[data-dropdown-toggle]') as HTMLButtonElement | null)?.focus();
+        }
+      }
     }
     function onClick(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
@@ -50,7 +56,7 @@ function NavDropdown({ item, pathname }: { item: Extract<NavItem, { children: un
   return (
     <li
       ref={ref}
-      className="relative"
+      className="group relative"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
@@ -58,33 +64,42 @@ function NavDropdown({ item, pathname }: { item: Extract<NavItem, { children: un
         if (!ref.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="true"
-        className={`group inline-flex items-center gap-1 py-2 text-base font-medium transition-colors ${active ? "text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span className="relative">
-          {item.label}
-          <span className={`absolute inset-x-0 -bottom-2 h-[2px] bg-amber transition-opacity ${active ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`} aria-hidden="true" />
-        </span>
-        <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
-      </button>
-      {open && (
-        <div className="absolute left-0 top-full z-50 min-w-[280px] border border-[var(--border)] bg-[var(--surface)] py-2 shadow-[0_8px_30px_rgba(13,27,46,0.08)]">
-          {item.children.map((child) => (
-            <Link
-              key={child.href + child.label}
-              href={child.href}
-              className="block px-4 py-2.5 text-base text-[var(--muted)] hover:bg-[var(--bg-alt)] hover:text-[var(--text)]"
-              onClick={() => setOpen(false)}
-            >
-              {child.label}
-            </Link>
-          ))}
-        </div>
-      )}
+      <div className="inline-flex items-center gap-1">
+        <Link
+          href={item.href}
+          aria-current={current ? "page" : undefined}
+          className={`relative py-2 text-base font-medium transition-colors ${active ? "text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`}
+          onClick={() => setOpen(false)}
+        >
+          <span className="relative">
+            {item.label}
+            <span className={`absolute inset-x-0 -bottom-2 h-[2px] bg-amber transition-opacity ${active ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`} aria-hidden="true" />
+          </span>
+        </Link>
+        <button
+          type="button"
+          data-dropdown-toggle
+          aria-expanded={open}
+          aria-haspopup="true"
+          aria-label={`${item.label} menu`}
+          className={`inline-flex items-center py-2 text-base font-medium transition-colors ${active ? "text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        </button>
+      </div>
+      <div className={`${open ? "block" : "hidden"} absolute left-0 top-full z-50 min-w-[280px] border border-[var(--border)] bg-[var(--surface)] py-2 shadow-[0_8px_30px_rgba(13,27,46,0.08)] group-hover:block group-focus-within:block`}>
+        {item.children.map((child) => (
+          <Link
+            key={child.href + child.label}
+            href={child.href}
+            className="block px-4 py-2.5 text-base text-[var(--muted)] hover:bg-[var(--bg-alt)] hover:text-[var(--text)]"
+            onClick={() => setOpen(false)}
+          >
+            {child.label}
+          </Link>
+        ))}
+      </div>
     </li>
   );
 }
@@ -97,10 +112,10 @@ export function Navbar() {
     <>
       <div className="bg-[#041C3D] text-white">
         <div className="site-container flex min-h-10 items-center justify-between gap-4 py-2 text-sm">
-          <p className="text-white/80">Nairobi, Kenya · Serving property owners across Kenya and abroad</p>
+          <p className="text-white">Nairobi, Kenya · Serving property owners across Kenya and abroad</p>
           <div className="hidden items-center gap-5 sm:flex">
-            <Link href="/login" className="text-white/85 hover:text-amber">Log in</Link>
-            <Link href="/register" className="text-white/85 hover:text-amber">Create account</Link>
+            <Link href="/login" className="text-white hover:text-amber">Log in</Link>
+            <Link href="/register" className="text-white hover:text-amber">Create account</Link>
           </div>
         </div>
       </div>
@@ -157,7 +172,7 @@ export function Navbar() {
                   if (item.children) {
                     return (
                       <li key={item.label} className="py-2">
-                        <Link href={item.href} onClick={() => setMobileOpen(false)} className={`block py-2 text-base font-semibold ${active ? "text-[var(--text)]" : "text-[var(--text)]"}`}>
+                        <Link href={item.href} aria-current={isActive(pathname, item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={`block py-2 text-base font-semibold ${active ? "text-[var(--text)]" : "text-[var(--text)]"}`}>
                           {item.label}
                         </Link>
                         <ul className="ml-4 border-l border-[var(--border)] pl-4">

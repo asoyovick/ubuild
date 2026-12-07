@@ -23,7 +23,7 @@ export function WhoWeAre() {
           </div>
           <div className="bg-[#062A59] px-6 py-6 text-white sm:px-8">
             <p className="font-heading text-3xl font-extrabold leading-none sm:text-4xl">From KES 15,000</p>
-            <p className="mt-2 max-w-xl text-base text-white/80">for a one-time Project Review. Every engagement starts with a written quote.</p>
+            <p className="mt-2 max-w-xl text-base text-white">for a one-time Project Review. Every engagement starts with a written quote.</p>
           </div>
         </div>
       </div>

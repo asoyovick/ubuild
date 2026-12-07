@@ -25,7 +25,7 @@ export default async function ProfessionalOpportunitiesPage({
         <p className="mt-1 text-base text-ink/60">Browse and apply for opportunities relevant to your professional profile. Applying does not create an engagement or payment rights.</p>
       </div>
       {!opportunities.ok || !opportunities.data ? (
-        <Card><CardBody><p className="text-base text-ink/65">{opportunities.error}</p><div className="mt-4"><RetryButton /></div></CardBody></Card>
+        <Card><CardBody><p className="text-base text-ink/65 dark:text-white">{opportunities.error}</p><div className="mt-4"><RetryButton /></div></CardBody></Card>
       ) : (
         <Card>
           <CardHeader title="Open opportunities" subtitle="Filter by stage and search to find relevant work." />

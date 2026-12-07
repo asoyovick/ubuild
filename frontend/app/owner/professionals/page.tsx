@@ -13,7 +13,7 @@ export default async function OwnerProfessionalsPage() {
     return (
       <div className="space-y-6">
         <h1 className="text-2xl font-bold text-navy sm:text-3xl">Find Professionals</h1>
-        <Card><CardBody><p className="text-base text-ink/65">{result.error}</p><div className="mt-4"><RetryButton /></div></CardBody></Card>
+        <Card><CardBody><p className="text-base text-ink/65 dark:text-white">{result.error}</p><div className="mt-4"><RetryButton /></div></CardBody></Card>
       </div>
     );
   }

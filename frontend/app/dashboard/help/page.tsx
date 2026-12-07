@@ -87,12 +87,12 @@ export default function DashboardHelpPage() {
                 const Icon = guide.icon;
                 return (
                   <div key={guide.role} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy/10 text-navy">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy/10 text-navy dark:text-white">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h2 className="text-sm font-bold text-navy">{guide.role}</h2>
-                      <p className="mt-1 text-xs leading-relaxed text-ink/70">
+                      <h2 className="text-sm font-bold text-navy dark:text-white">{guide.role}</h2>
+                      <p className="mt-1 text-xs leading-relaxed text-ink/70 dark:text-white">
                         {guide.description}
                       </p>
                     </div>
@@ -109,24 +109,24 @@ export default function DashboardHelpPage() {
             />
             <CardBody className="space-y-4 text-sm">
               <div>
-                <h3 className="font-semibold text-navy">Can I have different roles in different projects?</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/65">
+                <h3 className="font-semibold text-navy dark:text-white">Can I have different roles in different projects?</h3>
+                <p className="mt-1 text-xs leading-relaxed text-ink/65 dark:text-white">
                   Yes. Your registered profile role sets your default identity, but your actual
                   permissions within any project are strictly governed by your active membership in
                   that project. For instance, you could be an Architect in Project A and a Project Owner in Project B.
                 </p>
               </div>
               <div className="border-t border-navy/10 pt-3">
-                <h3 className="font-semibold text-navy">How are supplier quotations isolated?</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/65">
+                <h3 className="font-semibold text-navy dark:text-white">How are supplier quotations isolated?</h3>
+                <p className="mt-1 text-xs leading-relaxed text-ink/65 dark:text-white">
                   Suppliers only ever see quotations they have submitted themselves. Competing supplier
                   proposals, overall project budgets, and confidential internal team communications are
                   strictly inaccessible to supplier accounts.
                 </p>
               </div>
               <div className="border-t border-navy/10 pt-3">
-                <h3 className="font-semibold text-navy">Why is a section empty?</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/65">
+                <h3 className="font-semibold text-navy dark:text-white">Why is a section empty?</h3>
+                <p className="mt-1 text-xs leading-relaxed text-ink/65 dark:text-white">
                   UBuild enforces a strict no-mock-data policy. All statistics, progress bars, and records
                   reflect real input saved to the database. If a project has not yet added budget lines,
                   tasks, or milestones, an empty state is shown until real data is recorded.
@@ -151,11 +151,11 @@ export default function DashboardHelpPage() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-navy/15 p-4 text-xs text-ink/70">
-                <p className="font-semibold text-navy">Reporting site issues or defects?</p>
+              <div className="rounded-lg border border-navy/15 p-4 text-xs text-ink/70 dark:text-white">
+                <p className="font-semibold text-navy dark:text-white">Reporting site issues or defects?</p>
                 <p className="mt-1">
                   You can log blockers directly inside your project under the{" "}
-                  <span className="font-semibold text-navy">Issues</span> tab, where the team coordinator
+                  <span className="font-semibold text-navy dark:text-white">Issues</span> tab, where the team coordinator
                   and site supervisor receive immediate visibility.
                 </p>
               </div>

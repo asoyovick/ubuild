@@ -28,10 +28,10 @@ export default async function DashboardProjectsPage() {
         <Card>
           <CardBody>
             <div className="flex flex-col items-center py-10 text-center">
-                <h2 className="mt-5 text-lg font-bold text-navy">
+                <h2 className="mt-5 text-lg font-bold text-navy dark:text-white">
                   No projects yet
               </h2>
-              <p className="mt-2 max-w-sm text-sm text-ink/60">
+              <p className="mt-2 max-w-sm text-sm text-ink/60 dark:text-white">
                 Create a project above or accept an invitation to join an existing one.
               </p>
             </div>

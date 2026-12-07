@@ -23,7 +23,7 @@ function Steps({ steps }: { steps: { number: string; title: string; description:
     <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
       {steps.map((step) => (
         <article key={step.title} className="border border-[var(--border)] bg-[var(--bg)] p-6">
-          <p className="font-heading text-4xl font-extrabold text-navy">{step.number}</p>
+          <p className="font-heading text-4xl font-extrabold text-navy dark:text-white">{step.number}</p>
           <h3 className="mt-4 font-heading text-2xl font-bold leading-[1.2] text-[var(--text)]">{step.title}</h3>
           <p className="mt-3 text-base leading-relaxed text-[var(--muted)]">{step.description}</p>
         </article>
@@ -37,9 +37,9 @@ export default function HowItWorksPage() {
     <>
       <section className="bg-[#041C3D] py-16 text-white sm:py-20">
         <div className="site-container">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber">How it works</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white">How it works</p>
           <h1 className="mt-4 max-w-4xl font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.02em] sm:text-6xl">How UBuild works today.</h1>
-          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/82">Use the workspace for project records and access, and work with a coordinator when you need hands-on support on site.</p>
+          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white">Use the workspace for project records and access, and work with a coordinator when you need hands-on support on site.</p>
         </div>
       </section>
 
@@ -71,7 +71,7 @@ export default function HowItWorksPage() {
         <div className="site-container flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
             <h2 className="font-heading text-4xl font-extrabold leading-[1.1] tracking-[-0.02em]">Ready to start?</h2>
-            <p className="mt-4 text-lg text-white/80">Create a workspace or talk to us about coordination support for your build.</p>
+            <p className="mt-4 text-lg text-white">Create a workspace or talk to us about coordination support for your build.</p>
           </div>
           <div className="flex flex-wrap gap-4">
             <Link href="/contact" className="inline-flex items-center justify-center rounded-[2px] border border-amber bg-amber px-6 py-3.5 text-base font-semibold text-[#0D1B2E] hover:bg-[#FFC928]">Get in touch</Link>

@@ -58,12 +58,12 @@ export function ProjectCollaboration({
             return (
               <li key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[85%] rounded-lg px-3 py-2 ${mine ? "bg-navy text-white" : "bg-navy/5 text-ink"}`}>
-                  <p className={`text-xs font-semibold ${mine ? "text-white/70" : "text-navy"}`}>
+                  <p className={`text-xs font-semibold ${mine ? "text-white" : "text-navy"}`}>
                     {message.userName || message.userId}
                     {message.engagementId ? " · engagement message" : ""}
                   </p>
                   <p className="mt-0.5 whitespace-pre-wrap text-sm">{message.body}</p>
-                  <p className={`mt-1 text-[10px] ${mine ? "text-white/50" : "text-ink/40"}`}>
+                  <p className={`mt-1 text-[10px] ${mine ? "text-white" : "text-ink/40"}`}>
                     {formatMoment(message.createdAt)}
                   </p>
                 </div>
