@@ -7,7 +7,9 @@ import { parseView } from "@/lib/owner-dashboard";
 import { TopBar } from "@/components/glass/TopBar";
 import { DockNav } from "@/components/glass/DockNav";
 import { GlassPanel } from "@/components/glass/GlassPanel";
+import { LoadingPanel } from "@/components/glass/GlassSection";
 import { OverviewView } from "@/components/dashboard/owner/OverviewView";
+import { ProjectsView } from "@/components/dashboard/owner/ProjectsView";
 
 export const metadata = { title: "Your construction dashboard" };
 
@@ -19,6 +21,7 @@ export default async function OwnerDashboardPage({
   const user = await requireAccountType("PROJECT_OWNER");
   const params = await searchParams;
   const view = parseView(params.view);
+  const query = Array.isArray(params.q) ? params.q[0] : params.q;
   const firstName = user.name.split(" ")[0] || user.name;
   const projects = await listBackendProjects();
   const workspaceTarget = projects[0]
@@ -68,6 +71,11 @@ export default async function OwnerDashboardPage({
             }
           >
             {view === "overview" ? <OverviewView /> : null}
+            {view === "projects" ? (
+              <Suspense fallback={<LoadingPanel label="Loading your projects…" />}>
+                <ProjectsView query={query} />
+              </Suspense>
+            ) : null}
           </Suspense>
         </div>
       </div>

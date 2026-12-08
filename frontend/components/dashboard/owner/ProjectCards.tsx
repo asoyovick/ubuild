@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, History, MapPin, Users } from "lucide-react";
 import type { ProjectAccess } from "@/lib/backend-projects";
 import { PROJECT_ROLE_LABELS } from "@/lib/projects/types";
 import { stageLabel } from "@/lib/ubuild-shared";
@@ -12,9 +12,20 @@ function formatUpdated(iso: string): string {
 
 /**
  * Real project cards built from GET /api/projects. Used by the overview
- * (first few) and the full Projects view.
+ * (first few) and the full Projects view, which additionally passes per-
+ * project member/activity counts and workspace shortcuts.
  */
-export function ProjectCards({ projects }: { projects: ProjectAccess[] }) {
+export function ProjectCards({
+  projects,
+  memberCounts,
+  changeCounts,
+  showWorkspaceLinks = false,
+}: {
+  projects: ProjectAccess[];
+  memberCounts?: Record<string, number>;
+  changeCounts?: Record<string, number>;
+  showWorkspaceLinks?: boolean;
+}) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {projects.map(({ project, membership }) => (
@@ -40,16 +51,63 @@ export function ProjectCards({ projects }: { projects: ProjectAccess[] }) {
               ? ` · ${stageLabel(project.constructionStage)}`
               : ""}
           </p>
-          <p className="mt-1 text-xs text-[#9fb3cc]">
+
+          {(memberCounts || changeCounts) && (
+            <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#9fb3cc]">
+              {memberCounts && (
+                <div className="flex items-center gap-1.5">
+                  <dt className="sr-only">Team members</dt>
+                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                  <dd className="tabular-nums">
+                    {memberCounts[project.id] ?? 0} member
+                    {(memberCounts[project.id] ?? 0) === 1 ? "" : "s"}
+                  </dd>
+                </div>
+              )}
+              {changeCounts && (
+                <div className="flex items-center gap-1.5">
+                  <dt className="sr-only">Recorded changes</dt>
+                  <History className="h-3.5 w-3.5" aria-hidden="true" />
+                  <dd className="tabular-nums">
+                    {changeCounts[project.id] ?? 0} change
+                    {(changeCounts[project.id] ?? 0) === 1 ? "" : "s"}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+
+          <p className="mt-2 text-xs text-[#9fb3cc]">
             Last updated {formatUpdated(project.updatedAt)}
           </p>
-          <Link
-            href={`/dashboard/projects/${project.id}`}
-            className="mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#f5b700] hover:underline"
-          >
-            View project
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[rgba(190,214,245,0.16)] pt-3">
+            <Link
+              href={`/dashboard/projects/${project.id}`}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#f5b700] hover:underline"
+            >
+              Workspace
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            {showWorkspaceLinks && (
+              <>
+                <Link
+                  href={`/dashboard/projects/${project.id}/team`}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9fb3cc] hover:text-[#f2f6fb] hover:underline"
+                >
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                  Team
+                </Link>
+                <Link
+                  href={`/owner/dashboard?view=activity&project=${project.id}`}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9fb3cc] hover:text-[#f2f6fb] hover:underline"
+                >
+                  <History className="h-4 w-4" aria-hidden="true" />
+                  Activity
+                </Link>
+              </>
+            )}
+          </div>
         </article>
       ))}
     </div>
