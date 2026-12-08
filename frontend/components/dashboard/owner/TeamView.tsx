@@ -3,7 +3,7 @@ import { UserPlus } from "lucide-react";
 import { listBackendProjects } from "@/lib/backend-projects";
 import { fetchTeamRows } from "@/lib/owner-dashboard-data";
 import { PROJECT_ROLE_LABELS, type ProjectRole } from "@/lib/projects/types";
-import { ROLE_COLORS } from "@/lib/owner-dashboard";
+import { ROLE_COLORS, formatDate } from "@/lib/owner-dashboard";
 import { GlassSection } from "@/components/glass/GlassSection";
 
 const STATUS_STYLES: Record<string, string> = {
@@ -14,12 +14,6 @@ const STATUS_STYLES: Record<string, string> = {
   REVOKED: "border-[rgba(157,180,200,0.45)] text-[#9fb3cc]",
   REMOVED: "border-[rgba(157,180,200,0.45)] text-[#9fb3cc]",
 };
-
-function formatDate(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-GB", { dateStyle: "medium" });
-}
 
 /**
  * Team & roles view: every member and invitation across the user's

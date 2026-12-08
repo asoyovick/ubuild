@@ -63,3 +63,22 @@ export const ROLE_COLORS: Record<ProjectRole, string> = {
   CONTRACTOR: "#F5A623",
   SUPPLIER: "#9DB4C8",
 };
+
+/** "project_created" -> "Project Created" */
+export function formatActionLabel(action: string): string {
+  return action
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+export function formatTimestamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+}
+
+export function formatDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { dateStyle: "medium" });
+}

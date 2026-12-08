@@ -1,20 +1,8 @@
 import Link from "next/link";
 import { History } from "lucide-react";
 import { getBackendDashboard } from "@/lib/backend-projects";
-import { viewHref } from "@/lib/owner-dashboard";
+import { formatActionLabel, formatTimestamp, viewHref } from "@/lib/owner-dashboard";
 import { GlassSection } from "@/components/glass/GlassSection";
-
-function formatAction(action: string): string {
-  return action
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
-function formatWhen(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
-}
 
 /**
  * Recent activity column on the dashboard overview.
@@ -60,7 +48,7 @@ export async function RecentActivityList() {
               />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#f2f6fb]">
-                  {formatAction(entry.action)}
+                  {formatActionLabel(entry.action)}
                 </p>
                 {entry.details && (
                   <p className="mt-0.5 break-words text-sm text-[#9fb3cc]">
@@ -68,7 +56,7 @@ export async function RecentActivityList() {
                   </p>
                 )}
                 <p className="mt-1 text-xs text-[#9fb3cc]">
-                  {entry.projectName} · {formatWhen(entry.createdAt)}
+                  {entry.projectName} · {formatTimestamp(entry.createdAt)}
                 </p>
               </div>
             </li>

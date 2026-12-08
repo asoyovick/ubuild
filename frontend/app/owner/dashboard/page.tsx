@@ -11,18 +11,24 @@ import { LoadingPanel } from "@/components/glass/GlassSection";
 import { OverviewView } from "@/components/dashboard/owner/OverviewView";
 import { ProjectsView } from "@/components/dashboard/owner/ProjectsView";
 import { TeamView } from "@/components/dashboard/owner/TeamView";
+import { ActivityView } from "@/components/dashboard/owner/ActivityView";
 
 export const metadata = { title: "Your construction dashboard" };
 
 export default async function OwnerDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string | string[]; q?: string | string[] }>;
+  searchParams: Promise<{
+    view?: string | string[];
+    q?: string | string[];
+    project?: string | string[];
+  }>;
 }) {
   const user = await requireAccountType("PROJECT_OWNER");
   const params = await searchParams;
   const view = parseView(params.view);
   const query = Array.isArray(params.q) ? params.q[0] : params.q;
+  const project = Array.isArray(params.project) ? params.project[0] : params.project;
   const firstName = user.name.split(" ")[0] || user.name;
   const projects = await listBackendProjects();
   const workspaceTarget = projects[0]
@@ -80,6 +86,11 @@ export default async function OwnerDashboardPage({
             {view === "team" ? (
               <Suspense fallback={<LoadingPanel label="Loading your team…" />}>
                 <TeamView />
+              </Suspense>
+            ) : null}
+            {view === "activity" ? (
+              <Suspense fallback={<LoadingPanel label="Loading activity…" />}>
+                <ActivityView project={project} />
               </Suspense>
             ) : null}
           </Suspense>
