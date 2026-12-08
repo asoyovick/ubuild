@@ -7,7 +7,9 @@ import { FloatingEnquiryForm } from "@/components/ui/FloatingEnquiryForm";
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isDashboard = pathname?.startsWith("/dashboard") ?? false;
+  const isDashboard =
+    (pathname?.startsWith("/dashboard") ?? false) ||
+    (pathname?.startsWith("/owner/dashboard") ?? false);
   const isAuthPage = pathname === "/login" || pathname === "/register";
 
   return (
