@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { requireAccountType } from "@/lib/authorization";
 import { listBackendProjects } from "@/lib/backend-projects";
 import { parseView } from "@/lib/owner-dashboard";
 import { TopBar } from "@/components/glass/TopBar";
 import { DockNav } from "@/components/glass/DockNav";
+import { GlassPanel } from "@/components/glass/GlassPanel";
+import { OverviewMetrics } from "@/components/dashboard/owner/OverviewMetrics";
 
 export const metadata = { title: "Your construction dashboard" };
 
@@ -54,7 +57,19 @@ export default async function OwnerDashboardPage({
 
         <DockNav active={view} />
 
-        <div className="mt-6">{/* views render here */}</div>
+        <div className="mt-6">
+          <Suspense
+            fallback={
+              <GlassPanel className="px-5 py-6">
+                <p className="text-sm text-[#9fb3cc]" role="status">
+                  Loading your dashboard…
+                </p>
+              </GlassPanel>
+            }
+          >
+            {view === "overview" ? <OverviewMetrics /> : null}
+          </Suspense>
+        </div>
       </div>
     </div>
   );

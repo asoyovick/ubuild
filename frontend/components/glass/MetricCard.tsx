@@ -13,7 +13,7 @@ export function MetricCard({
 }: {
   label: string;
   value: ReactNode;
-  note?: string;
+  note?: ReactNode;
   accent?: boolean;
 }) {
   return (
