@@ -1,13 +1,20 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Bell, Search } from "lucide-react";
 
 /**
  * Pill-shaped glass top bar for the owner dashboard.
  *
  * The search field submits as a plain GET to the dashboard's Projects view
  * (`?view=projects&q=…`), so it works without any client JS or new endpoint.
+ * The bell shows the real count of pending project invitations.
  */
-export function TopBar({ userName }: { userName: string }) {
+export function TopBar({
+  userName,
+  pendingInvitations = 0,
+}: {
+  userName: string;
+  pendingInvitations?: number;
+}) {
   const initials = userName
     .split(" ")
     .map((part) => part[0])
@@ -60,6 +67,22 @@ export function TopBar({ userName }: { userName: string }) {
       </form>
 
       <div className="ml-auto flex shrink-0 items-center gap-2.5">
+        <Link
+          href="/owner/dashboard?view=team"
+          aria-label={
+            pendingInvitations > 0
+              ? `Notifications: ${pendingInvitations} pending invitation${pendingInvitations === 1 ? "" : "s"}`
+              : "No pending invitations"
+          }
+          className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(190,214,245,0.24)] text-[#9fb3cc] transition-colors hover:bg-white/5 hover:text-[#f2f6fb]"
+        >
+          <Bell className="h-4 w-4" aria-hidden="true" />
+          {pendingInvitations > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f5b700] px-1 text-[10px] font-bold text-[#041c3d]">
+              {pendingInvitations > 9 ? "9+" : pendingInvitations}
+            </span>
+          )}
+        </Link>
         <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(245,183,0,0.5)] bg-[#062a59] text-sm font-bold text-[#f5b700]">
           {initials}
         </span>

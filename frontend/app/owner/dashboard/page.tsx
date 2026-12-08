@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { requireAccountType } from "@/lib/authorization";
 import { listBackendProjects } from "@/lib/backend-projects";
 import { parseView } from "@/lib/owner-dashboard";
+import { countPendingInvitations } from "@/lib/owner-dashboard-data";
 import { TopBar } from "@/components/glass/TopBar";
 import { DockNav } from "@/components/glass/DockNav";
 import { LoadingPanel } from "@/components/glass/GlassSection";
@@ -34,6 +35,7 @@ export default async function OwnerDashboardPage({
   const project = Array.isArray(params.project) ? params.project[0] : params.project;
   const firstName = user.name.split(" ")[0] || user.name;
   const projects = await listBackendProjects();
+  const pendingInvitations = await countPendingInvitations(projects);
   const workspaceTarget = projects[0]
     ? `/dashboard/projects/${projects[0].project.id}`
     : "/owner/projects";
@@ -41,7 +43,10 @@ export default async function OwnerDashboardPage({
   return (
     <div className="glass-page">
       <div className="mx-auto w-full max-w-[1400px] px-4 pb-14 pt-5 sm:px-6 lg:px-8">
-        <TopBar userName={user.name} />
+        <TopBar
+          userName={user.name}
+          pendingInvitations={pendingInvitations}
+        />
 
         <header className="mt-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">

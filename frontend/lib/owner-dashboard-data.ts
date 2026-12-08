@@ -123,3 +123,18 @@ export async function fetchCounts(
     recordedChanges: activity.length,
   };
 }
+
+/** Pending invitations across every project (feeds the top bar bell). */
+export async function countPendingInvitations(
+  projects: ProjectAccess[],
+): Promise<number> {
+  const perProject = await Promise.all(
+    projects.map(async ({ project }) => {
+      const invitations = await listBackendInvitations(project.id);
+      return invitations.filter(
+        (invitation) => invitation.status === "PENDING",
+      ).length;
+    }),
+  );
+  return perProject.reduce((sum, count) => sum + count, 0);
+}
