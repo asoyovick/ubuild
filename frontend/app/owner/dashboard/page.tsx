@@ -63,12 +63,26 @@ export default async function OwnerDashboardPage({
               Plan your construction, manage your team, track costs, and stay
               informed at every stage.
             </p>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+              <Link
+                href="/owner/professionals"
+                className="text-[#f5b700] underline-offset-4 hover:underline"
+              >
+                Find professionals
+              </Link>
+              <Link
+                href="/owner/opportunities"
+                className="text-[#f5b700] underline-offset-4 hover:underline"
+              >
+                Applications &amp; engagements
+              </Link>
+            </div>
           </div>
           <Link
             href={workspaceTarget}
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#f5b700] px-5 py-3 text-sm font-bold text-[#041c3d] transition-colors hover:bg-[#ffc928]"
           >
-            Open project workspace
+            {projects.length > 0 ? "Open project workspace" : "Create your first project"}
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </header>
