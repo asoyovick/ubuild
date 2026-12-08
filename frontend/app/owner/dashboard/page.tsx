@@ -7,7 +7,7 @@ import { parseView } from "@/lib/owner-dashboard";
 import { TopBar } from "@/components/glass/TopBar";
 import { DockNav } from "@/components/glass/DockNav";
 import { GlassPanel } from "@/components/glass/GlassPanel";
-import { OverviewMetrics } from "@/components/dashboard/owner/OverviewMetrics";
+import { OverviewView } from "@/components/dashboard/owner/OverviewView";
 
 export const metadata = { title: "Your construction dashboard" };
 
@@ -67,7 +67,7 @@ export default async function OwnerDashboardPage({
               </GlassPanel>
             }
           >
-            {view === "overview" ? <OverviewMetrics /> : null}
+            {view === "overview" ? <OverviewView /> : null}
           </Suspense>
         </div>
       </div>
