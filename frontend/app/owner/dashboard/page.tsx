@@ -6,9 +6,11 @@ import { listBackendProjects } from "@/lib/backend-projects";
 import { parseView } from "@/lib/owner-dashboard";
 import { TopBar } from "@/components/glass/TopBar";
 import { DockNav } from "@/components/glass/DockNav";
-import { GlassPanel } from "@/components/glass/GlassPanel";
 import { LoadingPanel } from "@/components/glass/GlassSection";
-import { OverviewView } from "@/components/dashboard/owner/OverviewView";
+import {
+  OverviewView,
+  OverviewSkeleton,
+} from "@/components/dashboard/owner/OverviewView";
 import { ProjectsView } from "@/components/dashboard/owner/ProjectsView";
 import { TeamView } from "@/components/dashboard/owner/TeamView";
 import { ActivityView } from "@/components/dashboard/owner/ActivityView";
@@ -69,37 +71,31 @@ export default async function OwnerDashboardPage({
         <DockNav active={view} />
 
         <div className="mt-6">
-          <Suspense
-            fallback={
-              <GlassPanel className="px-5 py-6">
-                <p className="text-sm text-[#9fb3cc]" role="status">
-                  Loading your dashboard…
-                </p>
-              </GlassPanel>
-            }
-          >
-            {view === "overview" ? <OverviewView /> : null}
-            {view === "projects" ? (
-              <Suspense fallback={<LoadingPanel label="Loading your projects…" />}>
-                <ProjectsView query={query} />
-              </Suspense>
-            ) : null}
-            {view === "team" ? (
-              <Suspense fallback={<LoadingPanel label="Loading your team…" />}>
-                <TeamView />
-              </Suspense>
-            ) : null}
-            {view === "activity" ? (
-              <Suspense fallback={<LoadingPanel label="Loading activity…" />}>
-                <ActivityView project={project} />
-              </Suspense>
-            ) : null}
-            {view === "settings" ? (
-              <Suspense fallback={<LoadingPanel label="Loading your settings…" />}>
-                <SettingsView />
-              </Suspense>
-            ) : null}
-          </Suspense>
+          {view === "overview" ? (
+            <Suspense fallback={<OverviewSkeleton />}>
+              <OverviewView />
+            </Suspense>
+          ) : null}
+          {view === "projects" ? (
+            <Suspense fallback={<LoadingPanel label="Loading your projects…" />}>
+              <ProjectsView query={query} />
+            </Suspense>
+          ) : null}
+          {view === "team" ? (
+            <Suspense fallback={<LoadingPanel label="Loading your team…" />}>
+              <TeamView />
+            </Suspense>
+          ) : null}
+          {view === "activity" ? (
+            <Suspense fallback={<LoadingPanel label="Loading activity…" />}>
+              <ActivityView project={project} />
+            </Suspense>
+          ) : null}
+          {view === "settings" ? (
+            <Suspense fallback={<LoadingPanel label="Loading your settings…" />}>
+              <SettingsView />
+            </Suspense>
+          ) : null}
         </div>
       </div>
     </div>

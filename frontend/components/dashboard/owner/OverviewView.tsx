@@ -28,3 +28,29 @@ export async function OverviewView() {
     </div>
   );
 }
+
+/** Skeleton for the whole overview while its first data resolves. */
+export function OverviewSkeleton() {
+  return (
+    <div className="space-y-6" aria-hidden="true">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((index) => (
+          <div
+            key={index}
+            className="glass-panel px-5 py-4"
+            style={{ minHeight: "7.5rem" }}
+          >
+            <div className="h-3 w-24 animate-pulse rounded bg-white/10" />
+            <div className="mt-3 h-8 w-16 animate-pulse rounded bg-white/10" />
+            <div className="mt-3 h-3 w-32 animate-pulse rounded bg-white/10" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <LoadingPanel label="Loading recent activity…" />
+        <LoadingPanel label="Loading team by role…" />
+      </div>
+      <LoadingPanel label="Loading your projects…" />
+    </div>
+  );
+}
