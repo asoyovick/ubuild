@@ -10,6 +10,7 @@ import { GlassPanel } from "@/components/glass/GlassPanel";
 import { LoadingPanel } from "@/components/glass/GlassSection";
 import { OverviewView } from "@/components/dashboard/owner/OverviewView";
 import { ProjectsView } from "@/components/dashboard/owner/ProjectsView";
+import { TeamView } from "@/components/dashboard/owner/TeamView";
 
 export const metadata = { title: "Your construction dashboard" };
 
@@ -74,6 +75,11 @@ export default async function OwnerDashboardPage({
             {view === "projects" ? (
               <Suspense fallback={<LoadingPanel label="Loading your projects…" />}>
                 <ProjectsView query={query} />
+              </Suspense>
+            ) : null}
+            {view === "team" ? (
+              <Suspense fallback={<LoadingPanel label="Loading your team…" />}>
+                <TeamView />
               </Suspense>
             ) : null}
           </Suspense>

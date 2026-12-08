@@ -6,6 +6,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import type { ProjectRole } from "@/lib/projects/types";
 
 /**
  * The owner dashboard is a single page with URL-state views
@@ -50,3 +51,15 @@ export function viewHref(view: DashboardView, query?: string): string {
   if (q) search.set("q", q);
   return `/owner/dashboard?${search.toString()}`;
 }
+
+/** Chip/segment colors per project role (decorative; labels carry meaning). */
+export const ROLE_COLORS: Record<ProjectRole, string> = {
+  OWNER: "#F5B700",
+  COORDINATOR: "#5B9BD5",
+  ARCHITECT: "#7DD3A0",
+  ENGINEER: "#C084FC",
+  QUANTITY_SURVEYOR: "#F0958C",
+  SITE_SUPERVISOR: "#5FC9D8",
+  CONTRACTOR: "#F5A623",
+  SUPPLIER: "#9DB4C8",
+};

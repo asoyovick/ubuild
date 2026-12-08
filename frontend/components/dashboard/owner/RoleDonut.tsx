@@ -1,6 +1,8 @@
 import { listBackendProjects } from "@/lib/backend-projects";
 import { fetchTeamRows } from "@/lib/owner-dashboard-data";
-import { PROJECT_ROLE_LABELS, type ProjectRole } from "@/lib/projects/types";
+import { PROJECT_ROLE_LABELS } from "@/lib/projects/types";
+import type { ProjectRole } from "@/lib/projects/types";
+import { ROLE_COLORS } from "@/lib/owner-dashboard";
 import { GlassSection } from "@/components/glass/GlassSection";
 
 /**
@@ -8,16 +10,6 @@ import { GlassSection } from "@/components/glass/GlassSection";
  * every project the user owns or coordinates. Segments are sized from the
  * actual membership counts; the legend carries the readable text.
  */
-const ROLE_COLORS: Record<ProjectRole, string> = {
-  OWNER: "#F5B700",
-  COORDINATOR: "#5B9BD5",
-  ARCHITECT: "#7DD3A0",
-  ENGINEER: "#C084FC",
-  QUANTITY_SURVEYOR: "#F0958C",
-  SITE_SUPERVISOR: "#5FC9D8",
-  CONTRACTOR: "#F5A623",
-  SUPPLIER: "#9DB4C8",
-};
 
 const RADIUS = 54;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
