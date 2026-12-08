@@ -12,6 +12,7 @@ import { OverviewView } from "@/components/dashboard/owner/OverviewView";
 import { ProjectsView } from "@/components/dashboard/owner/ProjectsView";
 import { TeamView } from "@/components/dashboard/owner/TeamView";
 import { ActivityView } from "@/components/dashboard/owner/ActivityView";
+import { SettingsView } from "@/components/dashboard/owner/SettingsView";
 
 export const metadata = { title: "Your construction dashboard" };
 
@@ -91,6 +92,11 @@ export default async function OwnerDashboardPage({
             {view === "activity" ? (
               <Suspense fallback={<LoadingPanel label="Loading activity…" />}>
                 <ActivityView project={project} />
+              </Suspense>
+            ) : null}
+            {view === "settings" ? (
+              <Suspense fallback={<LoadingPanel label="Loading your settings…" />}>
+                <SettingsView />
               </Suspense>
             ) : null}
           </Suspense>
