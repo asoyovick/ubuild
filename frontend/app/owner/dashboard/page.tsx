@@ -42,7 +42,7 @@ export default async function OwnerDashboardPage({
 
   return (
     <div className="glass-page">
-      <div className="mx-auto w-full max-w-[1400px] px-4 pb-14 pt-5 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-14">
         <TopBar
           userName={user.name}
           pendingInvitations={pendingInvitations}
