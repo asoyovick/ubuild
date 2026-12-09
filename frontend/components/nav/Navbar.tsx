@@ -113,7 +113,7 @@ export function Navbar() {
       <div className="bg-[#041C3D] text-white">
         <div className="site-container flex min-h-10 items-center justify-between gap-4 py-2 text-sm">
           <p className="text-white">Nairobi, Kenya · Serving property owners across Kenya and abroad</p>
-          <div className="hidden items-center gap-5 sm:flex">
+          <div className="hidden items-center gap-5 sm:flex lg:hidden">
             <Link href="/login" className="text-white hover:text-amber">Log in</Link>
             <Link href="/register" className="text-white hover:text-amber">Create account</Link>
           </div>
@@ -145,9 +145,24 @@ export function Navbar() {
             })}
           </ul>
 
-          <div className="hidden items-center gap-3 lg:flex">
-            <Link href="/contact" className="inline-flex items-center justify-center rounded-[2px] border border-amber bg-amber px-5 py-2.5 text-base font-semibold text-[#0D1B2E] hover:bg-[#FFC928]">
+          <div className="hidden items-center gap-4 lg:flex">
+            <Link
+              href="/login"
+              className="inline-flex items-center px-1 py-2.5 text-base font-semibold text-[var(--text)] transition-colors hover:text-amber"
+            >
+              Log in
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center rounded-[2px] border border-[var(--border)] px-5 py-2.5 text-base font-semibold text-[var(--text)] transition-colors hover:border-amber hover:text-amber"
+            >
               Get in touch
+            </Link>
+            <Link
+              href="/register"
+              className="inline-flex items-center justify-center rounded-[2px] border border-amber bg-amber px-5 py-2.5 text-base font-semibold text-[#0D1B2E] transition-colors hover:bg-[#FFC928]"
+            >
+              Create account
             </Link>
           </div>
 
