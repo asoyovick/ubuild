@@ -147,6 +147,22 @@ summary:focus-visible {
   border-color: rgba(190, 214, 245, 0.16);
 }
 
+/*
+ * Applied to every authenticated area (owner, professional, workspace).
+ * Remaps the shared light-theme CSS variables to their glass equivalents
+ * so Card, CardHeader, CardBody and all var()-based utilities flip to the
+ * dark theme automatically inside this subtree.
+ */
+.glass-scope {
+  --text: #f2f6fb;
+  --muted: #9fb3cc;
+  --border: rgba(190, 214, 245, 0.18);
+  --surface: rgba(6, 42, 89, 0.45);
+  --bg: #041c3d;
+  --bg-alt: rgba(4, 28, 61, 0.55);
+  color: #eef3fa;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

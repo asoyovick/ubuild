@@ -11,14 +11,14 @@ function isActive(view: DashboardView, active: DashboardView) {
  * One nav is display:none'd at each breakpoint, so screen readers only
  * ever see a single labelled navigation.
  */
-export function DockNav({ active }: { active: DashboardView }) {
+export function DockNav({ active }: { active?: DashboardView }) {
   return (
     <>
       <nav aria-label="Dashboard views" className="sticky top-3 z-30 mt-5 hidden lg:block">
         <ul className="glass-panel flex items-center gap-1 overflow-x-auto rounded-full px-2 py-1.5">
           {DOCK_ITEMS.map((item) => {
             const Icon = item.icon;
-            const activeState = isActive(item.view, active);
+            const activeState = active !== undefined && isActive(item.view, active);
             return (
               <li key={item.view} className="shrink-0">
                 <Link
@@ -46,7 +46,7 @@ export function DockNav({ active }: { active: DashboardView }) {
         <ul className="mx-auto flex max-w-lg items-stretch justify-between px-1 py-1">
           {DOCK_ITEMS.map((item) => {
             const Icon = item.icon;
-            const activeState = isActive(item.view, active);
+            const activeState = active !== undefined && isActive(item.view, active);
             return (
               <li key={item.view} className="min-w-0 flex-1">
                 <Link

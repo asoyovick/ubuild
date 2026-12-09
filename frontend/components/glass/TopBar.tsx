@@ -11,9 +11,11 @@ import { Bell, Search } from "lucide-react";
 export function TopBar({
   userName,
   pendingInvitations = 0,
+  searchAction = "/owner/dashboard",
 }: {
   userName: string;
   pendingInvitations?: number;
+  searchAction?: string;
 }) {
   const initials = userName
     .split(" ")
@@ -48,7 +50,7 @@ export function TopBar({
       {/* TODO: no global search endpoint exists; this filters the loaded
           project list via the Projects view's `q` parameter. */}
       <form
-        action="/owner/dashboard"
+        action={searchAction}
         method="get"
         className="relative order-3 flex w-full min-w-0 items-center gap-2 sm:order-none sm:w-auto sm:flex-1"
         role="search"
