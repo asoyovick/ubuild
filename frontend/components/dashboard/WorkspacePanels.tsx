@@ -24,11 +24,11 @@ import {
 import { Download, FileUp } from "lucide-react";
 
 const inputClass =
-  "w-full rounded border border-navy/20 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-light";
+  "w-full rounded border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] placeholder:text-[#9fb3cc] focus:border-[#f5b700] focus:outline-none focus:ring-2 focus:ring-primary-light";
 const buttonClass =
   "inline-flex items-center justify-center rounded bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-dark disabled:opacity-60";
 const smallButtonClass =
-  "rounded border border-navy/20 px-3 py-1.5 text-xs font-semibold text-navy transition-colors hover:border-navy/40 disabled:opacity-50";
+  "rounded border border-[rgba(190,214,245,0.16)] px-3 py-1.5 text-xs font-semibold text-[#f2f6fb] transition-colors hover:border-[rgba(190,214,245,0.35)] disabled:opacity-50";
 
 function useAction() {
   const router = useRouter();
@@ -58,14 +58,14 @@ function useAction() {
 function ErrorNotice({ message }: { message: string }) {
   if (!message) return null;
   return (
-    <p className="mt-3 text-sm text-red-700" role="alert">
+    <p className="mt-3 text-sm text-[#F0958C]" role="alert">
       {message}
     </p>
   );
 }
 
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-ink/60">{children}</p>;
+  return <p className="text-sm text-[#9fb3cc]">{children}</p>;
 }
 
 function SectionForm({
@@ -86,8 +86,8 @@ function SectionForm({
   encType?: string;
 }) {
   return (
-    <form onSubmit={onSubmit} encType={encType} className="space-y-3 border-b border-navy/10 pb-5">
-      <h3 className="text-sm font-bold text-navy">{title}</h3>
+    <form onSubmit={onSubmit} encType={encType} className="space-y-3 border-b border-[rgba(190,214,245,0.16)] pb-5">
+      <h3 className="text-sm font-bold text-[#f2f6fb]">{title}</h3>
       {children}
       <ErrorNotice message={error} />
       <button type="submit" disabled={saving} className={buttonClass}>
@@ -147,13 +147,13 @@ export function TaskPanel({
       {tasks.length === 0 ? (
         <Empty>No tasks have been added to this project yet.</Empty>
       ) : (
-        <ul className="divide-y divide-navy/10">
+        <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
           {tasks.map((task) => (
             <li key={task.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-ink">{task.title}</p>
-                {task.description && <p className="mt-0.5 text-sm text-ink/60">{task.description}</p>}
-                <p className="mt-1 text-xs text-ink/45">
+                <p className="text-sm font-semibold text-[#f2f6fb]">{task.title}</p>
+                {task.description && <p className="mt-0.5 text-sm text-[#9fb3cc]">{task.description}</p>}
+                <p className="mt-1 text-xs text-[#9fb3cc]">
                   {task.assigneeName || "Unassigned"}
                   {task.dueAt ? ` · due ${formatDate(task.dueAt)}` : ""}
                 </p>
@@ -164,7 +164,7 @@ export function TaskPanel({
                   onChange={(event) => setStatus(task.id, event.target.value)}
                   disabled={action.saving}
                   aria-label={`Status for ${task.title}`}
-                  className="rounded border border-navy/20 bg-white px-2 py-1 text-xs font-semibold text-navy"
+                  className="rounded border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-2 py-1 text-xs font-semibold text-[#f2f6fb]"
                 >
                   <option value="TODO">To do</option>
                   <option value="IN_PROGRESS">In progress</option>
@@ -216,13 +216,13 @@ export function MilestonePanel({
       {milestones.length === 0 ? (
         <Empty>No milestones have been scheduled yet.</Empty>
       ) : (
-        <ul className="divide-y divide-navy/10">
+        <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
           {milestones.map((milestone) => (
             <li key={milestone.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div>
-                <p className="text-sm font-semibold text-ink">{milestone.title}</p>
-                {milestone.description && <p className="mt-0.5 text-sm text-ink/60">{milestone.description}</p>}
-                <p className="mt-1 text-xs text-ink/45">Due {formatDate(milestone.dueAt)}</p>
+                <p className="text-sm font-semibold text-[#f2f6fb]">{milestone.title}</p>
+                {milestone.description && <p className="mt-0.5 text-sm text-[#9fb3cc]">{milestone.description}</p>}
+                <p className="mt-1 text-xs text-[#9fb3cc]">Due {formatDate(milestone.dueAt)}</p>
               </div>
               {canManage ? (
                 <select
@@ -230,7 +230,7 @@ export function MilestonePanel({
                   onChange={(event) => setStatus(milestone.id, event.target.value)}
                   disabled={action.saving}
                   aria-label={`Status for ${milestone.title}`}
-                  className="rounded border border-navy/20 bg-white px-2 py-1 text-xs font-semibold text-navy"
+                  className="rounded border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-2 py-1 text-xs font-semibold text-[#f2f6fb]"
                 >
                   <option value="PLANNED">Planned</option>
                   <option value="IN_PROGRESS">In progress</option>
@@ -306,18 +306,18 @@ export function BudgetPanel({
       )}
 
       <div>
-        <h3 className="text-sm font-bold text-navy">Budget lines</h3>
+        <h3 className="text-sm font-bold text-[#f2f6fb]">Budget lines</h3>
         {budget.items.length === 0 ? (
           <div className="mt-2"><Empty>No budget lines have been recorded.</Empty></div>
         ) : (
-          <ul className="mt-2 divide-y divide-navy/10">
+          <ul className="mt-2 divide-y divide-[rgba(190,214,245,0.14)]">
             {budget.items.map((item) => (
               <li key={item.id} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
                 <div>
-                  <p className="text-sm font-semibold text-ink">{item.category}</p>
-                  {item.description && <p className="text-xs text-ink/55">{item.description}</p>}
+                  <p className="text-sm font-semibold text-[#f2f6fb]">{item.category}</p>
+                  {item.description && <p className="text-xs text-[#9fb3cc]">{item.description}</p>}
                 </div>
-                <span className="text-sm font-semibold text-navy">{formatMoney(item.amountCents, item.currency)}</span>
+                <span className="text-sm font-semibold text-[#f2f6fb]">{formatMoney(item.amountCents, item.currency)}</span>
               </li>
             ))}
           </ul>
@@ -333,16 +333,16 @@ export function BudgetPanel({
       </SectionForm>
 
       <div>
-        <h3 className="text-sm font-bold text-navy">Expenses</h3>
+        <h3 className="text-sm font-bold text-[#f2f6fb]">Expenses</h3>
         {budget.expenses.length === 0 ? (
           <div className="mt-2"><Empty>No expenses have been submitted.</Empty></div>
         ) : (
-          <ul className="mt-2 divide-y divide-navy/10">
+          <ul className="mt-2 divide-y divide-[rgba(190,214,245,0.14)]">
             {budget.expenses.map((expense) => (
               <li key={expense.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <div>
-                  <p className="text-sm font-semibold text-ink">{expense.description}</p>
-                  <p className="mt-0.5 text-xs text-ink/50">
+                  <p className="text-sm font-semibold text-[#f2f6fb]">{expense.description}</p>
+                  <p className="mt-0.5 text-xs text-[#9fb3cc]">
                     {formatMoney(expense.amountCents, expense.currency)} · {label(expense.status)}
                     {expense.incurredAt ? ` · ${formatDate(expense.incurredAt)}` : ""}
                   </p>
@@ -369,10 +369,10 @@ export function BudgetPanel({
 }
 
 function Money({ label: title, value, tone = "primary" }: { label: string; value: number; tone?: "primary" | "warning" | "danger" }) {
-  const color = tone === "danger" ? "text-red-700" : tone === "warning" ? "text-accent-dark" : "text-navy";
+  const color = tone === "danger" ? "text-[#F0958C]" : tone === "warning" ? "text-accent-dark" : "text-[#f2f6fb]";
   return (
-    <div className="rounded-md border border-navy/10 bg-white px-4 py-3">
-      <p className="text-xs font-medium text-ink/50">{title}</p>
+    <div className="rounded-md border border-[rgba(190,214,245,0.16)] bg-[rgba(4,28,61,0.55)] px-4 py-3">
+      <p className="text-xs font-medium text-[#9fb3cc]">{title}</p>
       <p className={`mt-1 text-lg font-bold ${color}`}>{formatMoney(value)}</p>
     </div>
   );
@@ -415,25 +415,25 @@ export function DocumentPanel({
             <option value="BOQ">BOQ</option>
             <option value="OTHER">Other</option>
           </select>
-          <input name="file" type="file" required className="block w-full text-sm text-ink/70 file:mr-3 file:rounded file:border-0 file:bg-navy/10 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-navy" />
+          <input name="file" type="file" required className="block w-full text-sm text-[#9fb3cc] file:mr-3 file:rounded file:border-0 file:bg-[rgba(190,214,245,0.10)] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#f2f6fb]" />
         </SectionForm>
       )}
 
       {documents.length === 0 ? (
         <Empty>No documents or photos have been uploaded yet.</Empty>
       ) : (
-        <ul className="divide-y divide-navy/10">
+        <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
           {documents.map((document) => (
             <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-ink">{document.title}</p>
-                <p className="mt-0.5 text-xs text-ink/50">
+                <p className="truncate text-sm font-semibold text-[#f2f6fb]">{document.title}</p>
+                <p className="mt-0.5 text-xs text-[#9fb3cc]">
                   {label(document.kind)} · {document.fileName} · {Math.max(1, Math.round(document.sizeBytes / 1024))} KB · {formatDateTime(document.createdAt)}
                 </p>
               </div>
               <a
                 href={`/api/backend/projects/${projectId}/documents/${document.id}/download`}
-                className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-dark"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-[#f5b700] hover:text-[#f5b700]"
               >
                 <Download className="h-4 w-4" aria-hidden="true" /> Download
               </a>
@@ -442,7 +442,7 @@ export function DocumentPanel({
         </ul>
       )}
       {canUpload && documents.length === 0 && (
-        <p className="flex items-center gap-2 text-xs text-ink/45">
+        <p className="flex items-center gap-2 text-xs text-[#9fb3cc]">
           <FileUp className="h-4 w-4" aria-hidden="true" /> Files are stored privately and only served to active project members.
         </p>
       )}
@@ -486,13 +486,13 @@ export function ReportPanel({
       ) : (
         <ul className="space-y-4">
           {reports.map((report) => (
-            <li key={report.id} className="border-b border-navy/10 pb-4 last:border-0 last:pb-0">
+            <li key={report.id} className="border-b border-[rgba(190,214,245,0.16)] pb-4 last:border-0 last:pb-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-ink">{report.title}</p>
+                <p className="text-sm font-semibold text-[#f2f6fb]">{report.title}</p>
                 <span className={smallButtonClass}>{label(report.kind)}</span>
               </div>
-              <p className="mt-1 whitespace-pre-line text-sm text-ink/70">{report.body}</p>
-              <p className="mt-1 text-xs text-ink/45">
+              <p className="mt-1 whitespace-pre-line text-sm text-[#9fb3cc]">{report.body}</p>
+              <p className="mt-1 text-xs text-[#9fb3cc]">
                 {report.authorName || "Project member"} · {formatDateTime(report.createdAt)}
               </p>
             </li>
@@ -553,13 +553,13 @@ export function ApprovalPanel({
       {approvals.length === 0 ? (
         <Empty>No approval requests have been raised yet.</Empty>
       ) : (
-        <ul className="divide-y divide-navy/10">
+        <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
           {approvals.map((approval) => (
             <li key={approval.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-ink">{approval.title}</p>
-                {approval.details && <p className="mt-0.5 text-sm text-ink/60">{approval.details}</p>}
-                <p className="mt-1 text-xs text-ink/45">
+                <p className="text-sm font-semibold text-[#f2f6fb]">{approval.title}</p>
+                {approval.details && <p className="mt-0.5 text-sm text-[#9fb3cc]">{approval.details}</p>}
+                <p className="mt-1 text-xs text-[#9fb3cc]">
                   {label(approval.kind)}
                   {approval.amountCents ? ` · ${formatMoney(approval.amountCents)}` : ""}
                   {" · "}
@@ -627,13 +627,13 @@ export function QuotationPanel({
       {quotations.length === 0 ? (
         <Empty>No quotations have been submitted yet.</Empty>
       ) : (
-        <ul className="divide-y divide-navy/10">
+        <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
           {quotations.map((quotation) => (
             <li key={quotation.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-ink">{quotation.item}</p>
-                {quotation.description && <p className="mt-0.5 text-sm text-ink/60">{quotation.description}</p>}
-                <p className="mt-1 text-xs text-ink/45">
+                <p className="text-sm font-semibold text-[#f2f6fb]">{quotation.item}</p>
+                {quotation.description && <p className="mt-0.5 text-sm text-[#9fb3cc]">{quotation.description}</p>}
+                <p className="mt-1 text-xs text-[#9fb3cc]">
                   {quotation.supplierName || "Supplier"} · {formatMoney(quotation.amountCents, quotation.currency)} · {formatDateTime(quotation.createdAt)}
                 </p>
               </div>
@@ -701,7 +701,7 @@ export function BOQPanel({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[36rem] text-left text-sm">
             <thead>
-              <tr className="border-b border-navy/15 text-xs uppercase tracking-wide text-ink/45">
+              <tr className="border-b border-[rgba(190,214,245,0.16)] text-xs uppercase tracking-wide text-[#9fb3cc]">
                 <th className="py-2 pr-3 font-semibold">Description</th>
                 <th className="py-2 pr-3 font-semibold">Quantity</th>
                 <th className="py-2 pr-3 font-semibold">Unit</th>
@@ -709,21 +709,21 @@ export function BOQPanel({
                 <th className="py-2 font-semibold">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-navy/10">
+            <tbody className="divide-y divide-[rgba(190,214,245,0.14)]">
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td className="py-2 pr-3 text-ink">{item.description}</td>
-                  <td className="py-2 pr-3 text-ink/70">{item.quantity}</td>
-                  <td className="py-2 pr-3 text-ink/70">{item.unit}</td>
-                  <td className="py-2 pr-3 text-ink/70">{formatMoney(item.rateCents)}</td>
-                  <td className="py-2 font-semibold text-navy">{formatMoney(Math.round(item.quantity * item.rateCents))}</td>
+                  <td className="py-2 pr-3 text-[#f2f6fb]">{item.description}</td>
+                  <td className="py-2 pr-3 text-[#9fb3cc]">{item.quantity}</td>
+                  <td className="py-2 pr-3 text-[#9fb3cc]">{item.unit}</td>
+                  <td className="py-2 pr-3 text-[#9fb3cc]">{formatMoney(item.rateCents)}</td>
+                  <td className="py-2 font-semibold text-[#f2f6fb]">{formatMoney(Math.round(item.quantity * item.rateCents))}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t border-navy/15">
-                <td colSpan={4} className="py-2 pr-3 text-right text-xs font-bold uppercase tracking-wide text-ink/45">BOQ total</td>
-                <td className="py-2 font-bold text-navy">{formatMoney(total)}</td>
+              <tr className="border-t border-[rgba(190,214,245,0.16)]">
+                <td colSpan={4} className="py-2 pr-3 text-right text-xs font-bold uppercase tracking-wide text-[#9fb3cc]">BOQ total</td>
+                <td className="py-2 font-bold text-[#f2f6fb]">{formatMoney(total)}</td>
               </tr>
             </tfoot>
           </table>
@@ -771,13 +771,13 @@ export function IssuePanel({
       {issues.length === 0 ? (
         <Empty>No issues have been raised on this project.</Empty>
       ) : (
-        <ul className="divide-y divide-navy/10">
+        <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
           {issues.map((issue) => (
             <li key={issue.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-ink">{issue.title}</p>
-                {issue.details && <p className="mt-0.5 text-sm text-ink/60">{issue.details}</p>}
-                <p className="mt-1 text-xs text-ink/45">
+                <p className="text-sm font-semibold text-[#f2f6fb]">{issue.title}</p>
+                {issue.details && <p className="mt-0.5 text-sm text-[#9fb3cc]">{issue.details}</p>}
+                <p className="mt-1 text-xs text-[#9fb3cc]">
                   {label(issue.severity)} severity · {formatDateTime(issue.createdAt)}
                 </p>
               </div>
@@ -787,7 +787,7 @@ export function IssuePanel({
                   onChange={(event) => setStatus(issue.id, event.target.value)}
                   disabled={action.saving}
                   aria-label={`Status for ${issue.title}`}
-                  className="rounded border border-navy/20 bg-white px-2 py-1 text-xs font-semibold text-navy"
+                  className="rounded border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-2 py-1 text-xs font-semibold text-[#f2f6fb]"
                 >
                   <option value="OPEN">Open</option>
                   <option value="IN_PROGRESS">In progress</option>

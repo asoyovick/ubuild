@@ -61,17 +61,17 @@ export function ProfessionalProfileForm() {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <label className="block text-sm font-medium text-ink/70">
+      <label className="block text-sm font-medium text-[#9fb3cc]">
         Professional headline
         <input
           name="headline"
           required
           placeholder="NCA-registered foundation and structural contractor"
-          className="mt-1 w-full rounded-md border border-navy/20 bg-white px-3 py-2 text-sm text-ink"
+          className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] placeholder:text-[#9fb3cc]"
         />
       </label>
       <div>
-        <p className="text-sm font-medium text-ink/70">Stages you work on</p>
+        <p className="text-sm font-medium text-[#9fb3cc]">Stages you work on</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {STAGES.map((stage) => (
             <button
@@ -82,7 +82,7 @@ export function ProfessionalProfileForm() {
               className={`rounded-full border px-3 py-1 text-xs font-semibold ${
                 selected.includes(stage)
                   ? "border-navy bg-navy text-white"
-                  : "border-navy/20 text-ink/70 hover:border-navy/40"
+                  : "border-[rgba(190,214,245,0.16)] text-[#9fb3cc] hover:border-[rgba(190,214,245,0.35)]"
               }`}
             >
               {stage.charAt(0) + stage.slice(1).toLowerCase()}
@@ -90,16 +90,16 @@ export function ProfessionalProfileForm() {
           ))}
         </div>
       </div>
-      <label className="block text-sm font-medium text-ink/70">
+      <label className="block text-sm font-medium text-[#9fb3cc]">
         Qualifications (comma separated)
         <input
           name="qualifications"
           placeholder="NCA 4, BSc Civil Engineering"
-          className="mt-1 w-full rounded-md border border-navy/20 bg-white px-3 py-2 text-sm text-ink"
+          className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] placeholder:text-[#9fb3cc]"
         />
       </label>
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="block text-sm font-medium text-ink/70">
+        <label className="block text-sm font-medium text-[#9fb3cc]">
           Years of experience
           <input
             name="yearsExperience"
@@ -107,22 +107,22 @@ export function ProfessionalProfileForm() {
             min={0}
             max={70}
             defaultValue={0}
-            className="mt-1 w-full rounded-md border border-navy/20 bg-white px-3 py-2 text-sm text-ink"
+            className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] placeholder:text-[#9fb3cc]"
           />
         </label>
-        <label className="block text-sm font-medium text-ink/70">
+        <label className="block text-sm font-medium text-[#9fb3cc]">
           Location
           <input
             name="location"
             placeholder="Nairobi"
-            className="mt-1 w-full rounded-md border border-navy/20 bg-white px-3 py-2 text-sm text-ink"
+            className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] placeholder:text-[#9fb3cc]"
           />
         </label>
-        <label className="block text-sm font-medium text-ink/70">
+        <label className="block text-sm font-medium text-[#9fb3cc]">
           Availability
           <select
             name="availability"
-            className="mt-1 w-full rounded-md border border-navy/20 bg-white px-3 py-2 text-sm text-ink"
+            className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] placeholder:text-[#9fb3cc]"
           >
             <option value="AVAILABLE">Available</option>
             <option value="LIMITED">Limited</option>
@@ -130,8 +130,8 @@ export function ProfessionalProfileForm() {
           </select>
         </label>
       </div>
-      {error && <p className="text-sm text-red-700">{error}</p>}
-      {message && <p className="text-sm text-green-700">{message}</p>}
+      {error && <p className="text-sm text-[#F0958C]">{error}</p>}
+      {message && <p className="text-sm text-[#7DD3A0]">{message}</p>}
       <button
         type="submit"
         disabled={saving}

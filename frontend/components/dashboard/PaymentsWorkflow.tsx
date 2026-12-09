@@ -89,23 +89,23 @@ export function PaymentsWorkflow({
 
   return (
     <div className="space-y-6">
-      {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-md border border-[rgba(240,149,140,0.45)] bg-transparent px-3 py-2 text-sm text-[#F0958C]">{error}</p>}
 
-      <p className="rounded-md bg-navy/5 px-3 py-2 text-sm text-ink/70">
+      <p className="rounded-md bg-[rgba(190,214,245,0.10)] px-3 py-2 text-sm text-[#9fb3cc]">
         Authorizing a payment records your instruction. The payment is complete only when the payment provider
         confirms the transfer, and money never moves automatically.
       </p>
 
       {myEngagements.length > 0 && (
-        <section className="rounded-xl border border-navy/10 bg-white p-5">
-          <h2 className="text-base font-bold text-navy">Request payment</h2>
-          <p className="mt-1 text-sm text-ink/60">
+        <section className="rounded-xl border border-[rgba(190,214,245,0.16)] bg-[rgba(4,28,61,0.55)] p-5">
+          <h2 className="text-base font-bold text-[#f2f6fb]">Request payment</h2>
+          <p className="mt-1 text-sm text-[#9fb3cc]">
             Request against an approved engagement and list the deliverables you have submitted.
           </p>
           <form onSubmit={requestPayment} className="mt-4 space-y-3">
-            <label className="block text-sm font-medium text-ink/70">
+            <label className="block text-sm font-medium text-[#9fb3cc]">
               Engagement
-              <select name="engagementId" required className="mt-1 w-full rounded-md border border-navy/20 px-3 py-2 text-sm">
+              <select name="engagementId" required className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb]">
                 {myEngagements.map((engagement) => (
                   <option key={engagement.id} value={engagement.id}>
                     {engagement.scope} — agreed {formatCents(engagement.feeCents, engagement.currency)}
@@ -113,18 +113,18 @@ export function PaymentsWorkflow({
                 ))}
               </select>
             </label>
-            <label className="block text-sm font-medium text-ink/70">
+            <label className="block text-sm font-medium text-[#9fb3cc]">
               What have you delivered?
-              <input name="description" required className="mt-1 w-full rounded-md border border-navy/20 px-3 py-2 text-sm" />
+              <input name="description" required className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb]" />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-ink/70">
+              <label className="block text-sm font-medium text-[#9fb3cc]">
                 Amount (KES)
-                <input name="amount" type="number" min={1} required className="mt-1 w-full rounded-md border border-navy/20 px-3 py-2 text-sm" />
+                <input name="amount" type="number" min={1} required className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb]" />
               </label>
-              <label className="block text-sm font-medium text-ink/70">
+              <label className="block text-sm font-medium text-[#9fb3cc]">
                 Deliverable references (comma separated)
-                <input name="deliverables" required className="mt-1 w-full rounded-md border border-navy/20 px-3 py-2 text-sm" />
+                <input name="deliverables" required className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb]" />
               </label>
             </div>
             <button
@@ -139,11 +139,11 @@ export function PaymentsWorkflow({
       )}
 
       {requests.length === 0 ? (
-        <p className="text-sm text-ink/65">No payment requests have been recorded yet.</p>
+        <p className="text-sm text-[#9fb3cc]">No payment requests have been recorded yet.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-navy/10 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-[rgba(190,214,245,0.16)] bg-[rgba(4,28,61,0.55)]">
           <table className="w-full text-sm">
-            <thead className="bg-navy/5 text-left text-xs uppercase tracking-wide text-ink/60">
+            <thead className="bg-[rgba(190,214,245,0.10)] text-left text-xs uppercase tracking-wide text-[#9fb3cc]">
               <tr>
                 <th className="px-4 py-3">Request</th>
                 <th className="px-4 py-3">Amount</th>
@@ -154,26 +154,26 @@ export function PaymentsWorkflow({
             </thead>
             <tbody>
               {requests.map((request) => (
-                <tr key={request.id} className="border-t border-navy/10 align-top">
+                <tr key={request.id} className="border-t border-[rgba(190,214,245,0.16)] align-top">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-navy">{request.description}</p>
-                    <p className="text-xs text-ink/50">Requested {formatMoment(request.requestedAt)}</p>
+                    <p className="font-medium text-[#f2f6fb]">{request.description}</p>
+                    <p className="text-xs text-[#9fb3cc]">Requested {formatMoment(request.requestedAt)}</p>
                   </td>
-                  <td className="px-4 py-3 font-semibold text-navy">
+                  <td className="px-4 py-3 font-semibold text-[#f2f6fb]">
                     {formatCents(request.amountCents, request.currency)}
                   </td>
-                  <td className="px-4 py-3 text-xs text-ink/60">{request.deliverableIds.replaceAll(",", ", ")}</td>
+                  <td className="px-4 py-3 text-xs text-[#9fb3cc]">{request.deliverableIds.replaceAll(",", ", ")}</td>
                   <td className="px-4 py-3">
-                    <span className="rounded-full bg-navy/10 px-2.5 py-0.5 text-[11px] font-semibold text-navy">
+                    <span className="rounded-full bg-[rgba(190,214,245,0.10)] px-2.5 py-0.5 text-[11px] font-semibold text-[#f2f6fb]">
                       {request.status.toLowerCase()}
                     </span>
                     {request.providerStatus && (
-                      <p className="mt-1 text-[11px] text-ink/50">Provider: {request.providerStatus.toLowerCase()}</p>
+                      <p className="mt-1 text-[11px] text-[#9fb3cc]">Provider: {request.providerStatus.toLowerCase()}</p>
                     )}
-                    {request.paidAt && <p className="text-[11px] text-ink/50">Paid {formatMoment(request.paidAt)}</p>}
+                    {request.paidAt && <p className="text-[11px] text-[#9fb3cc]">Paid {formatMoment(request.paidAt)}</p>}
                   </td>
                   <td className="px-4 py-3">
-                    {request.decisionNote && <p className="mb-2 text-xs text-ink/60">{request.decisionNote}</p>}
+                    {request.decisionNote && <p className="mb-2 text-xs text-[#9fb3cc]">{request.decisionNote}</p>}
                     {isClient && request.status === "SUBMITTED" && (
                       <span className="flex flex-wrap gap-2">
                         <button
@@ -186,14 +186,14 @@ export function PaymentsWorkflow({
                         <button
                           onClick={() => requestRevisions(request.id)}
                           disabled={busy === `revisions-${request.id}`}
-                          className="rounded-md border border-navy/20 px-3 py-1.5 text-xs font-semibold text-navy hover:border-navy/40 disabled:opacity-60"
+                          className="rounded-md border border-[rgba(190,214,245,0.16)] px-3 py-1.5 text-xs font-semibold text-[#f2f6fb] hover:border-[rgba(190,214,245,0.35)] disabled:opacity-60"
                         >
                           Request changes
                         </button>
                         <button
                           onClick={() => reject(request.id)}
                           disabled={busy === `reject-${request.id}`}
-                          className="rounded-md border border-navy/20 px-3 py-1.5 text-xs font-semibold text-navy hover:border-navy/40 disabled:opacity-60"
+                          className="rounded-md border border-[rgba(190,214,245,0.16)] px-3 py-1.5 text-xs font-semibold text-[#f2f6fb] hover:border-[rgba(190,214,245,0.35)] disabled:opacity-60"
                         >
                           Reject
                         </button>
@@ -202,14 +202,14 @@ export function PaymentsWorkflow({
                     {!isClient &&
                       request.professionalId === userId &&
                       request.status === "REVISIONS_REQUESTED" && (
-                        <form onSubmit={(event) => resubmit(request.id, event)} className="space-y-2 rounded-md border border-navy/15 p-3">
-                          <p className="text-xs font-semibold text-navy">Resubmit with the requested changes</p>
+                        <form onSubmit={(event) => resubmit(request.id, event)} className="space-y-2 rounded-md border border-[rgba(190,214,245,0.16)] p-3">
+                          <p className="text-xs font-semibold text-[#f2f6fb]">Resubmit with the requested changes</p>
                           <input
                             name="description"
                             defaultValue={request.description}
                             required
                             placeholder="What you delivered"
-                            className="w-full rounded-md border border-navy/20 px-2.5 py-1.5 text-xs"
+                            className="w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-2.5 py-1.5 text-xs text-[#f2f6fb] placeholder:text-[#9fb3cc]"
                           />
                           <div className="grid gap-2 sm:grid-cols-2">
                             <input
@@ -219,14 +219,14 @@ export function PaymentsWorkflow({
                               step="0.01"
                               defaultValue={request.amountCents / 100}
                               required
-                              className="w-full rounded-md border border-navy/20 px-2.5 py-1.5 text-xs"
+                              className="w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-2.5 py-1.5 text-xs text-[#f2f6fb] placeholder:text-[#9fb3cc]"
                             />
                             <input
                               name="deliverables"
                               defaultValue={request.deliverableIds}
                               required
                               placeholder="Deliverable references"
-                              className="w-full rounded-md border border-navy/20 px-2.5 py-1.5 text-xs"
+                              className="w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-2.5 py-1.5 text-xs text-[#f2f6fb] placeholder:text-[#9fb3cc]"
                             />
                           </div>
                           <button

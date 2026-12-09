@@ -93,7 +93,7 @@ export function RoleNav({
           <Link
             key={item.label}
             href={`/dashboard/projects/${projectId}${item.href}`}
-            className="inline-flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-ink/70 hover:bg-navy/5 hover:text-navy"
+            className="inline-flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-[#9fb3cc] hover:bg-[rgba(190,214,245,0.10)] hover:text-[#f2f6fb]"
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
             {item.label}

@@ -52,14 +52,14 @@ export function ProjectInviteForm({ projectId }: { projectId: string }) {
   }
 
   return (
-    <section className="border-y border-navy/15 py-5" aria-labelledby="invite-heading">
-      <h2 id="invite-heading" className="font-semibold text-navy">Invite a team member</h2>
-      <p className="mt-1 text-sm text-ink/65">Create a seven-day link for the invited person to accept using their account.</p>
+    <section className="border-y border-[rgba(190,214,245,0.16)] py-5" aria-labelledby="invite-heading">
+      <h2 id="invite-heading" className="font-semibold text-[#f2f6fb]">Invite a team member</h2>
+      <p className="mt-1 text-sm text-[#9fb3cc]">Create a seven-day link for the invited person to accept using their account.</p>
       <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-[1fr_13rem_auto]">
         <label className="sr-only" htmlFor="invite-email">Email address</label>
-        <input id="invite-email" name="email" type="email" required placeholder="Email address" className="rounded border border-navy/20 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-light" />
+        <input id="invite-email" name="email" type="email" required placeholder="Email address" className="rounded border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] placeholder:text-[#9fb3cc] focus:border-[#f5b700] focus:outline-none focus:ring-2 focus:ring-primary-light" />
         <label className="sr-only" htmlFor="invite-role">Project role</label>
-        <select id="invite-role" name="role" required defaultValue="" className="rounded border border-navy/20 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-light">
+        <select id="invite-role" name="role" required defaultValue="" className="rounded border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] focus:border-[#f5b700] focus:outline-none focus:ring-2 focus:ring-primary-light">
           <option value="" disabled>Select a project role</option>
           {ROLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
@@ -67,12 +67,12 @@ export function ProjectInviteForm({ projectId }: { projectId: string }) {
           {saving ? "Creating…" : "Create link"}
         </button>
       </form>
-      {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
+      {error && <p className="mt-3 text-sm text-[#F0958C]" role="alert">{error}</p>}
       {inviteUrl && (
-        <div className="mt-4 border-l-2 border-primary pl-4" role="status">
-          <p className="text-sm font-medium text-navy">Invitation created for {inviteEmail}</p>
-          <p className="mt-1 break-all text-xs text-ink/60">{inviteUrl}</p>
-          <button type="button" onClick={copyInvite} className="mt-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <div className="mt-4 border-l-2 border-[#f5b700] pl-4" role="status">
+          <p className="text-sm font-medium text-[#f2f6fb]">Invitation created for {inviteEmail}</p>
+          <p className="mt-1 break-all text-xs text-[#9fb3cc]">{inviteUrl}</p>
+          <button type="button" onClick={copyInvite} className="mt-2 text-sm font-semibold text-[#f5b700] underline-offset-4 hover:underline">
             {copied ? "Copied" : "Copy invitation link"}
           </button>
         </div>

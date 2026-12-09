@@ -41,12 +41,12 @@ export function ProfessionalFinder({
   return (
     <div className="space-y-6">
       <form onSubmit={find} className="grid gap-3 sm:grid-cols-[minmax(0,180px)_1fr_auto]">
-        <label className="text-sm font-medium text-ink/70">
+        <label className="text-sm font-medium text-[#9fb3cc]">
           Construction stage
           <select
             value={stage}
             onChange={(event) => setStage(event.target.value)}
-            className="mt-1 w-full rounded-md border border-navy/20 bg-white px-3 py-2 text-sm text-ink"
+            className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] placeholder:text-[#9fb3cc]"
           >
             {stages.map((item) => (
               <option key={item} value={item}>
@@ -55,13 +55,13 @@ export function ProfessionalFinder({
             ))}
           </select>
         </label>
-        <label className="text-sm font-medium text-ink/70">
+        <label className="text-sm font-medium text-[#9fb3cc]">
           What needs doing
           <input
             value={scope}
             onChange={(event) => setScope(event.target.value)}
             placeholder="Foundation and ground slab for a three-bedroom house"
-            className="mt-1 w-full rounded-md border border-navy/20 bg-white px-3 py-2 text-sm text-ink"
+            className="mt-1 w-full rounded-md border border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.7)] px-3 py-2 text-sm text-[#f2f6fb] placeholder:text-[#9fb3cc]"
           />
         </label>
         <button
@@ -74,28 +74,28 @@ export function ProfessionalFinder({
         </button>
       </form>
 
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {error && <p className="text-sm text-[#F0958C]">{error}</p>}
 
       {results && (
         <div className="space-y-3">
-          <p className="text-xs text-ink/55">
+          <p className="text-xs text-[#9fb3cc]">
             Ranking only. A recommendation never approves an engagement and never releases funds.
           </p>
           {results.length === 0 ? (
-            <p className="text-sm text-ink/65">No professionals match that stage and scope yet.</p>
+            <p className="text-sm text-[#9fb3cc]">No professionals match that stage and scope yet.</p>
           ) : (
             results.map((result, index) => (
-              <article key={result.professional.userId} className="rounded-lg border border-navy/10 p-4">
+              <article key={result.professional.userId} className="rounded-lg border border-[rgba(190,214,245,0.16)] bg-[rgba(4,28,61,0.55)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-semibold text-navy">
+                  <h3 className="font-semibold text-[#f2f6fb]">
                     {index + 1}. {result.professional.name}
                   </h3>
-                  <span className="rounded-full bg-navy/10 px-2.5 py-0.5 text-xs font-semibold text-navy">
+                  <span className="rounded-full bg-[rgba(190,214,245,0.10)] px-2.5 py-0.5 text-xs font-semibold text-[#f2f6fb]">
                     {result.score.toFixed(1)} match
                   </span>
                 </div>
-                <p className="text-sm text-ink/65">{result.professional.headline}</p>
-                <ul className="mt-2 space-y-1 text-xs text-ink/60">
+                <p className="text-sm text-[#9fb3cc]">{result.professional.headline}</p>
+                <ul className="mt-2 space-y-1 text-xs text-[#9fb3cc]">
                   {result.reasons.map((reason) => (
                     <li key={reason}>• {reason}</li>
                   ))}
@@ -109,33 +109,33 @@ export function ProfessionalFinder({
       {!results && (
         <div className="grid gap-3 sm:grid-cols-2">
           {professionals.map((professional) => (
-            <article key={professional.userId} className="rounded-lg border border-navy/10 p-4">
+            <article key={professional.userId} className="rounded-lg border border-[rgba(190,214,245,0.16)] bg-[rgba(4,28,61,0.55)] p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-semibold text-navy">{professional.name}</h3>
-                  <p className="text-sm text-ink/65">{professional.headline}</p>
+                  <h3 className="font-semibold text-[#f2f6fb]">{professional.name}</h3>
+                  <p className="text-sm text-[#9fb3cc]">{professional.headline}</p>
                 </div>
                 {professional.verified && (
-                  <span className="rounded-full bg-accent/30 px-2 py-0.5 text-[11px] font-semibold text-navy">
+                  <span className="rounded-full bg-accent/30 px-2 py-0.5 text-[11px] font-semibold text-[#f2f6fb]">
                     Verified
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-xs text-ink/60">
+              <p className="mt-2 text-xs text-[#9fb3cc]">
                 {professional.yearsExperience} years · {professional.location || "Location not stated"}
               </p>
-              <p className="mt-1 text-xs text-ink/60">
+              <p className="mt-1 text-xs text-[#9fb3cc]">
                 {professional.ratingCount > 0
                   ? `${professional.ratingAverage.toFixed(1)} / 5 from ${professional.ratingCount} UBuild engagement${professional.ratingCount === 1 ? "" : "s"}`
                   : "No UBuild ratings yet"}
               </p>
               {professional.disciplines.length > 0 && (
-                <p className="mt-2 text-xs text-ink/55">{professional.disciplines.join(" · ")}</p>
+                <p className="mt-2 text-xs text-[#9fb3cc]">{professional.disciplines.join(" · ")}</p>
               )}
             </article>
           ))}
           {professionals.length === 0 && (
-            <p className="text-sm text-ink/65">No professional profiles have been published yet.</p>
+            <p className="text-sm text-[#9fb3cc]">No professional profiles have been published yet.</p>
           )}
         </div>
       )}
