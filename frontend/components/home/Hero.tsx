@@ -10,7 +10,7 @@ const SHORTCUTS = [
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-[#041C3D] text-white">
+    <section className="relative flex min-h-[calc(100dvh-72px)] flex-col overflow-hidden bg-[#041C3D] text-white">
       <div className="absolute inset-0">
         <Image src="/images/hero-construction.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-[#041C3D]/80" />
@@ -18,7 +18,7 @@ export function Hero() {
         <div className="absolute -top-24 right-0 h-96 w-96 rounded-full bg-amber/20 blur-3xl" />
       </div>
 
-      <div className="site-container relative pb-0 pt-20 sm:pt-24 lg:pt-28">
+      <div className="site-container relative flex flex-1 flex-col pb-0 pt-20 sm:pt-24 lg:pt-28">
         <div className="max-w-4xl pb-16 sm:pb-20 lg:pb-24">
           <h1 className="font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
             Build in Kenya with clarity and control.
@@ -30,7 +30,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="grid border-t border-white/15 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-auto grid border-t border-white/15 sm:grid-cols-2 xl:grid-cols-4">
           {SHORTCUTS.map((item) => (
             <Link key={item.href} href={item.href} className="group border-b border-white/10 px-0 py-5 pr-6 text-left transition-colors hover:bg-white/5 sm:border-r sm:border-b-0 sm:px-5 sm:last:border-r-0 xl:border-b-0">
               <span className="flex items-center justify-between gap-4 text-base font-semibold text-white">
