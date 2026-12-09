@@ -1,10 +1,5 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-
-const SLOGANS = ["Plan | Budget | Approve", "Coordinate | Monitor | Report", "Invite | Assign | Track"];
 
 const SHORTCUTS = [
   { label: "Planning and budgeting", href: "/services#planning-budgeting" },
@@ -14,25 +9,6 @@ const SHORTCUTS = [
 ];
 
 export function Hero() {
-  const [index, setIndex] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduceMotion(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  useEffect(() => {
-    if (reduceMotion) return;
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % SLOGANS.length), 3000);
-    return () => window.clearInterval(id);
-  }, [reduceMotion]);
-
-  const slogan = reduceMotion ? SLOGANS[0] : SLOGANS[index];
-
   return (
     <section className="relative overflow-hidden bg-[#041C3D] text-white">
       <div className="absolute inset-0">
@@ -47,16 +23,7 @@ export function Hero() {
           <h1 className="font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
             Build in Kenya with clarity and control.
           </h1>
-          <p className="mt-6 min-h-8 text-xl font-medium text-white sm:text-2xl" aria-hidden="true">
-            {slogan}
-          </p>
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-white sm:text-xl">
-            Project coordination for property owners in Kenya and abroad: a team on site, and a workspace that records who can see what and what changed.
-          </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <Link href="/contact" className="inline-flex items-center justify-center rounded-[2px] border border-amber bg-amber px-6 py-3.5 text-base font-semibold text-[#0D1B2E] hover:bg-[#FFC928]">
-              Get in touch
-            </Link>
             <Link href="/register" className="inline-flex items-center justify-center rounded-[2px] border border-white/70 bg-transparent px-6 py-3.5 text-base font-semibold text-white hover:border-amber hover:text-amber">
               Create a workspace
             </Link>
