@@ -1,22 +1,29 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { TopBar } from "@/components/glass/TopBar";
+import { DockNav } from "@/components/glass/DockNav";
 
 /**
- * Chooses the chrome for the authenticated owner area.
+ * Chrome for the authenticated owner area.
  *
- * The glass-panel treatment is scoped to /owner/dashboard: that page renders
- * its own full-bleed glass page (top bar, header, dock). Every other owner
- * route keeps the existing light header so its working navigation and
- * contrast behaviour stay untouched.
+ * /owner/dashboard renders its own top bar, page header and dock (the
+ * view-based dashboard shell), so it passes through untouched. Every other
+ * owner route gets the same glass shell: top bar, section links and the
+ * navigation dock, wrapping the page's own content.
  */
 export function OwnerShell({
+  userName,
+  pendingInvitations,
+  sectionLinks,
   children,
-  legacyHeader,
 }: {
+  userName: string;
+  pendingInvitations: number;
+  sectionLinks: Array<{ href: string; label: string }>;
   children: ReactNode;
-  legacyHeader: ReactNode;
 }) {
   const pathname = usePathname();
 
@@ -25,9 +32,29 @@ export function OwnerShell({
   }
 
   return (
-    <div className="min-h-screen bg-pale">
-      {legacyHeader}
-      <main className="mx-auto max-w-none px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+    <div className="glass-page glass-scope">
+      <div className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-14">
+        <TopBar userName={userName} pendingInvitations={pendingInvitations} />
+
+        <nav
+          aria-label="Owner sections"
+          className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold"
+        >
+          {sectionLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-[#f5b700] underline-offset-4 hover:underline"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <DockNav />
+
+        <main className="mt-6">{children}</main>
+      </div>
     </div>
   );
 }

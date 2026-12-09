@@ -15,7 +15,7 @@ export default async function OwnerOpportunitiesPage() {
         <p className="mt-1 text-base text-[var(--muted)]">Review professional applications, manage opportunities, and track active engagements from each project workspace.</p>
       </div>
       {projects.length === 0 ? (
-        <Card><CardBody><p className="text-base text-[var(--muted)]">Create a project first to publish opportunities and review applications.</p><Link href="/owner/projects" className="mt-3 inline-block font-semibold text-primary hover:underline dark:text-amber">Go to projects</Link></CardBody></Card>
+        <Card><CardBody><p className="text-base text-[var(--muted)]">Create a project first to publish opportunities and review applications.</p><Link href="/owner/projects" className="mt-3 inline-block font-semibold text-[#f5b700] hover:underline">Go to projects</Link></CardBody></Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {projects.map(({ project }) => (
@@ -24,11 +24,11 @@ export default async function OwnerOpportunitiesPage() {
                 <h2 className="font-semibold text-[var(--text)]">{project.name}</h2>
                 <p className="text-base text-[var(--muted)]">{project.location}</p>
                 <div className="flex flex-wrap gap-3 pt-1 text-base">
-                  <Link href={`/dashboard/projects/${project.id}/opportunities`} className="font-semibold text-primary hover:underline dark:text-amber">Opportunities & applications</Link>
-                  <Link href={`/dashboard/projects/${project.id}/engagements`} className="font-semibold text-primary hover:underline dark:text-amber">Engagements</Link>
-                  <Link href={`/dashboard/projects/${project.id}/payments`} className="font-semibold text-primary hover:underline dark:text-amber">Payment requests</Link>
-                  <Link href={`/dashboard/projects/${project.id}/documents`} className="font-semibold text-primary hover:underline dark:text-amber">Deliverables & documents</Link>
-                  <Link href={`/dashboard/projects/${project.id}/messages`} className="font-semibold text-primary hover:underline dark:text-amber">Communication</Link>
+                  <Link href={`/dashboard/projects/${project.id}/opportunities`} className="font-semibold text-[#f5b700] hover:underline">Opportunities & applications</Link>
+                  <Link href={`/dashboard/projects/${project.id}/engagements`} className="font-semibold text-[#f5b700] hover:underline">Engagements</Link>
+                  <Link href={`/dashboard/projects/${project.id}/payments`} className="font-semibold text-[#f5b700] hover:underline">Payment requests</Link>
+                  <Link href={`/dashboard/projects/${project.id}/documents`} className="font-semibold text-[#f5b700] hover:underline">Deliverables & documents</Link>
+                  <Link href={`/dashboard/projects/${project.id}/messages`} className="font-semibold text-[#f5b700] hover:underline">Communication</Link>
                 </div>
               </CardBody>
             </Card>
