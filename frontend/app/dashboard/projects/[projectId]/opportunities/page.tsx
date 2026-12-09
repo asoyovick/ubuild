@@ -22,7 +22,7 @@ export default async function ProjectOpportunitiesPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">{workspace.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{workspace.error}</p>
           <div className="mt-4">
             <RetryButton />
           </div>
@@ -43,7 +43,7 @@ export default async function ProjectOpportunitiesPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">
+          <p className="text-sm text-[#9fb3cc]">
             {opportunities.status === 403
               ? "Opportunities are not available for your role on this project."
               : opportunities.error}
@@ -66,8 +66,8 @@ export default async function ProjectOpportunitiesPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Opportunities</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Opportunities</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">
           Publish the work {workspace.data.project.name} needs next, review applications and propose an
           engagement. Nothing becomes payable until you approve the agreed terms.
         </p>

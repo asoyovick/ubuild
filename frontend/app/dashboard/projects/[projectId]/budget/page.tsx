@@ -17,7 +17,7 @@ export default async function ProjectBudgetPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">{result.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{result.error}</p>
           <div className="mt-4"><RetryButton /></div>
         </CardBody>
       </Card>
@@ -29,8 +29,8 @@ export default async function ProjectBudgetPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Budget and expenses</h1>
-        <p className="mt-1 text-sm text-ink/60">Cost records for {workspace.project.name}.</p>
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Budget and expenses</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">Cost records for {workspace.project.name}.</p>
       </div>
       <Card>
         <CardHeader title="Budget summary" subtitle="Calculated from recorded budget lines and expenses." />
@@ -43,7 +43,7 @@ export default async function ProjectBudgetPage({
               canApprove={hasPermission(workspace, "approve_expenses")}
             />
           ) : (
-            <p className="text-sm text-ink/65">Budget information is not available for your role.</p>
+            <p className="text-sm text-[#9fb3cc]">Budget information is not available for your role.</p>
           )}
         </CardBody>
       </Card>

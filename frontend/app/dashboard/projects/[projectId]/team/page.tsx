@@ -24,7 +24,7 @@ export default async function ProjectTeamPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65 dark:text-white">{result.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{result.error}</p>
           <div className="mt-4"><RetryButton /></div>
         </CardBody>
       </Card>
@@ -35,7 +35,7 @@ export default async function ProjectTeamPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65 dark:text-white">Only project owners and coordinators can manage the team.</p>
+          <p className="text-sm text-[#9fb3cc]">Only project owners and coordinators can manage the team.</p>
         </CardBody>
       </Card>
     );
@@ -47,8 +47,8 @@ export default async function ProjectTeamPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Team</h1>
-        <p className="mt-1 text-sm text-ink/60">Manage the people working on {workspace.project.name}.</p>
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Team</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">Manage the people working on {workspace.project.name}.</p>
       </div>
 
       <ProjectInviteForm projectId={projectId} />
@@ -60,15 +60,15 @@ export default async function ProjectTeamPage({
         />
         <CardBody>
           {members.length === 0 ? (
-            <p className="text-sm text-ink/70 dark:text-white">No active members are assigned to this project.</p>
+            <p className="text-sm text-[#9fb3cc]">No active members are assigned to this project.</p>
           ) : (
-            <ul className="divide-y divide-navy/10">
+            <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
               {members.map((member) => (
                 <li key={member.userId} className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0">
                   <div>
-                    <p className="text-sm font-semibold text-ink dark:text-white">{member.name}</p>
-                    <p className="text-xs text-ink/55 dark:text-white">{member.email}</p>
-                    <p className="text-xs text-ink/55 dark:text-white">
+                    <p className="text-sm font-semibold text-[#f2f6fb]">{member.name}</p>
+                    <p className="text-xs text-[#9fb3cc]">{member.email}</p>
+                    <p className="text-xs text-[#9fb3cc]">
                       Joined {new Date(member.joinedAt).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "short",
@@ -76,7 +76,7 @@ export default async function ProjectTeamPage({
                       })}
                     </p>
                   </div>
-                  <span className="rounded-full bg-navy/10 px-3 py-1 text-xs font-bold text-navy dark:text-white">
+                  <span className="rounded-full bg-[rgba(190,214,245,0.10)] px-3 py-1 text-xs font-bold text-[#f2f6fb]">
                     {PROJECT_ROLE_LABELS[member.role]}
                   </span>
                 </li>
@@ -90,16 +90,16 @@ export default async function ProjectTeamPage({
         <Card>
           <CardHeader title="Pending invitations" subtitle="Share the link with the invited person." />
           <CardBody>
-            <ul className="divide-y divide-navy/10">
+            <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
               {pending.map((invitation) => (
                 <li key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                   <div>
-                    <p className="text-sm font-semibold text-ink dark:text-white">{invitation.email}</p>
-                    <p className="text-xs text-ink/55 dark:text-white">
+                    <p className="text-sm font-semibold text-[#f2f6fb]">{invitation.email}</p>
+                    <p className="text-xs text-[#9fb3cc]">
                       Expires {new Date(invitation.expiresAt).toLocaleDateString("en-GB")}
                     </p>
                   </div>
-                  <span className="rounded-full bg-accent/20 px-3 py-1 text-xs font-bold text-navy dark:text-white">
+                  <span className="rounded-full bg-accent/20 px-3 py-1 text-xs font-bold text-[#f2f6fb]">
                     {PROJECT_ROLE_LABELS[invitation.role]}
                   </span>
                 </li>

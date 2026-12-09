@@ -25,7 +25,7 @@ export default async function ProjectMessagesPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">{workspace.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{workspace.error}</p>
           <div className="mt-4">
             <RetryButton />
           </div>
@@ -38,7 +38,7 @@ export default async function ProjectMessagesPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">{messages.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{messages.error}</p>
         </CardBody>
       </Card>
     );
@@ -47,8 +47,8 @@ export default async function ProjectMessagesPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Messages</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Messages</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">
           Collaboration and decisions for {workspace.data.project.name}, attached to the same project and
           engagement records used everywhere else in UBuild.
         </p>

@@ -44,10 +44,10 @@ export default async function AcceptInvitationPage({
 
   return (
     <div className="mx-auto max-w-2xl py-6">
-          <h1 className="text-2xl font-bold text-navy sm:text-3xl">
+          <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">
             Accept invitation
           </h1>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-[#9fb3cc]">
             Join a project you have been invited to.
           </p>
 
@@ -55,13 +55,13 @@ export default async function AcceptInvitationPage({
             <Card className="mt-6">
               <CardBody>
                 <div className="flex flex-col items-center text-center">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-50">
-                    <AlertCircle className="h-7 w-7 text-red-600" aria-hidden="true" />
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[rgba(240,149,140,0.45)]">
+                    <AlertCircle className="h-7 w-7 text-[#F0958C]" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 text-lg font-bold text-navy dark:text-white">
+                  <h2 className="mt-4 text-lg font-bold text-[#f2f6fb]">
                     Could not accept invitation
                   </h2>
-                  <p className="mt-2 max-w-md text-sm text-ink/60 dark:text-white">
+                  <p className="mt-2 max-w-md text-sm text-[#9fb3cc]">
                     {error}
                   </p>
                 </div>
@@ -71,13 +71,13 @@ export default async function AcceptInvitationPage({
             <Card className="mt-6">
               <CardBody>
                 <div className="flex flex-col items-center text-center">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                    <CheckCircle2 className="h-7 w-7 text-primary dark:text-white" aria-hidden="true" />
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[rgba(190,214,245,0.10)]">
+                    <CheckCircle2 className="h-7 w-7 text-[#f5b700]" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 text-lg font-bold text-navy dark:text-white">
+                  <h2 className="mt-4 text-lg font-bold text-[#f2f6fb]">
                     You joined {result.project?.name ?? "the project"}
                   </h2>
-                  <p className="mt-2 max-w-md text-sm text-ink/60 dark:text-white">
+                  <p className="mt-2 max-w-md text-sm text-[#9fb3cc]">
                     You are now a member of this project as{" "}
                     {result.membership?.role}.
                   </p>
@@ -88,13 +88,13 @@ export default async function AcceptInvitationPage({
             <Card className="mt-6">
               <CardBody>
                 <div className="flex flex-col items-center text-center">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                    <CheckCircle2 className="h-7 w-7 text-primary dark:text-white" aria-hidden="true" />
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[rgba(190,214,245,0.10)]">
+                    <CheckCircle2 className="h-7 w-7 text-[#f5b700]" aria-hidden="true" />
                   </span>
-                  <h2 className="mt-4 text-lg font-bold text-navy dark:text-white">
+                  <h2 className="mt-4 text-lg font-bold text-[#f2f6fb]">
                     No invitation to accept
                   </h2>
-                  <p className="mt-2 max-w-md text-sm text-ink/60 dark:text-white">
+                  <p className="mt-2 max-w-md text-sm text-[#9fb3cc]">
                     Open the invitation link shared with you to join a project.
                   </p>
                 </div>

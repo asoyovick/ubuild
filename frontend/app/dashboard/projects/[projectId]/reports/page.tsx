@@ -17,7 +17,7 @@ export default async function ProjectReportsPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">{result.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{result.error}</p>
           <div className="mt-4"><RetryButton /></div>
         </CardBody>
       </Card>
@@ -30,7 +30,7 @@ export default async function ProjectReportsPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">Progress reports are not available for your role in this project.</p>
+          <p className="text-sm text-[#9fb3cc]">Progress reports are not available for your role in this project.</p>
         </CardBody>
       </Card>
     );
@@ -39,8 +39,8 @@ export default async function ProjectReportsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Progress reports</h1>
-        <p className="mt-1 text-sm text-ink/60">Site updates for {workspace.project.name}.</p>
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Progress reports</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">Site updates for {workspace.project.name}.</p>
       </div>
       <Card>
         <CardHeader title="Recent reports" subtitle="From authorized project members." />
