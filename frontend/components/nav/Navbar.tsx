@@ -110,16 +110,6 @@ export function Navbar() {
 
   return (
     <>
-      <div className="bg-[#041C3D] text-white">
-        <div className="site-container flex min-h-10 items-center justify-between gap-4 py-2 text-sm">
-          <p className="text-white">Nairobi, Kenya · Serving property owners across Kenya and abroad</p>
-          <div className="hidden items-center gap-5 sm:flex lg:hidden">
-            <Link href="/login" className="text-white hover:text-amber">Log in</Link>
-            <Link href="/register" className="text-white hover:text-amber">Create account</Link>
-          </div>
-        </div>
-      </div>
-
       <header className="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-sm">
         <nav aria-label="Main navigation" className="site-container flex h-[72px] items-center justify-between gap-6">
           <Logo />
