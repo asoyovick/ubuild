@@ -20,7 +20,7 @@ export default async function ProfessionalApplicationsPage() {
       {!result.ok || !result.data ? (
         <Card><CardBody><p className="text-base text-[var(--muted)]">{result.error}</p><div className="mt-4"><RetryButton /></div></CardBody></Card>
       ) : result.data.applications.length === 0 ? (
-        <Card><CardBody><p className="text-base text-[var(--muted)]">You haven&apos;t submitted any applications yet.</p><Link href="/professional/opportunities" className="mt-3 inline-block font-semibold text-primary hover:underline dark:text-amber">Browse opportunities</Link></CardBody></Card>
+        <Card><CardBody><p className="text-base text-[var(--muted)]">You haven&apos;t submitted any applications yet.</p><Link href="/professional/opportunities" className="mt-3 inline-block font-semibold text-[#f5b700] hover:underline">Browse opportunities</Link></CardBody></Card>
       ) : (
         <div className="space-y-4">
           {result.data.applications.map((application: any) => (
@@ -31,11 +31,11 @@ export default async function ProfessionalApplicationsPage() {
                     <p className="font-semibold text-[var(--text)]">{application.opportunityTitle ?? `Opportunity ${application.opportunityId}`}</p>
                     <p className="text-sm text-[var(--muted)]">Submitted {formatDateTime(application.createdAt)} · Project {application.projectId}</p>
                   </div>
-                  <span className="rounded bg-navy/10 px-2 py-0.5 text-sm font-bold text-navy dark:bg-white/10 dark:text-white">{label(application.status)}</span>
+                  <span className="rounded bg-[rgba(190,214,245,0.10)] px-2 py-0.5 text-sm font-bold text-[#f2f6fb]">{label(application.status)}</span>
                 </div>
                 {application.proposedFeeCents > 0 && <p className="text-base text-[var(--muted)]">Proposed fee: {formatMoney(application.proposedFeeCents, application.currency || "KES")}</p>}
                 {application.message && <p className="text-base text-[var(--muted)]">{application.message}</p>}
-                <Link href={`/dashboard/projects/${application.projectId}`} className="inline-block text-base font-semibold text-primary hover:underline dark:text-amber">View project workspace</Link>
+                <Link href={`/dashboard/projects/${application.projectId}`} className="inline-block text-base font-semibold text-[#f5b700] hover:underline">View project workspace</Link>
               </CardBody>
             </Card>
           ))}

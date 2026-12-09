@@ -24,8 +24,8 @@ export default async function ProfessionalPaymentsPage() {
                 <h2 className="font-semibold text-[var(--text)]">{project.name}</h2>
                 <p className="text-base text-[var(--muted)]">Submit and track payment requests, and view releases and payment history for this engagement.</p>
                 <div className="flex flex-wrap gap-3 pt-1 text-base">
-                  <Link href={`/dashboard/projects/${project.id}/payments`} className="font-semibold text-primary hover:underline dark:text-amber">Payment requests</Link>
-                  <Link href={`/dashboard/projects/${project.id}/financials`} className="font-semibold text-primary hover:underline dark:text-amber">Financials & history</Link>
+                  <Link href={`/dashboard/projects/${project.id}/payments`} className="font-semibold text-[#f5b700] hover:underline">Payment requests</Link>
+                  <Link href={`/dashboard/projects/${project.id}/financials`} className="font-semibold text-[#f5b700] hover:underline">Financials & history</Link>
                 </div>
               </CardBody>
             </Card>
