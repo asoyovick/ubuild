@@ -44,8 +44,7 @@ export function Hero() {
 
       <div className="site-container relative pb-0 pt-20 sm:pt-24 lg:pt-28">
         <div className="max-w-4xl pb-16 sm:pb-20 lg:pb-24">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white">Construction coordination in Kenya</p>
-          <h1 className="mt-5 font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
+          <h1 className="font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
             Build in Kenya with clarity and control.
           </h1>
           <p className="mt-6 min-h-8 text-xl font-medium text-white sm:text-2xl" aria-hidden="true">
