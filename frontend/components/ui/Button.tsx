@@ -18,7 +18,7 @@ const variants: Record<Variant, string> = {
   navy: "ub-btn-navy bg-navy text-white border border-navy hover:bg-navy-deep",
   outline:
     "ub-btn-outline border border-white/70 text-white hover:border-amber hover:text-amber bg-transparent",
-  ghost: "ub-btn-ghost text-[var(--text)] hover:text-navy bg-transparent underline-offset-4 hover:underline",
+  ghost: "ub-btn-ghost text-[var(--text)] hover:text-[#f5b700] bg-transparent underline-offset-4 hover:underline",
 };
 
 export function Button({
@@ -62,7 +62,7 @@ export function ArrowLink({
       className={`group inline-flex items-center gap-2 text-base font-semibold transition-colors ${
         light
           ? "text-white hover:text-amber"
-          : "text-[var(--text)] hover:text-navy"
+          : "text-[var(--text)] hover:text-[#f5b700]"
       } ${className}`}
     >
       {children}

@@ -16,7 +16,7 @@ export default async function DashboardLayout({
   const projects = await listBackendProjects();
 
   return (
-    <div className="min-h-screen bg-pale">
+    <div className="glass-page glass-scope">
       <DashboardSidebar
         userName={user.name}
         userEmail={user.email}

@@ -5,9 +5,9 @@ interface ProgressBarProps {
 }
 
 const tones = {
-  primary: "bg-primary",
-  warning: "bg-accent-dark",
-  navy: "bg-navy",
+  primary: "bg-[#5B9BD5]",
+  warning: "bg-[#F5B700]",
+  navy: "bg-[#a9e6f5]",
 };
 
 export function ProgressBar({
@@ -17,7 +17,7 @@ export function ProgressBar({
 }: ProgressBarProps) {
   return (
     <div
-      className="mt-1.5 h-2 overflow-hidden rounded-full bg-pale"
+      className="mt-1.5 h-2 overflow-hidden rounded-full bg-[rgba(190,214,245,0.22)]"
       role="progressbar"
       aria-valuenow={value}
       aria-valuemin={0}
