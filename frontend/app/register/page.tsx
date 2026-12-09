@@ -122,24 +122,6 @@ export default function RegisterPage() {
 
         <main className="flex flex-1 items-center justify-center px-5 py-8 sm:px-8">
           <div className="relative w-full max-w-[1120px]">
-            <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[280px] items-center min-[1000px]:flex">
-              <div>
-                <p className="font-heading text-[clamp(40px,6vw,76px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white [text-shadow:0_8px_30px_rgba(0,0,0,0.45)]">
-                  Start a project.
-                </p>
-                <p className="mt-4 text-base text-white">Create it, then invite your team.</p>
-              </div>
-            </div>
-
-            <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[280px] items-center justify-end min-[1000px]:flex">
-              <div className="text-right">
-                <p className="font-heading text-[clamp(40px,6vw,76px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white [text-shadow:0_8px_30px_rgba(0,0,0,0.45)]">
-                  Invite your team.
-                </p>
-                <p className="mt-4 text-base text-white">Each member gets a role.</p>
-              </div>
-            </div>
-
             <div className="mx-auto w-full max-w-[440px] rounded-[4px] border-t-[6px] border-t-[#F5B700] bg-[rgba(8,16,28,0.82)] px-[22px] pb-[26px] pt-[30px] shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-[6px] sm:px-9 sm:pb-[34px] sm:pt-10">
               <h1 className="font-heading text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">Create your account</h1>
               <p className="mt-3 text-sm text-white">
