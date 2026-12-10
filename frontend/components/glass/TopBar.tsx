@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Bell, Search } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 /**
  * Pill-shaped glass top bar for the owner dashboard.
@@ -26,26 +27,11 @@ export function TopBar({
 
   return (
     <div className="glass-panel flex flex-wrap items-center gap-3 rounded-full px-3 py-2 sm:px-4">
-      <Link
+      <BrandLogo
         href="/owner/dashboard"
-        className="flex shrink-0 items-center gap-2"
-        aria-label="UBuild owner dashboard home"
-      >
-        <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-[#f5b700]">
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
-            <path
-              d="M4 4h4v9a4 4 0 0 0 8 0V4"
-              stroke="#041c3d"
-              strokeWidth="3"
-              strokeLinecap="square"
-            />
-            <path d="M4 20h16" stroke="#041c3d" strokeWidth="3" strokeLinecap="square" />
-          </svg>
-        </span>
-        <span className="heading-display hidden text-lg tracking-wider text-[#f2f6fb] sm:inline">
-          UBUILD
-        </span>
-      </Link>
+        ariaLabel="UBuild owner dashboard home"
+        className="h-8 w-auto shrink-0 sm:h-9"
+      />
 
       {/* TODO: no global search endpoint exists; this filters the loaded
           project list via the Projects view's `q` parameter. */}

@@ -1,25 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { NAV_LINKS, type NavItem } from "@/lib/data";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 function Logo() {
-  return (
-    <Link href="/" className="inline-flex items-center" aria-label="UBuild home">
-      <Image
-        src="/images/ubuildlogo.png"
-        alt="UBuild"
-        width={2172}
-        height={724}
-        sizes="132px"
-        className="h-10 w-auto sm:h-11"
-      />
-    </Link>
-  );
+  return <BrandLogo priority />;
 }
 
 function isActive(pathname: string, href: string) {
