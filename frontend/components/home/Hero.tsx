@@ -19,11 +19,11 @@ export function Hero() {
       </div>
 
       <div className="site-container relative flex flex-1 flex-col pb-0 pt-20 sm:pt-24 lg:pt-28">
-        <div className="max-w-4xl pb-16 sm:pb-20 lg:pb-24">
+        <div className="mx-auto max-w-4xl pb-16 text-center sm:pb-20 lg:pb-24">
           <h1 className="font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
             Build in Kenya with clarity and control.
           </h1>
-          <div className="mt-8 flex flex-wrap gap-4">
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href="/register" className="inline-flex items-center justify-center rounded-[2px] border border-white/70 bg-transparent px-6 py-3.5 text-base font-semibold text-white hover:border-amber hover:text-amber">
               Create a workspace
             </Link>
