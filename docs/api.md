@@ -48,11 +48,22 @@ file in `schema_migrations`:
 
 | Dialect | Files |
 | --- | --- |
-| SQLite (tests) | `001_init.sql`, `002_ubuild.sql`, `003_ubuild.sql`, `004_ubuild_integration.sql` |
-| PostgreSQL | `postgres/001_init.sql`, `postgres/002_ubuild.sql`, `postgres/003_ubuild.sql`, `postgres/004_ubuild_integration.sql` |
+| SQLite (tests) | `001_init.sql`, `002_ubuild.sql`, `003_ubuild.sql`, `004_ubuild_integration.sql`, `005_account_types.sql`, `006_professional_verification.sql` |
+| PostgreSQL | `postgres/001_init.sql`, `postgres/002_ubuild.sql`, `postgres/003_ubuild.sql`, `postgres/004_ubuild_integration.sql`, `postgres/005_account_types.sql`, `postgres/006_professional_verification.sql` |
 
 Migration `004_ubuild_integration.sql` is additive and idempotent. It adds the
 project brief/stage columns, stage and opportunity links on engagements, and the
 engagement/stage links on documents and milestones, then creates
 `opportunities`, `opportunity_applications`, `funds_allocations` and
 `project_messages`. Existing databases are upgraded in place; no data is reset.
+
+Migration `006_professional_verification.sql` adds professional onboarding and
+verification. The `verification_reviews` table is the append-only audit log and
+source of truth for status. See
+[professional-verification.md](professional-verification.md).
+
+## Professional verification
+
+The onboarding, regulator-check review, expiry and privacy rules, and the staff
+provisioning command are documented in
+[professional-verification.md](professional-verification.md).
