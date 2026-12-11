@@ -76,6 +76,10 @@ export function ProfessionalFinder({
 
       {error && <p className="text-sm text-[#F0958C]">{error}</p>}
 
+      {loading && (
+        <p className="text-sm text-[#9fb3cc]">Ranking verified professionals…</p>
+      )}
+
       {results && (
         <div className="space-y-3">
           <p className="text-xs text-[#9fb3cc]">
@@ -117,13 +121,19 @@ export function ProfessionalFinder({
                 </div>
                 {professional.verified && (
                   <span className="rounded-full bg-accent/30 px-2 py-0.5 text-[11px] font-semibold text-[#f2f6fb]">
-                    Verified
+                    {professional.verificationStatus === "expiring_soon" ? "Verified · renewal due" : "Verified"}
                   </span>
                 )}
               </div>
               <p className="mt-2 text-xs text-[#9fb3cc]">
                 {professional.yearsExperience} years · {professional.location || "Location not stated"}
               </p>
+              {professional.verificationCategory && (
+                <p className="mt-1 text-xs text-[#9fb3cc]">
+                  {professional.verificationCategory.replaceAll("_", " ")}
+                  {professional.verificationRegulator ? ` · ${professional.verificationRegulator} verified` : ""}
+                </p>
+              )}
               <p className="mt-1 text-xs text-[#9fb3cc]">
                 {professional.ratingCount > 0
                   ? `${professional.ratingAverage.toFixed(1)} / 5 from ${professional.ratingCount} UBuild engagement${professional.ratingCount === 1 ? "" : "s"}`
@@ -135,7 +145,10 @@ export function ProfessionalFinder({
             </article>
           ))}
           {professionals.length === 0 && (
-            <p className="text-sm text-[#9fb3cc]">No professional profiles have been published yet.</p>
+            <p className="text-sm text-[#9fb3cc]">
+              No verified professionals have been published yet. Professionals appear here only after UBuild staff
+              verify their registration.
+            </p>
           )}
         </div>
       )}
