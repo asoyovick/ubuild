@@ -48,6 +48,7 @@ func TestMarketplaceToEngagementWorkflow(t *testing.T) {
 	}, professional); res.Code != http.StatusOK {
 		t.Fatalf("profile: status=%d body=%s", res.Code, res.Body.String())
 	}
+	seedVerifiedProfessional(t, db, professionalID)
 
 	// The project records the brief, budget and stage the marketplace uses.
 	created := call(h, "POST", "/api/projects", map[string]any{

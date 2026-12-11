@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/ubuild/backend/internal/repository"
 )
@@ -30,6 +31,36 @@ func uBuildAPI(t *testing.T) (*sql.DB, http.Handler) {
 	t.Cleanup(func() { db.Close() })
 	api := &API{DB: db, Origin: "http://localhost:3000", UploadDir: filepath.Join(t.TempDir(), "uploads"), ProviderSecret: testProviderSecret}
 	return db, api.Handler()
+}
+
+// seedVerifiedProfessional writes a complete verified application directly.
+// Existing marketplace and money tests are about those workflows; they need a
+// professional who has already passed the verification rule.
+func seedVerifiedProfessional(t *testing.T, db *sql.DB, professionalID string) {
+	t.Helper()
+	now := time.Now().UTC()
+	nowValue := now.Format(time.RFC3339Nano)
+	expires := now.Add(365 * 24 * time.Hour)
+	submissionID := "vs-" + professionalID
+	if _, err := db.Exec(`INSERT INTO users(id,name,email,password_hash,profile_role,account_type,created_at)
+		VALUES('seed-staff','Verification Staff','seed-staff@example.test','x',NULL,'STAFF',$1)
+		ON CONFLICT(id) DO NOTHING`, nowValue); err != nil {
+		t.Fatalf("seed staff: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO verification_submissions(id,professional_id,professional_type,regulator,registration_number,
+		category,category_limit_cents,consent_given,consented_at,submitted_at,created_at,updated_at)
+		VALUES($1,$2,'CONTRACTOR','NCA','NCA/TEST/0001','CONTRACTOR',0,1,$3,$3,$3,$3)`, submissionID, professionalID, nowValue); err != nil {
+		t.Fatalf("seed verification submission: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO verification_reviews(id,submission_id,professional_id,reviewer_id,from_status,to_status,
+		regulator_check_reference,note,expires_at,expires_at_epoch,works_value_limit_cents,created_at)
+		VALUES($1,$2,$3,'seed-staff','submitted','verified','NCA/TEST/CHECK','Seeded for existing workflow tests',$4,$5,0,$6)`,
+		"vr-"+professionalID, submissionID, professionalID, expires.Format(time.RFC3339), expires.Unix(), nowValue); err != nil {
+		t.Fatalf("seed verification review: %v", err)
+	}
+	if _, err := db.Exec(`UPDATE professionals SET active_verification_submission_id=$1,verified=1 WHERE user_id=$2`, submissionID, professionalID); err != nil {
+		t.Fatalf("activate seeded verification: %v", err)
+	}
 }
 
 // dig walks a JSON response and returns the string at the given path.
@@ -146,6 +177,7 @@ func uBuildFixture(t *testing.T) (*sql.DB, http.Handler, *http.Cookie, *http.Coo
 	if profile.Code != 200 {
 		t.Fatalf("save professional profile: status=%d body=%s", profile.Code, profile.Body.String())
 	}
+	seedVerifiedProfessional(t, db, professionalID)
 	projectID := createTestProject(t, h, owner, "Riverside house")
 	configureProvider(t, h, owner, projectID)
 	openFunds(t, h, owner, projectID)
@@ -346,7 +378,7 @@ func TestFinancialActionsAreLimitedToTheClient(t *testing.T) {
 }
 
 func TestOrderingMoneyWithoutProviderConfirmationDoesNotMoveIt(t *testing.T) {
-	_, h := uBuildAPI(t)
+	db, h := uBuildAPI(t)
 	owner, _ := registerTest(h, t, "depositor@example.test", "OWNER")
 	professional, professionalID := registerTest(h, t, "carpenter@example.test", "CONTRACTOR")
 	if res := call(h, "PUT", "/api/professionals/me", map[string]any{
@@ -354,6 +386,7 @@ func TestOrderingMoneyWithoutProviderConfirmationDoesNotMoveIt(t *testing.T) {
 	}, professional); res.Code != 200 {
 		t.Fatalf("profile: status=%d body=%s", res.Code, res.Body.String())
 	}
+	seedVerifiedProfessional(t, db, professionalID)
 	projectID := createTestProject(t, h, owner, "Deposit project")
 	configureProvider(t, h, owner, projectID)
 	openFunds(t, h, owner, projectID)

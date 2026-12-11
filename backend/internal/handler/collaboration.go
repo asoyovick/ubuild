@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/ubuild/backend/internal/model"
+	"github.com/ubuild/backend/internal/service"
 )
 
 func (a *API) listReports(projectID string) []model.Report {
@@ -473,6 +474,25 @@ func (a *API) createInvitation(w http.ResponseWriter, r *http.Request) {
 		validationError(w, map[string]string{"email": "That person is already a member of this project."})
 		return
 	} else if !errors.Is(err, sql.ErrNoRows) {
+		a.serverError(w, "Unable to create the invitation.")
+		return
+	}
+	// Only a currently verified professional can be invited once an account
+	// exists. An invitation to an email with no account yet cannot be checked
+	// until that person registers.
+	var invitedUserID, invitedAccountType string
+	err = a.DB.QueryRow(`SELECT id,account_type FROM users WHERE lower(email)=$1`, input.Email).Scan(&invitedUserID, &invitedAccountType)
+	if err == nil && invitedAccountType == "PROFESSIONAL" {
+		snapshot, snapErr := service.LookupVerification(a.DB, invitedUserID)
+		if snapErr != nil {
+			a.serverError(w, "Unable to create the invitation.")
+			return
+		}
+		if !snapshot.IsVerified() {
+			validationError(w, map[string]string{"email": "This professional has not completed verification and cannot be invited yet."})
+			return
+		}
+	} else if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		a.serverError(w, "Unable to create the invitation.")
 		return
 	}
