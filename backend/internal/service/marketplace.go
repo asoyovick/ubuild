@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/ubuild/backend/internal/model"
 )
@@ -79,11 +80,25 @@ func (s *MarketplaceService) UpsertProfile(userID, headline string, disciplines,
 		userID, headline, strings.Join(disciplines, ","), strings.Join(qualifications, ","), yearsExperience, location, availability, projectRole, now); err != nil {
 		return nil, err
 	}
-	return s.Get(userID)
+	return s.getProfile(userID)
 }
 
-// Get returns one professional profile with its aggregate reputation.
+// Get returns one publicly listed professional profile. Only a currently
+// verified professional (including one whose licence is expiring soon) is
+// visible to other users; the profile's own account reads it through the
+// verification and profile endpoints instead.
 func (s *MarketplaceService) Get(userID string) (*model.Professional, error) {
+	professional, err := s.getProfile(userID)
+	if err != nil {
+		return nil, err
+	}
+	if !professional.Verified {
+		return nil, fmt.Errorf("%w: professional", ErrNotFound)
+	}
+	return professional, nil
+}
+
+func (s *MarketplaceService) getProfile(userID string) (*model.Professional, error) {
 	professional, err := scanProfessional(s.db.QueryRow(professionalQuery+` WHERE p.user_id=$1`, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("%w: professional", ErrNotFound)
@@ -94,9 +109,11 @@ func (s *MarketplaceService) Get(userID string) (*model.Professional, error) {
 	return professional, nil
 }
 
-// List returns professionals matching the filter, highest rated first.
+// List returns verified professionals matching the filter, most experienced
+// first. Unverified, rejected and expired professionals never enter the public
+// directory, and search runs on the server so a client cannot bypass the rule.
 func (s *MarketplaceService) List(filter ProfessionalFilter) ([]model.Professional, error) {
-	rows, err := s.db.Query(professionalQuery + ` ORDER BY p.verified DESC, p.years_experience DESC, u.name`)
+	rows, err := s.db.Query(professionalQuery + ` ORDER BY p.years_experience DESC, u.name`)
 	if err != nil {
 		return nil, err
 	}
@@ -115,6 +132,9 @@ func (s *MarketplaceService) List(filter ProfessionalFilter) ([]model.Profession
 		professional, err := scanProfessional(rows)
 		if err != nil {
 			return nil, err
+		}
+		if !professional.Verified {
+			continue
 		}
 		if query != "" && !containsFold(professional.Name, query) && !containsFold(professional.Headline, query) &&
 			!containsFold(professional.Location, query) && !containsFoldAny(professional.Disciplines, query) &&
@@ -149,6 +169,9 @@ func (s *MarketplaceService) Recommend(stage string, scope string, limit int) ([
 		limit = 10
 	}
 
+	// There is no project value in a generic recommendation request, so a
+	// works-value limit cannot be applied here. Use the project-scoped
+	// recommendation or engagement path when a value is known.
 	professionals, err := s.List(ProfessionalFilter{})
 	if err != nil {
 		return nil, err
@@ -162,8 +185,9 @@ func (s *MarketplaceService) Recommend(stage string, scope string, limit int) ([
 // engagements, qualifications, experience, availability and stage match.
 func (s *MarketplaceService) RecommendForProject(projectID, stage, scope string, limit int) ([]model.Recommendation, error) {
 	var projectScope, projectLocation, projectStage string
-	if err := s.db.QueryRow(`SELECT scope,location,construction_stage FROM projects WHERE id=$1`, projectID).
-		Scan(&projectScope, &projectLocation, &projectStage); err != nil {
+	var projectValueCents int64
+	if err := s.db.QueryRow(`SELECT scope,location,construction_stage,budget_cents FROM projects WHERE id=$1`, projectID).
+		Scan(&projectScope, &projectLocation, &projectStage, &projectValueCents); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, fmt.Errorf("%w: project", ErrNotFound)
 		}
@@ -187,6 +211,12 @@ func (s *MarketplaceService) RecommendForProject(projectID, stage, scope string,
 	if err != nil {
 		return nil, err
 	}
+	eligible := make([]model.Professional, 0, len(professionals))
+	for _, professional := range professionals {
+		if withinWorksValueLimit(professional.VerificationLimitCents, projectValueCents) {
+			eligible = append(eligible, professional)
+		}
+	}
 	rows, err := s.db.Query(`SELECT professional_id FROM engagements WHERE project_id=$1 AND status IN ('PENDING','APPROVED')`, projectID)
 	if err != nil {
 		return nil, err
@@ -203,7 +233,7 @@ func (s *MarketplaceService) RecommendForProject(projectID, stage, scope string,
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	return rankProfessionals(professionals, st, scope, projectLocation, alreadyEngaged, limit), nil
+	return rankProfessionals(eligible, st, scope, projectLocation, alreadyEngaged, limit), nil
 }
 
 // rankProfessionals is the shared, deterministic suitability scoring. It is
@@ -358,8 +388,14 @@ const professionalQuery = `SELECT p.user_id,u.name,u.email,p.headline,p.discipli
 	p.location,p.availability,p.project_role,p.verified,p.created_at,p.updated_at,
 	(SELECT COUNT(*) FROM professional_ratings r WHERE r.professional_id=p.user_id),
 	(SELECT COALESCE(AVG(r.score),0) FROM professional_ratings r WHERE r.professional_id=p.user_id),
-	(SELECT COUNT(*) FROM engagements e WHERE e.professional_id=p.user_id AND e.status='COMPLETED')
-	FROM professionals p JOIN users u ON u.id=p.user_id`
+	(SELECT COUNT(*) FROM engagements e WHERE e.professional_id=p.user_id AND e.status='COMPLETED'),
+	COALESCE(p.active_verification_submission_id,''),COALESCE(s.category,''),COALESCE(s.regulator,''),
+	COALESCE(r.to_status,''),COALESCE(r.expires_at,''),COALESCE(r.expires_at_epoch,0),COALESCE(r.works_value_limit_cents,0)
+	FROM professionals p JOIN users u ON u.id=p.user_id
+	LEFT JOIN verification_submissions s ON s.id=p.active_verification_submission_id
+	LEFT JOIN verification_reviews r ON r.seq=(
+		SELECT MAX(rr.seq) FROM verification_reviews rr WHERE rr.submission_id=p.active_verification_submission_id
+	)`
 
 type rowScanner interface {
 	Scan(dest ...any) error
@@ -369,15 +405,26 @@ func scanProfessional(row rowScanner) (*model.Professional, error) {
 	var professional model.Professional
 	var disciplines, qualifications string
 	var verified int
+	var submissionID, category, regulator, rawStatus, expiresAt string
+	var expiresEpoch, limit int64
 	if err := row.Scan(&professional.UserID, &professional.Name, &professional.Email, &professional.Headline,
 		&disciplines, &qualifications, &professional.YearsExperience, &professional.Location,
 		&professional.Availability, &professional.ProjectRole, &verified, &professional.CreatedAt, &professional.UpdatedAt,
-		&professional.RatingCount, &professional.RatingAverage, &professional.CompletedEngagements); err != nil {
+		&professional.RatingCount, &professional.RatingAverage, &professional.CompletedEngagements,
+		&submissionID, &category, &regulator, &rawStatus, &expiresAt, &expiresEpoch, &limit); err != nil {
 		return nil, err
 	}
 	professional.Disciplines = splitList(disciplines)
 	professional.Qualifications = splitList(qualifications)
-	professional.Verified = verified == 1
+	status := effectiveVerificationStatus(submissionID, rawStatus, expiresEpoch, time.Now())
+	professional.VerificationStatus = string(status)
+	professional.Verified = status == model.VerificationVerified || status == model.VerificationExpiringSoon
+	professional.VerificationCategory = category
+	professional.VerificationRegulator = regulator
+	if professional.Verified {
+		professional.VerificationExpiresAt = expiresAt
+	}
+	professional.VerificationLimitCents = limit
 	return &professional, nil
 }
 

@@ -75,11 +75,14 @@ func (s *EngagementService) Create(in CreateEngagementInput) (*model.Engagement,
 		return nil, fmt.Errorf("%w: the agreed fee must be positive", ErrValidation)
 	}
 
-	var professionalExists int
-	if err := s.db.QueryRow(`SELECT 1 FROM professionals WHERE user_id=$1`, in.ProfessionalID).Scan(&professionalExists); err != nil {
+	var projectValueCents int64
+	if err := s.db.QueryRow(`SELECT budget_cents FROM projects WHERE id=$1`, in.ProjectID).Scan(&projectValueCents); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, fmt.Errorf("%w: the professional has no marketplace profile", ErrValidation)
+			return nil, fmt.Errorf("%w: project", ErrNotFound)
 		}
+		return nil, err
+	}
+	if err := EnsureProfessionalEligible(s.db, in.ProfessionalID, projectValueCents); err != nil {
 		return nil, err
 	}
 

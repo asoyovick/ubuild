@@ -33,6 +33,8 @@ export function ProfessionalFinder({
         return;
       }
       setResults(body.recommendations ?? []);
+    } catch {
+      setError("We couldn't reach the professional directory. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -40,7 +42,7 @@ export function ProfessionalFinder({
 
   return (
     <div className="space-y-6">
-      <form onSubmit={find} className="grid gap-3 sm:grid-cols-[minmax(0,180px)_1fr_auto]">
+      <form id="professional-finder" onSubmit={find} className="grid gap-3 sm:grid-cols-[minmax(0,180px)_1fr_auto]">
         <label className="text-sm font-medium text-[#9fb3cc]">
           Construction stage
           <select
@@ -74,7 +76,22 @@ export function ProfessionalFinder({
         </button>
       </form>
 
-      {error && <p className="text-sm text-[#F0958C]">{error}</p>}
+      {error && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[rgba(240,149,140,0.3)] bg-[rgba(240,149,140,0.08)] px-4 py-3">
+          <p className="text-sm text-[#F0958C]">{error}</p>
+          <button
+            type="button"
+            form="professional-finder"
+            className="text-sm font-semibold text-[#f5b700] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {loading && (
+        <p className="text-sm text-[#9fb3cc]">Ranking verified professionals…</p>
+      )}
 
       {results && (
         <div className="space-y-3">
@@ -117,13 +134,19 @@ export function ProfessionalFinder({
                 </div>
                 {professional.verified && (
                   <span className="rounded-full bg-accent/30 px-2 py-0.5 text-[11px] font-semibold text-[#f2f6fb]">
-                    Verified
+                    {professional.verificationStatus === "expiring_soon" ? "Verified · renewal due" : "Verified"}
                   </span>
                 )}
               </div>
               <p className="mt-2 text-xs text-[#9fb3cc]">
                 {professional.yearsExperience} years · {professional.location || "Location not stated"}
               </p>
+              {professional.verificationCategory && (
+                <p className="mt-1 text-xs text-[#9fb3cc]">
+                  {professional.verificationCategory.replaceAll("_", " ")}
+                  {professional.verificationRegulator ? ` · ${professional.verificationRegulator} verified` : ""}
+                </p>
+              )}
               <p className="mt-1 text-xs text-[#9fb3cc]">
                 {professional.ratingCount > 0
                   ? `${professional.ratingAverage.toFixed(1)} / 5 from ${professional.ratingCount} UBuild engagement${professional.ratingCount === 1 ? "" : "s"}`
@@ -135,7 +158,10 @@ export function ProfessionalFinder({
             </article>
           ))}
           {professionals.length === 0 && (
-            <p className="text-sm text-[#9fb3cc]">No professional profiles have been published yet.</p>
+            <p className="text-sm text-[#9fb3cc]">
+              No verified professionals have been published yet. Professionals appear here only after UBuild staff
+              verify their registration.
+            </p>
           )}
         </div>
       )}

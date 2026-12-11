@@ -65,11 +65,21 @@ type Professional struct {
 	Availability    string   `json:"availability"`
 	ProjectRole     string   `json:"projectRole"`
 	Verified        bool     `json:"verified"`
-	RatingCount     int      `json:"ratingCount"`
-	RatingAverage   float64  `json:"ratingAverage"`
-	CompletedEngagements int `json:"completedEngagements"`
-	CreatedAt       string   `json:"createdAt"`
-	UpdatedAt       string   `json:"updatedAt"`
+	// VerificationStatus is the public outcome: one of unverified, submitted,
+	// under_review, verified, expiring_soon, expired or rejected. It never
+	// includes the registration number or document details.
+	VerificationStatus    string `json:"verificationStatus"`
+	VerificationCategory  string `json:"verificationCategory,omitempty"`
+	VerificationRegulator string `json:"verificationRegulator,omitempty"`
+	VerificationExpiresAt string `json:"verificationExpiresAt,omitempty"`
+	// VerificationLimitCents is an internal matching input and is never
+	// serialized in a public response.
+	VerificationLimitCents int64   `json:"-"`
+	RatingCount            int     `json:"ratingCount"`
+	RatingAverage          float64 `json:"ratingAverage"`
+	CompletedEngagements   int     `json:"completedEngagements"`
+	CreatedAt              string  `json:"createdAt"`
+	UpdatedAt              string  `json:"updatedAt"`
 }
 
 // ProfessionalRating is a client's rating of a professional. Ratings are only
@@ -250,18 +260,18 @@ type Opportunity struct {
 // OpportunityApplication is a professional's application to a published
 // opportunity. It is not an engagement and confers no payment rights.
 type OpportunityApplication struct {
-	ID                string `json:"id"`
-	OpportunityID     string `json:"opportunityId"`
-	ProjectID         string `json:"projectId"`
-	ProfessionalID    string `json:"professionalId"`
-	ProfessionalName  string `json:"professionalName,omitempty"`
-	Message           string `json:"message"`
-	ProposedFeeCents  int64  `json:"proposedFeeCents"`
-	Currency          string `json:"currency"`
-	AvailabilityNote  string `json:"availabilityNote"`
-	Status            string `json:"status"`
-	CreatedAt         string `json:"createdAt"`
-	UpdatedAt         string `json:"updatedAt"`
+	ID               string `json:"id"`
+	OpportunityID    string `json:"opportunityId"`
+	ProjectID        string `json:"projectId"`
+	ProfessionalID   string `json:"professionalId"`
+	ProfessionalName string `json:"professionalName,omitempty"`
+	Message          string `json:"message"`
+	ProposedFeeCents int64  `json:"proposedFeeCents"`
+	Currency         string `json:"currency"`
+	AvailabilityNote string `json:"availabilityNote"`
+	Status           string `json:"status"`
+	CreatedAt        string `json:"createdAt"`
+	UpdatedAt        string `json:"updatedAt"`
 }
 
 // FundsAllocation earmarks project funds for a construction stage and,
@@ -295,12 +305,12 @@ type ProjectMessage struct {
 // ProfessionalFinancials is the financial view an engaged professional may
 // read: only their own engagement, releases and requests.
 type ProfessionalFinancials struct {
-	Engagements     []Engagement    `json:"engagements"`
-	PaymentRequests []PaymentRequest `json:"paymentRequests"`
-	Releases        []LedgerEntry   `json:"releases"`
-	AgreedTotalCents int64          `json:"agreedTotalCents"`
-	PaidTotalCents   int64          `json:"paidTotalCents"`
-	PendingCents     int64          `json:"pendingCents"`
+	Engagements      []Engagement     `json:"engagements"`
+	PaymentRequests  []PaymentRequest `json:"paymentRequests"`
+	Releases         []LedgerEntry    `json:"releases"`
+	AgreedTotalCents int64            `json:"agreedTotalCents"`
+	PaidTotalCents   int64            `json:"paidTotalCents"`
+	PendingCents     int64            `json:"pendingCents"`
 }
 
 // Recommendation is a suitability ranking for an opportunity. It is business

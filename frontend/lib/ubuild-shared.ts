@@ -28,6 +28,15 @@ export function stageLabel(stage: string): string {
   return stage.charAt(0) + stage.slice(1).toLowerCase();
 }
 
+export type VerificationStatus =
+  | "unverified"
+  | "submitted"
+  | "under_review"
+  | "verified"
+  | "expiring_soon"
+  | "expired"
+  | "rejected";
+
 export interface Professional {
   userId: string;
   name: string;
@@ -39,11 +48,79 @@ export interface Professional {
   availability: "AVAILABLE" | "LIMITED" | "UNAVAILABLE";
   projectRole: string;
   verified: boolean;
+  // Public verification outcome only. Registration numbers and documents are
+  // never included in a public professional record.
+  verificationStatus?: VerificationStatus;
+  verificationCategory?: string;
+  verificationRegulator?: string;
+  verificationExpiresAt?: string;
   ratingCount: number;
   ratingAverage: number;
   completedEngagements: number;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface VerificationSubmission {
+  id: string;
+  professionalId: string;
+  professionalType: string;
+  regulator: string;
+  registrationNumber: string;
+  category: string;
+  categoryLimitCents: number;
+  consentGiven: boolean;
+  consentedAt: string;
+  submittedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VerificationReview {
+  id: string;
+  submissionId: string;
+  professionalId: string;
+  reviewerId: string;
+  reviewerName?: string;
+  fromStatus: string;
+  toStatus: string;
+  regulatorCheckReference: string;
+  note: string;
+  expiresAt?: string;
+  worksValueLimitCents: number;
+  createdAt: string;
+}
+
+export interface VerificationDocument {
+  id: string;
+  submissionId: string;
+  professionalId: string;
+  kind: "ID_DOCUMENT" | "REGISTRATION_CERTIFICATE";
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+export interface ProfessionalVerification {
+  status: VerificationStatus;
+  expiresAt?: string;
+  professionalName?: string;
+  professionalEmail?: string;
+  submission?: VerificationSubmission;
+  reviews: VerificationReview[];
+  documents: VerificationDocument[];
+  history: VerificationReview[];
+  expiryWindowDays: number;
+}
+
+export interface VerificationQueueItem {
+  submission: VerificationSubmission;
+  applicantName: string;
+  applicantEmail: string;
+  status: VerificationStatus;
+  documentCount: number;
+  submittedAt: string;
 }
 
 export interface Recommendation {

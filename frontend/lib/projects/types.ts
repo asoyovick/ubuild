@@ -19,7 +19,7 @@ export const PROJECT_ROLE_LABELS: Record<ProjectRole, string> = {
   SUPPLIER: "Supplier",
 };
 
-export type AccountType = "PROJECT_OWNER" | "PROFESSIONAL";
+export type AccountType = "PROJECT_OWNER" | "PROFESSIONAL" | "STAFF";
 
 export type ProfessionalCategory =
   | "ARCHITECT"

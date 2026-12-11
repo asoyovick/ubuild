@@ -10,9 +10,11 @@ import type {
   PaymentRequest,
   Professional,
   ProfessionalFinancials,
+  ProfessionalVerification,
   ProjectMessage,
   ProviderAccount,
   Recommendation,
+  VerificationQueueItem,
 } from "@/lib/ubuild-shared";
 
 export * from "@/lib/ubuild-shared";
@@ -21,6 +23,22 @@ export function getProfessionalDirectory(): Promise<
   BackendResult<{ professionals: Professional[]; stages: string[] }>
 > {
   return backendRequest("/professionals");
+}
+
+// --- Professional verification ----------------------------------------------
+
+export function getMyVerification(): Promise<BackendResult<{ verification: ProfessionalVerification }>> {
+  return backendRequest("/professionals/me/verification");
+}
+
+export function getVerificationQueue(): Promise<BackendResult<{ applications: VerificationQueueItem[] }>> {
+  return backendRequest("/staff/verifications");
+}
+
+export function getVerificationApplication(
+  submissionId: string,
+): Promise<BackendResult<{ verification: ProfessionalVerification }>> {
+  return backendRequest(`/staff/verifications/${submissionId}`);
 }
 
 export function getProjectEngagements(projectId: string): Promise<BackendResult<{ engagements: Engagement[] }>> {

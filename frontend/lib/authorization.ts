@@ -26,12 +26,13 @@ export async function requireAuthenticatedUser() {
 export async function requireAccountType(accountType: AccountType) {
   const user = await requireAuthenticatedUser();
   if (user.accountType !== accountType) {
-    redirect(user.accountType === "PROJECT_OWNER" ? "/owner/dashboard" : "/professional/dashboard");
+    redirect(dashboardPathFor(user));
   }
   return user;
 }
 
 export function dashboardPathFor(user: { accountType: AccountType }) {
+  if (user.accountType === "STAFF") return "/staff/verifications";
   return user.accountType === "PROJECT_OWNER" ? "/owner/dashboard" : "/professional/dashboard";
 }
 
