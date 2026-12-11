@@ -90,7 +90,7 @@ export default function RegisterPage() {
     }
 
     const type = data?.user?.accountType as AccountType | undefined;
-    router.push(type === "PROFESSIONAL" ? "/professional/dashboard" : "/owner/dashboard");
+    router.push(type === "PROFESSIONAL" ? "/professional/verification" : "/owner/dashboard");
     router.refresh();
   }
 

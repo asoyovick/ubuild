@@ -7,6 +7,7 @@ import {
   Handshake,
   LayoutGrid,
   Megaphone,
+  ShieldCheck,
   UserRound,
   Wallet,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import type { RouteDockItem } from "@/components/glass/RouteDock";
 
 const PROFESSIONAL_DOCK: RouteDockItem[] = [
   { href: "/professional/dashboard", label: "Overview", icon: LayoutGrid },
+  { href: "/professional/verification", label: "Verification", icon: ShieldCheck },
   { href: "/professional/profile", label: "Profile", icon: UserRound },
   { href: "/professional/opportunities", label: "Opportunities", icon: Megaphone },
   { href: "/professional/applications", label: "Applications", icon: Briefcase },
