@@ -19,7 +19,7 @@ export function RetryButton({ label = "Try again" }: { label?: string }) {
       type="button"
       onClick={retry}
       disabled={retrying}
-      className="inline-flex items-center gap-2 rounded-md border border-navy/20 bg-white px-4 py-2 text-sm font-semibold text-navy transition-colors hover:border-navy/40 disabled:opacity-60"
+      className="inline-flex items-center gap-2 rounded-md border border-[rgba(190,214,245,0.16)] bg-[rgba(4,28,61,0.55)] px-4 py-2 text-sm font-semibold text-[#f2f6fb] transition-colors hover:border-[rgba(190,214,245,0.35)] disabled:opacity-60"
     >
       <RotateCw className={`h-4 w-4 ${retrying ? "animate-spin" : ""}`} aria-hidden="true" />
       {retrying ? "Retrying…" : label}

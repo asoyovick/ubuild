@@ -112,6 +112,14 @@ func countQuery(db *sql.DB, query string, args ...any) int {
 	return value
 }
 
+func countQueryInt64(db *sql.DB, query string, args ...any) int64 {
+	var value int64
+	if err := db.QueryRow(query, args...).Scan(&value); err != nil {
+		return 0
+	}
+	return value
+}
+
 func (a *API) dashboard(w http.ResponseWriter, r *http.Request) {
 	u, err := a.currentUser(r)
 	if err != nil {
@@ -124,16 +132,19 @@ func (a *API) dashboard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	type projectSummary struct {
-		OpenTasks           int `json:"openTasks"`
-		CompletedTasks      int `json:"completedTasks"`
-		TotalTasks          int `json:"totalTasks"`
-		OpenIssues          int `json:"openIssues"`
-		PendingApprovals    int `json:"pendingApprovals"`
-		PendingExpenses     int `json:"pendingExpenses"`
-		OverdueMilestones   int `json:"overdueMilestones"`
-		CompletedMilestones int `json:"completedMilestones"`
-		TotalMilestones     int `json:"totalMilestones"`
-		Documents           int `json:"documents"`
+		OpenTasks            int   `json:"openTasks"`
+		CompletedTasks       int   `json:"completedTasks"`
+		TotalTasks           int   `json:"totalTasks"`
+		OpenIssues           int   `json:"openIssues"`
+		PendingApprovals     int   `json:"pendingApprovals"`
+		PendingExpenses      int   `json:"pendingExpenses"`
+		OverdueMilestones    int   `json:"overdueMilestones"`
+		CompletedMilestones  int   `json:"completedMilestones"`
+		TotalMilestones      int   `json:"totalMilestones"`
+		Documents            int   `json:"documents"`
+		BudgetTotalCents     int64 `json:"budgetTotalCents"`
+		ApprovedExpenseCents int64 `json:"approvedExpenseCents"`
+		CommittedCents       int64 `json:"committedCents"`
 	}
 	type dashboardProject struct {
 		Project    model.Project    `json:"project"`
@@ -175,6 +186,10 @@ func (a *API) dashboard(w http.ResponseWriter, r *http.Request) {
 		}
 		if can(role, permViewBudget) {
 			items[index].Summary.PendingExpenses = countQuery(a.DB, `SELECT count(*) FROM expenses WHERE project_id=$1 AND status='PENDING'`, pid)
+			items[index].Summary.BudgetTotalCents = countQueryInt64(a.DB, `SELECT COALESCE(SUM(amount_cents),0) FROM budget_items WHERE project_id=$1`, pid)
+			items[index].Summary.ApprovedExpenseCents = countQueryInt64(a.DB, `SELECT COALESCE(SUM(amount_cents),0) FROM expenses WHERE project_id=$1 AND status='APPROVED'`, pid)
+			pendingExpenseCents := countQueryInt64(a.DB, `SELECT COALESCE(SUM(amount_cents),0) FROM expenses WHERE project_id=$1 AND status='PENDING'`, pid)
+			items[index].Summary.CommittedCents = items[index].Summary.ApprovedExpenseCents + pendingExpenseCents
 		}
 		// Schedule health is project-confidential and is not shown to suppliers.
 		if role != "SUPPLIER" {

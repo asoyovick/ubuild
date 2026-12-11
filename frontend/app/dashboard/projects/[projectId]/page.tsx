@@ -24,7 +24,7 @@ export default async function ProjectOverviewPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65 dark:text-white">{result.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{result.error}</p>
           <div className="mt-4"><RetryButton /></div>
         </CardBody>
       </Card>
@@ -61,13 +61,13 @@ export default async function ProjectOverviewPage({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-navy/15 pb-4">
-        <p className="text-sm text-ink/65">
+      <div className="border-b border-[rgba(190,214,245,0.16)] pb-4">
+        <p className="text-sm text-[#9fb3cc]">
           {membership.role !== "SUPPLIER" ? (
             `${team.length} active project member${team.length === 1 ? "" : "s"} · `
           ) : null}
           Your active role in this project is{" "}
-          <span className="font-semibold text-navy">{PROJECT_ROLE_LABELS[membership.role]}</span>.
+          <span className="font-semibold text-[#f2f6fb]">{PROJECT_ROLE_LABELS[membership.role]}</span>.
           {project.description ? ` · ${project.description}` : ""}
         </p>
       </div>
@@ -75,33 +75,33 @@ export default async function ProjectOverviewPage({
       {/* Real Construction Progress & Timeline */}
       {membership.role !== "SUPPLIER" && (
         <section aria-labelledby="construction-progress-heading" className="space-y-3">
-          <h2 id="construction-progress-heading" className="font-semibold text-navy">
+          <h2 id="construction-progress-heading" className="font-semibold text-[#f2f6fb]">
             Construction progress & timeline
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Card>
               <CardBody className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-navy dark:text-white">Milestones progress</span>
-                  <span className="text-ink/60 dark:text-white">
+                  <span className="font-semibold text-[#f2f6fb]">Milestones progress</span>
+                  <span className="text-[#9fb3cc]">
                     {milestoneProgress !== null ? `${milestoneProgress}%` : "Not scheduled"}
                   </span>
                 </div>
                 {milestoneProgress !== null ? (
                   <>
                     <ProgressBar value={milestoneProgress} tone="primary" label="Milestone progress" />
-                    <p className="text-xs text-ink/55 dark:text-white">
+                    <p className="text-xs text-[#9fb3cc]">
                       {completedMilestones} of {totalMilestones} milestones completed
                     </p>
                   </>
                 ) : (
-                  <p className="text-xs text-ink/55 dark:text-white">
+                  <p className="text-xs text-[#9fb3cc]">
                     No milestones recorded yet. Add milestones to track construction schedule.
                   </p>
                 )}
                 <Link
                   href={`/dashboard/projects/${projectId}/milestones`}
-                  className="inline-flex pt-1 text-xs font-semibold text-primary hover:underline dark:text-white"
+                  className="inline-flex pt-1 text-xs font-semibold text-[#f5b700] hover:underline"
                 >
                   View schedule &rarr;
                 </Link>
@@ -111,26 +111,26 @@ export default async function ProjectOverviewPage({
             <Card>
               <CardBody className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-navy dark:text-white">Work completion</span>
-                  <span className="text-ink/60 dark:text-white">
+                  <span className="font-semibold text-[#f2f6fb]">Work completion</span>
+                  <span className="text-[#9fb3cc]">
                     {taskProgress !== null ? `${taskProgress}%` : "No tasks"}
                   </span>
                 </div>
                 {taskProgress !== null ? (
                   <>
                     <ProgressBar value={taskProgress} tone="navy" label="Task progress" />
-                    <p className="text-xs text-ink/55 dark:text-white">
+                    <p className="text-xs text-[#9fb3cc]">
                       {completedTasks} of {totalTasks} work items completed
                     </p>
                   </>
                 ) : (
-                  <p className="text-xs text-ink/55 dark:text-white">
+                  <p className="text-xs text-[#9fb3cc]">
                     No tasks recorded yet. Create tasks to assign and track field work.
                   </p>
                 )}
                 <Link
                   href={`/dashboard/projects/${projectId}/tasks`}
-                  className="inline-flex pt-1 text-xs font-semibold text-primary hover:underline dark:text-white"
+                  className="inline-flex pt-1 text-xs font-semibold text-[#f5b700] hover:underline"
                 >
                   View task board &rarr;
                 </Link>
@@ -141,8 +141,8 @@ export default async function ProjectOverviewPage({
               <Card>
                 <CardBody className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-navy dark:text-white">Budget utilization</span>
-                    <span className="text-ink/60 dark:text-white">
+                    <span className="font-semibold text-[#f2f6fb]">Budget utilization</span>
+                    <span className="text-[#9fb3cc]">
                       {budgetProgress !== null ? `${budgetProgress}%` : "No budget"}
                     </span>
                   </div>
@@ -153,18 +153,18 @@ export default async function ProjectOverviewPage({
                         tone={budgetProgress > 90 ? "warning" : "primary"}
                         label="Budget utilization"
                       />
-                      <p className="text-xs text-ink/55 dark:text-white">
+                      <p className="text-xs text-[#9fb3cc]">
                         {formatMoney(approvedExpenseCents)} approved of {formatMoney(totalBudgetCents)}
                       </p>
                     </>
                   ) : (
-                    <p className="text-xs text-ink/55 dark:text-white">
+                    <p className="text-xs text-[#9fb3cc]">
                       Budget lines have not been added yet.
                     </p>
                   )}
                   <Link
                     href={`/dashboard/projects/${projectId}/budget`}
-                    className="inline-flex pt-1 text-xs font-semibold text-primary hover:underline dark:text-white"
+                    className="inline-flex pt-1 text-xs font-semibold text-[#f5b700] hover:underline"
                   >
                     View budget details &rarr;
                   </Link>
@@ -178,16 +178,16 @@ export default async function ProjectOverviewPage({
       {/* Project Status Counters */}
       {stats.length > 0 && (
         <section aria-labelledby="summary-heading" className="space-y-3">
-          <h2 id="summary-heading" className="font-semibold text-navy">Project status</h2>
+          <h2 id="summary-heading" className="font-semibold text-[#f2f6fb]">Project status</h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {stats.map((stat) => (
               <Link
                 key={stat.label}
                 href={`/dashboard/projects/${projectId}/${stat.href}`}
-                className="rounded-xl bg-white px-5 py-4 shadow-card transition-shadow hover:shadow-lift"
+                className="glass-panel rounded-xl px-5 py-4 shadow-card transition-shadow hover:shadow-lift"
               >
-                <p className="text-2xl font-bold text-navy">{stat.value}</p>
-                <p className="mt-1 text-xs font-medium text-ink/55">{stat.label}</p>
+                <p className="text-2xl font-bold text-[#f2f6fb]">{stat.value}</p>
+                <p className="mt-1 text-xs font-medium text-[#9fb3cc]">{stat.label}</p>
               </Link>
             ))}
           </div>
@@ -199,7 +199,7 @@ export default async function ProjectOverviewPage({
         <Card>
           <CardHeader
             title="Project details"
-            action={<span className="text-xs font-semibold text-ink/50 dark:text-white">{PROJECT_ROLE_LABELS[membership.role]}</span>}
+            action={<span className="text-xs font-semibold text-[#9fb3cc]">{PROJECT_ROLE_LABELS[membership.role]}</span>}
           />
           <CardBody>
             <dl className="grid gap-4 sm:grid-cols-2">
@@ -214,13 +214,13 @@ export default async function ProjectOverviewPage({
               <Detail label="Your role" value={PROJECT_ROLE_LABELS[membership.role]} />
             </dl>
             {project.scope && (
-              <div className="mt-4 border-t border-navy/10 pt-3">
-                <p className="text-xs font-bold uppercase tracking-widest text-ink/45 dark:text-white">Scope of work</p>
-                <p className="mt-1 text-sm text-ink/70 dark:text-white">{project.scope}</p>
+              <div className="mt-4 border-t border-[rgba(190,214,245,0.16)] pt-3">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#9fb3cc]">Scope of work</p>
+                <p className="mt-1 text-sm text-[#9fb3cc]">{project.scope}</p>
               </div>
             )}
             {membership.role === "OWNER" && (
-              <div className="mt-4 border-t border-navy/10 pt-3">
+              <div className="mt-4 border-t border-[rgba(190,214,245,0.16)] pt-3">
                 <ProjectBriefForm project={project} />
               </div>
             )}
@@ -234,7 +234,7 @@ export default async function ProjectOverviewPage({
               membership.role !== "SUPPLIER" ? (
                 <Link
                   href={`/dashboard/projects/${projectId}/activity`}
-                  className="text-sm font-semibold text-primary hover:text-primary-dark dark:text-white dark:hover:text-white"
+                  className="text-sm font-semibold text-[#f5b700] hover:text-[#f2f6fb]"
                 >
                   View all
                 </Link>
@@ -243,13 +243,13 @@ export default async function ProjectOverviewPage({
           />
           <CardBody>
             {activity.length === 0 ? (
-              <p className="text-sm text-ink/60 dark:text-white">No activity has been recorded yet.</p>
+              <p className="text-sm text-[#9fb3cc]">No activity has been recorded yet.</p>
             ) : (
-              <ul className="divide-y divide-navy/10">
+              <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
                 {activity.slice(0, 6).map((entry) => (
                   <li key={entry.id} className="py-2.5 first:pt-0 last:pb-0">
-                    <p className="text-sm text-ink dark:text-white">{entry.details || entry.action.replaceAll("_", " ")}</p>
-                    <p className="mt-0.5 text-xs text-ink/45 dark:text-white">
+                    <p className="text-sm text-[#f2f6fb]">{entry.details || entry.action.replaceAll("_", " ")}</p>
+                    <p className="mt-0.5 text-xs text-[#9fb3cc]">
                       {new Date(entry.createdAt).toLocaleString("en-GB")}
                     </p>
                   </li>
@@ -266,8 +266,8 @@ export default async function ProjectOverviewPage({
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-bold uppercase tracking-widest text-ink/45 dark:text-white">{label}</dt>
-      <dd className="mt-1 text-sm font-semibold text-ink dark:text-white">{value}</dd>
+      <dt className="text-xs font-bold uppercase tracking-widest text-[#9fb3cc]">{label}</dt>
+      <dd className="mt-1 text-sm font-semibold text-[#f2f6fb]">{value}</dd>
     </div>
   );
 }

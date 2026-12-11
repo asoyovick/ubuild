@@ -1,57 +1,122 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { requireAccountType } from "@/lib/authorization";
-import { listBackendProjects, getBackendDashboard } from "@/lib/backend-projects";
-import { Card, CardBody, CardHeader } from "@/components/ui/Card";
-import { PROJECT_ROLE_LABELS } from "@/lib/projects/types";
+import { listBackendProjects } from "@/lib/backend-projects";
+import { parseView } from "@/lib/owner-dashboard";
+import { countPendingInvitations } from "@/lib/owner-dashboard-data";
+import { TopBar } from "@/components/glass/TopBar";
+import { DockNav } from "@/components/glass/DockNav";
+import { LoadingPanel } from "@/components/glass/GlassSection";
+import {
+  OverviewView,
+  OverviewSkeleton,
+} from "@/components/dashboard/owner/OverviewView";
+import { ProjectsView } from "@/components/dashboard/owner/ProjectsView";
+import { TeamView } from "@/components/dashboard/owner/TeamView";
+import { ActivityView } from "@/components/dashboard/owner/ActivityView";
+import { SettingsView } from "@/components/dashboard/owner/SettingsView";
 
-export const metadata = { title: "Owner Dashboard" };
+export const metadata = { title: "Your construction dashboard" };
 
-export default async function OwnerDashboardPage() {
+export default async function OwnerDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    view?: string | string[];
+    q?: string | string[];
+    project?: string | string[];
+  }>;
+}) {
   const user = await requireAccountType("PROJECT_OWNER");
-  const [projects, dash] = await Promise.all([listBackendProjects(), getBackendDashboard()]);
-  const data = dash.ok ? dash.data : null;
+  const params = await searchParams;
+  const view = parseView(params.view);
+  const query = Array.isArray(params.q) ? params.q[0] : params.q;
+  const project = Array.isArray(params.project) ? params.project[0] : params.project;
+  const firstName = user.name.split(" ")[0] || user.name;
+  const projects = await listBackendProjects();
+  const pendingInvitations = await countPendingInvitations(projects);
+  const workspaceTarget = projects[0]
+    ? `/dashboard/projects/${projects[0].project.id}`
+    : "/owner/projects";
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Project Owner Dashboard</h1>
-        <p className="mt-1 text-sm text-ink/60">Welcome, {user.name}. Manage your construction projects, professionals, engagements, budgets, and approvals.</p>
-      </header>
+    <div className="glass-page">
+      <div className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-14">
+        <TopBar
+          userName={user.name}
+          pendingInvitations={pendingInvitations}
+        />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card><CardBody><p className="text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-white">Projects</p><p className="mt-1 text-2xl font-bold text-navy dark:text-white">{projects.length}</p><Link href="/owner/projects" className="mt-2 inline-block text-sm font-semibold text-primary hover:underline dark:text-white">Create & manage</Link></CardBody></Card>
-        <Card><CardBody><p className="text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-white">Pending approvals</p><p className="mt-1 text-2xl font-bold text-navy dark:text-white">{data?.projects.reduce((s, p) => s + (p.summary.pendingApprovals ?? 0), 0) ?? 0}</p><p className="mt-2 text-sm text-ink/60 dark:text-white">Review in project workspaces</p></CardBody></Card>
-        <Card><CardBody><p className="text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-white">Professionals</p><p className="mt-1 text-sm font-semibold text-navy dark:text-white">Find and review</p><Link href="/owner/professionals" className="mt-2 inline-block text-sm font-semibold text-primary hover:underline dark:text-white">Browse professionals</Link></CardBody></Card>
-        <Card><CardBody><p className="text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-white">Applications & engagements</p><p className="mt-1 text-sm font-semibold text-navy dark:text-white">Opportunities pipeline</p><Link href="/owner/opportunities" className="mt-2 inline-block text-sm font-semibold text-primary hover:underline dark:text-white">Review applications</Link></CardBody></Card>
-      </div>
-
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-navy">Your projects</h2>
-          <Link href="/owner/projects" className="text-sm font-semibold text-primary hover:underline">View all</Link>
-        </div>
-        {projects.length === 0 ? (
-          <Card><CardBody><p className="text-sm text-ink/65 dark:text-white">No projects yet. Create a project to start managing construction work, professionals, budgets, and payments.</p><Link href="/owner/projects" className="mt-3 inline-block rounded bg-accent px-4 py-2 text-sm font-semibold text-ink">Create project</Link></CardBody></Card>
-        ) : (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {projects.slice(0, 6).map(({ project, membership }) => (
-              <Card key={project.id}>
-                <CardHeader title={project.name} subtitle={`${project.type} · ${project.location}`} action={<span className="rounded-full bg-navy/10 px-3 py-1 text-xs font-bold text-navy dark:text-white">{PROJECT_ROLE_LABELS[membership.role as keyof typeof PROJECT_ROLE_LABELS] ?? membership.role}</span>} />
-                <CardBody className="space-y-2 text-sm text-ink/70 dark:text-white">
-                  <p>Monitor progress, deliverables, documents, budgets, approvals, and communication in the project workspace.</p>
-                  <div className="flex flex-wrap gap-3 pt-1">
-                    <Link href={`/dashboard/projects/${project.id}`} className="font-semibold text-primary hover:underline dark:text-white">Open workspace</Link>
-                    <Link href={`/dashboard/projects/${project.id}/opportunities`} className="font-semibold text-primary hover:underline dark:text-white">Opportunities</Link>
-                    <Link href={`/dashboard/projects/${project.id}/engagements`} className="font-semibold text-primary hover:underline dark:text-white">Engagements</Link>
-                    <Link href={`/dashboard/projects/${project.id}/funds`} className="font-semibold text-primary hover:underline dark:text-white">Budget & funds</Link>
-                    <Link href={`/dashboard/projects/${project.id}/payments`} className="font-semibold text-primary hover:underline dark:text-white">Payment requests</Link>
-                  </div>
-                </CardBody>
-              </Card>
-            ))}
+        <header className="mt-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#f5b700]">
+              Project owner
+            </p>
+            <h1 className="heading-display mt-2 text-3xl text-[#f2f6fb] sm:text-4xl">
+              Welcome back, {firstName}
+            </h1>
+            <p className="mt-2 text-base font-medium text-[#f2f6fb]">
+              Your projects, your decisions, your control.
+            </p>
+            <p className="mt-1.5 text-base text-[#9fb3cc]">
+              Plan your construction, manage your team, track costs, and stay
+              informed at every stage.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+              <Link
+                href="/owner/professionals"
+                className="text-[#f5b700] underline-offset-4 hover:underline"
+              >
+                Find professionals
+              </Link>
+              <Link
+                href="/owner/opportunities"
+                className="text-[#f5b700] underline-offset-4 hover:underline"
+              >
+                Applications &amp; engagements
+              </Link>
+            </div>
           </div>
-        )}
-      </section>
+          <Link
+            href={workspaceTarget}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#f5b700] px-5 py-3 text-sm font-bold text-[#041c3d] transition-colors hover:bg-[#ffc928]"
+          >
+            {projects.length > 0 ? "Open project workspace" : "Create your first project"}
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </header>
+
+        <DockNav active={view} />
+
+        <div className="mt-6">
+          {view === "overview" ? (
+            <Suspense fallback={<OverviewSkeleton />}>
+              <OverviewView />
+            </Suspense>
+          ) : null}
+          {view === "projects" ? (
+            <Suspense fallback={<LoadingPanel label="Loading your projects…" />}>
+              <ProjectsView query={query} />
+            </Suspense>
+          ) : null}
+          {view === "team" ? (
+            <Suspense fallback={<LoadingPanel label="Loading your team…" />}>
+              <TeamView />
+            </Suspense>
+          ) : null}
+          {view === "activity" ? (
+            <Suspense fallback={<LoadingPanel label="Loading activity…" />}>
+              <ActivityView project={project} />
+            </Suspense>
+          ) : null}
+          {view === "settings" ? (
+            <Suspense fallback={<LoadingPanel label="Loading your settings…" />}>
+              <SettingsView />
+            </Suspense>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

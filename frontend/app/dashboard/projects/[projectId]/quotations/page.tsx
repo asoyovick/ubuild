@@ -17,7 +17,7 @@ export default async function ProjectQuotationsPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">{result.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{result.error}</p>
           <div className="mt-4"><RetryButton /></div>
         </CardBody>
       </Card>
@@ -33,7 +33,7 @@ export default async function ProjectQuotationsPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">Quotations are not available for your role in this project.</p>
+          <p className="text-sm text-[#9fb3cc]">Quotations are not available for your role in this project.</p>
         </CardBody>
       </Card>
     );
@@ -42,8 +42,8 @@ export default async function ProjectQuotationsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Quotations</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Quotations</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">
           {isSupplier
             ? "Your submitted quotations. Other suppliers' prices are not visible to you."
             : `Supplier pricing for ${workspace.project.name}.`}

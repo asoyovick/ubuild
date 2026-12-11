@@ -63,7 +63,7 @@ export function DashboardSidebar({
     .toUpperCase();
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-navy text-white">
+    <div className="flex h-full flex-col border-r border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.88)] text-white backdrop-blur-xl">
       <div className="flex items-center justify-between px-6 py-5">
         <Link href="/" className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent">
@@ -105,17 +105,14 @@ export function DashboardSidebar({
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-primary/25 text-white"
+                      ? "bg-[#f5b700] text-[#041c3d]"
                       : "text-white hover:bg-white/5 hover:text-white"
                   }`}
                 >
-                  <Icon
-                    className="h-4.5 w-4.5 text-white"
-                    aria-hidden="true"
-                  />
+                  <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                   {item.label}
                   {active && (
-                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#041c3d]" aria-hidden="true" />
                   )}
                 </Link>
               </li>
@@ -227,7 +224,7 @@ export function DashboardSidebar({
   return (
     <>
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between bg-navy px-4 py-3 text-white lg:hidden">
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.94)] px-4 py-3 text-white backdrop-blur-lg lg:hidden">
         <span className="heading-display text-lg tracking-wider text-white">UBUILD</span>
         <button
           type="button"

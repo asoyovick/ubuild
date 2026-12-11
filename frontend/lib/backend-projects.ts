@@ -238,6 +238,9 @@ export interface WorkspaceSummary {
   completedMilestones?: number;
   totalMilestones?: number;
   documents?: number;
+  budgetTotalCents?: number;
+  approvedExpenseCents?: number;
+  committedCents?: number;
 }
 
 export interface Workspace {

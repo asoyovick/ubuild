@@ -25,7 +25,7 @@ export default async function ProjectFundsPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">{workspace.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{workspace.error}</p>
           <div className="mt-4">
             <RetryButton />
           </div>
@@ -38,7 +38,7 @@ export default async function ProjectFundsPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65">
+          <p className="text-sm text-[#9fb3cc]">
             Project funds, the payment provider and the financial ledger are limited to the project client.
           </p>
         </CardBody>
@@ -57,8 +57,8 @@ export default async function ProjectFundsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Project funds</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Project funds</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">
           Deposits, releases and the immutable ledger for {workspace.data.project.name}.
         </p>
       </div>

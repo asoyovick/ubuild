@@ -16,8 +16,8 @@ export default async function DashboardProjectsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Projects</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Projects</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">
           Projects you can access.
         </p>
       </div>
@@ -28,10 +28,10 @@ export default async function DashboardProjectsPage() {
         <Card>
           <CardBody>
             <div className="flex flex-col items-center py-10 text-center">
-                <h2 className="mt-5 text-lg font-bold text-navy dark:text-white">
+                <h2 className="mt-5 text-lg font-bold text-[#f2f6fb]">
                   No projects yet
               </h2>
-              <p className="mt-2 max-w-sm text-sm text-ink/60 dark:text-white">
+              <p className="mt-2 max-w-sm text-sm text-[#9fb3cc]">
                 Create a project above or accept an invitation to join an existing one.
               </p>
             </div>
@@ -48,20 +48,20 @@ export default async function DashboardProjectsPage() {
                 <Link
                   key={membership.id}
                   href={`/dashboard/projects/${membership.projectId}`}
-                  className="block rounded-lg border border-navy/10 bg-pale/60 p-5 transition-colors hover:bg-pale"
+                  className="block rounded-lg border border-[rgba(190,214,245,0.16)] p-5 transition-colors hover:bg-white/5"
                 >
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="text-lg font-bold text-navy">
+                    <h2 className="text-lg font-bold text-[#f2f6fb]">
                       {project.name}
                     </h2>
-                    <span className="rounded-full bg-navy/10 px-2.5 py-0.5 text-xs font-bold text-navy">
+                    <span className="rounded-full bg-[rgba(190,214,245,0.10)] px-2.5 py-0.5 text-xs font-bold text-[#f2f6fb]">
                       {PROJECT_ROLE_LABELS[membership.role]}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-ink/60">
+                  <p className="mt-1 text-sm text-[#9fb3cc]">
                     {project.type} · {project.location}
                   </p>
-                  <p className="mt-1 text-xs text-ink/55">
+                  <p className="mt-1 text-xs text-[#9fb3cc]">
                     Joined{" "}
                     {new Date(membership.joinedAt).toLocaleDateString("en-GB", {
                       day: "numeric",

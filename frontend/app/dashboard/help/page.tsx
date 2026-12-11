@@ -69,8 +69,8 @@ export default function DashboardHelpPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Help & Support</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Help & Support</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">
           Guidance on using your role workspace, project permissions, and getting in touch.
         </p>
       </div>
@@ -82,17 +82,17 @@ export default function DashboardHelpPage() {
               title="Role-Specific Workspaces"
               subtitle="What you can do based on your active role in each project."
             />
-            <CardBody className="divide-y divide-navy/10">
+            <CardBody className="divide-y divide-[rgba(190,214,245,0.14)]">
               {roleGuides.map((guide) => {
                 const Icon = guide.icon;
                 return (
                   <div key={guide.role} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy/10 text-navy dark:text-white">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[rgba(190,214,245,0.10)] text-[#f2f6fb]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h2 className="text-sm font-bold text-navy dark:text-white">{guide.role}</h2>
-                      <p className="mt-1 text-xs leading-relaxed text-ink/70 dark:text-white">
+                      <h2 className="text-sm font-bold text-[#f2f6fb]">{guide.role}</h2>
+                      <p className="mt-1 text-xs leading-relaxed text-[#9fb3cc]">
                         {guide.description}
                       </p>
                     </div>
@@ -109,24 +109,24 @@ export default function DashboardHelpPage() {
             />
             <CardBody className="space-y-4 text-sm">
               <div>
-                <h3 className="font-semibold text-navy dark:text-white">Can I have different roles in different projects?</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/65 dark:text-white">
+                <h3 className="font-semibold text-[#f2f6fb]">Can I have different roles in different projects?</h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#9fb3cc]">
                   Yes. Your registered profile role sets your default identity, but your actual
                   permissions within any project are strictly governed by your active membership in
                   that project. For instance, you could be an Architect in Project A and a Project Owner in Project B.
                 </p>
               </div>
-              <div className="border-t border-navy/10 pt-3">
-                <h3 className="font-semibold text-navy dark:text-white">How are supplier quotations isolated?</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/65 dark:text-white">
+              <div className="border-t border-[rgba(190,214,245,0.16)] pt-3">
+                <h3 className="font-semibold text-[#f2f6fb]">How are supplier quotations isolated?</h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#9fb3cc]">
                   Suppliers only ever see quotations they have submitted themselves. Competing supplier
                   proposals, overall project budgets, and confidential internal team communications are
                   strictly inaccessible to supplier accounts.
                 </p>
               </div>
-              <div className="border-t border-navy/10 pt-3">
-                <h3 className="font-semibold text-navy dark:text-white">Why is a section empty?</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink/65 dark:text-white">
+              <div className="border-t border-[rgba(190,214,245,0.16)] pt-3">
+                <h3 className="font-semibold text-[#f2f6fb]">Why is a section empty?</h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#9fb3cc]">
                   UBuild enforces a strict no-mock-data policy. All statistics, progress bars, and records
                   reflect real input saved to the database. If a project has not yet added budget lines,
                   tasks, or milestones, an empty state is shown until real data is recorded.
@@ -140,22 +140,22 @@ export default function DashboardHelpPage() {
           <Card>
             <CardHeader title="Need assistance?" subtitle="Get in touch with support." />
             <CardBody className="space-y-4">
-              <div className="rounded-lg bg-pale p-4">
-                <div className="flex items-center gap-2 text-navy">
+              <div className="rounded-lg p-4">
+                <div className="flex items-center gap-2 text-[#f2f6fb]">
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   <span className="text-xs font-bold uppercase tracking-wider">Email support</span>
                 </div>
-                <p className="mt-2 text-sm font-semibold text-ink">support@ubuild.co.ke</p>
-                <p className="mt-1 text-xs text-ink/60">
+                <p className="mt-2 text-sm font-semibold text-[#f2f6fb]">support@ubuild.co.ke</p>
+                <p className="mt-1 text-xs text-[#9fb3cc]">
                   Available Monday to Friday, 8:00 AM – 5:00 PM EAT.
                 </p>
               </div>
 
-              <div className="rounded-lg border border-navy/15 p-4 text-xs text-ink/70 dark:text-white">
-                <p className="font-semibold text-navy dark:text-white">Reporting site issues or defects?</p>
+              <div className="rounded-lg border border-[rgba(190,214,245,0.16)] p-4 text-xs text-[#9fb3cc]">
+                <p className="font-semibold text-[#f2f6fb]">Reporting site issues or defects?</p>
                 <p className="mt-1">
                   You can log blockers directly inside your project under the{" "}
-                  <span className="font-semibold text-navy dark:text-white">Issues</span> tab, where the team coordinator
+                  <span className="font-semibold text-[#f2f6fb]">Issues</span> tab, where the team coordinator
                   and site supervisor receive immediate visibility.
                 </p>
               </div>

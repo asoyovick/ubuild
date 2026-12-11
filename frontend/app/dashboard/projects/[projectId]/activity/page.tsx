@@ -19,7 +19,7 @@ export default async function ProjectActivityPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65 dark:text-white">{result.error}</p>
+          <p className="text-sm text-[#9fb3cc]">{result.error}</p>
           <div className="mt-4"><RetryButton /></div>
         </CardBody>
       </Card>
@@ -32,7 +32,7 @@ export default async function ProjectActivityPage({
     return (
       <Card>
         <CardBody>
-          <p className="text-sm text-ink/65 dark:text-white">Project activity is not available for your role in this project.</p>
+          <p className="text-sm text-[#9fb3cc]">Project activity is not available for your role in this project.</p>
         </CardBody>
       </Card>
     );
@@ -53,28 +53,28 @@ export default async function ProjectActivityPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Activity</h1>
-        <p className="mt-1 text-sm text-ink/60">Recent changes in {workspace.project.name}.</p>
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Activity</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">Recent changes in {workspace.project.name}.</p>
       </div>
 
       <Card>
         <CardHeader title="Recent activity" subtitle="Recorded project changes." />
         <CardBody>
           {entries.length === 0 ? (
-            <p className="text-sm text-ink/70 dark:text-white">No activity has been recorded yet.</p>
+            <p className="text-sm text-[#9fb3cc]">No activity has been recorded yet.</p>
           ) : (
-            <ul className="divide-y divide-navy/10">
+            <ul className="divide-y divide-[rgba(190,214,245,0.14)]">
               {entries.map((entry) => {
                 const Icon = actionIcons[entry.action] ?? Activity;
                 return (
                   <li key={entry.id} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
-                    <Icon className="mt-0.5 h-4.5 w-4.5 shrink-0 text-navy/60 dark:text-white" aria-hidden="true" />
+                    <Icon className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#9fb3cc]" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-ink dark:text-white">
+                      <p className="text-sm font-semibold text-[#f2f6fb]">
                         {entry.action.replaceAll("_", " ")}
                       </p>
-                      <p className="mt-0.5 text-xs text-ink/55 dark:text-white">{entry.details}</p>
-                      <p className="mt-1 text-xs text-ink/45 dark:text-white">
+                      <p className="mt-0.5 text-xs text-[#9fb3cc]">{entry.details}</p>
+                      <p className="mt-1 text-xs text-[#9fb3cc]">
                         {new Date(entry.createdAt).toLocaleString("en-GB", {
                           day: "numeric",
                           month: "short",

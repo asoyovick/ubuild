@@ -107,6 +107,62 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
+/* ------------------------------------------------------------------ */
+/* Authenticated owner dashboard: glass-panel navy/amber theme.         */
+/* Scoped by .glass-page so the marketing site keeps its light look.   */
+/* ------------------------------------------------------------------ */
+
+.glass-page {
+  min-height: 100vh;
+  color: #eef3fa;
+  background:
+    radial-gradient(1100px 520px at 88% -8%, rgba(245, 183, 0, 0.18), transparent 62%),
+    radial-gradient(900px 620px at -8% 104%, rgba(45, 110, 220, 0.2), transparent 60%),
+    #041c3d;
+}
+
+.glass-panel {
+  background: rgba(6, 42, 89, 0.45);
+  border: 1px solid rgba(190, 214, 245, 0.18);
+  border-radius: 12px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-panel--accent {
+  background: #f5b700;
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #041c3d;
+}
+
+.glass-ink {
+  color: #f2f6fb;
+}
+
+.glass-muted {
+  color: #9fb3cc;
+}
+
+.glass-rule {
+  border-color: rgba(190, 214, 245, 0.16);
+}
+
+/*
+ * Applied to every authenticated area (owner, professional, workspace).
+ * Remaps the shared light-theme CSS variables to their glass equivalents
+ * so Card, CardHeader, CardBody and all var()-based utilities flip to the
+ * dark theme automatically inside this subtree.
+ */
+.glass-scope {
+  --text: #f2f6fb;
+  --muted: #9fb3cc;
+  --border: rgba(190, 214, 245, 0.18);
+  --surface: rgba(6, 42, 89, 0.45);
+  --bg: #041c3d;
+  --bg-alt: rgba(4, 28, 61, 0.55);
+  color: #eef3fa;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

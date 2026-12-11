@@ -27,8 +27,8 @@ export default async function OpportunitiesPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">Opportunities</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <h1 className="text-2xl font-bold text-[#f2f6fb] sm:text-3xl">Opportunities</h1>
+        <p className="mt-1 text-sm text-[#9fb3cc]">
           Discover the work clients are publishing, apply with your proposed fee, and track your applications.
           A UBuild engagement only begins when the client selects you and approves the agreed terms.
         </p>
@@ -37,7 +37,7 @@ export default async function OpportunitiesPage({
       {!opportunities.ok || !opportunities.data ? (
         <Card>
           <CardBody>
-            <p className="text-sm text-ink/65">{opportunities.error}</p>
+            <p className="text-sm text-[#9fb3cc]">{opportunities.error}</p>
             <div className="mt-4">
               <RetryButton />
             </div>
