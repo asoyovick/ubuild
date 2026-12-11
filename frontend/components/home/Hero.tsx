@@ -19,13 +19,19 @@ export function Hero() {
       </div>
 
       <div className="site-container relative flex flex-1 flex-col pb-0 pt-20 sm:pt-24 lg:pt-28">
-        <div className="mx-auto max-w-4xl pb-16 text-center sm:pb-20 lg:pb-24">
+        <div className="mt-8 max-w-4xl pb-16 sm:mt-10 sm:pb-20 lg:mt-12 lg:pb-24">
           <h1 className="font-heading text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
             Build in Kenya with clarity and control.
           </h1>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link href="/register" className="inline-flex items-center justify-center rounded-[2px] border border-white/70 bg-transparent px-6 py-3.5 text-base font-semibold text-white hover:border-amber hover:text-amber">
-              Create a workspace
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl">
+            UBuild combines on-site coordination with a shared project workspace, so owners and their teams always know who is involved, what has changed, and what comes next.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link href="/register" className="inline-flex items-center justify-center rounded-[2px] border border-amber bg-amber px-6 py-3.5 text-base font-semibold text-[#0D1B2E] transition-colors hover:bg-[#FFC928]">
+              Create your workspace
+            </Link>
+            <Link href="/how-it-works" className="inline-flex items-center justify-center rounded-[2px] border border-white/70 bg-transparent px-6 py-3.5 text-base font-semibold text-white transition-colors hover:border-amber hover:text-amber">
+              See how it works
             </Link>
           </div>
         </div>
