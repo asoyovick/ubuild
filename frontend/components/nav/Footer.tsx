@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const SERVICE_LINKS = [
   { label: "Project planning and budgeting", href: "/services#planning-budgeting" },
@@ -21,9 +21,7 @@ export function Footer() {
       <div className="site-container py-14 sm:py-16">
         <div className="grid gap-10 border-b border-white/10 pb-10 sm:grid-cols-2 xl:grid-cols-4">
           <div>
-            <Link href="/" className="inline-flex items-center" aria-label="UBuild home">
-              <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} sizes="132px" className="h-10 w-auto brightness-0 invert" />
-            </Link>
+            <BrandLogo className="h-10 w-auto" />
             <p className="mt-5 max-w-sm text-base leading-relaxed text-white">
               A construction project coordination firm and workspace for property owners and teams in Kenya.
             </p>

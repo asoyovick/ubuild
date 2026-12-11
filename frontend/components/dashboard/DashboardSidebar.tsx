@@ -14,6 +14,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { PROJECT_ROLE_LABELS, type ProjectRole } from "@/lib/projects/types";
 
 const NAV = [
@@ -65,20 +66,7 @@ export function DashboardSidebar({
   const sidebarContent = (
     <div className="flex h-full flex-col border-r border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.88)] text-white backdrop-blur-xl">
       <div className="flex items-center justify-between px-6 py-5">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent">
-            <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" aria-hidden="true">
-              <path
-                d="M4 4h4v9a4 4 0 0 0 8 0V4"
-                stroke="#062A59"
-                strokeWidth="3"
-                strokeLinecap="square"
-              />
-              <path d="M4 20h16" stroke="#062A59" strokeWidth="3" strokeLinecap="square" />
-            </svg>
-          </span>
-          <span className="heading-display text-xl tracking-wider">UBUILD</span>
-        </Link>
+        <BrandLogo className="h-9 w-auto" />
         <button
           type="button"
           onClick={() => setOpen(false)}
@@ -225,7 +213,7 @@ export function DashboardSidebar({
     <>
       {/* Mobile top bar */}
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[rgba(190,214,245,0.18)] bg-[rgba(4,28,61,0.94)] px-4 py-3 text-white backdrop-blur-lg lg:hidden">
-        <span className="heading-display text-lg tracking-wider text-white">UBUILD</span>
+        <BrandLogo className="h-8 w-auto" />
         <button
           type="button"
           onClick={() => setOpen(true)}

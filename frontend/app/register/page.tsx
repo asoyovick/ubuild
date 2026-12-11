@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { AlertCircle, Eye, EyeOff, Globe, Loader2 } from "lucide-react";
 import { AuthBackground } from "@/components/auth/AuthBackground";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import {
   PROFESSIONAL_CATEGORIES,
   PROFESSIONAL_CATEGORY_LABELS,
@@ -115,31 +115,11 @@ export default function RegisterPage() {
 
       <div className="relative z-10 flex min-h-[100dvh] flex-col">
         <header className="px-5 py-[18px] sm:px-8 sm:py-[22px]">
-          <Link href="/" aria-label="UBuild home" className="inline-flex items-center">
-            <Image src="/images/ubuildlogo.png" alt="UBuild" width={2172} height={724} sizes="132px" className="h-10 w-auto sm:h-11" />
-          </Link>
+          <BrandLogo />
         </header>
 
         <main className="flex flex-1 items-center justify-center px-5 py-8 sm:px-8">
           <div className="relative w-full max-w-[1120px]">
-            <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[280px] items-center min-[1000px]:flex">
-              <div>
-                <p className="font-heading text-[clamp(40px,6vw,76px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white [text-shadow:0_8px_30px_rgba(0,0,0,0.45)]">
-                  Start a project.
-                </p>
-                <p className="mt-4 text-base text-white">Create it, then invite your team.</p>
-              </div>
-            </div>
-
-            <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[280px] items-center justify-end min-[1000px]:flex">
-              <div className="text-right">
-                <p className="font-heading text-[clamp(40px,6vw,76px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white [text-shadow:0_8px_30px_rgba(0,0,0,0.45)]">
-                  Invite your team.
-                </p>
-                <p className="mt-4 text-base text-white">Each member gets a role.</p>
-              </div>
-            </div>
-
             <div className="mx-auto w-full max-w-[440px] rounded-[4px] border-t-[6px] border-t-[#F5B700] bg-[rgba(8,16,28,0.82)] px-[22px] pb-[26px] pt-[30px] shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-[6px] sm:px-9 sm:pb-[34px] sm:pt-10">
               <h1 className="font-heading text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">Create your account</h1>
               <p className="mt-3 text-sm text-white">
