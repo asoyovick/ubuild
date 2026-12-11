@@ -82,6 +82,10 @@ func OpenWithPool(target string, pool PoolConfig) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
+	if err = ensureVerificationAppendOnlyTriggers(db, postgres); err != nil {
+		db.Close()
+		return nil, err
+	}
 	return db, nil
 }
 
@@ -96,6 +100,7 @@ func migrationFiles(dialect string) []string {
 		"003_ubuild.sql",
 		"004_ubuild_integration.sql",
 		"005_account_types.sql",
+		"006_professional_verification.sql",
 	}
 	files := make([]string, 0, len(names))
 	for _, name := range names {
@@ -105,6 +110,51 @@ func migrationFiles(dialect string) []string {
 		files = append(files, name)
 	}
 	return files
+}
+
+// ensureVerificationAppendOnlyTriggers makes the verification review log
+// insert-only for every application, including direct SQL access. The trigger
+// bodies contain semicolons, so they are installed here rather than through the
+// statement-splitting migration loader.
+func ensureVerificationAppendOnlyTriggers(db *sql.DB, postgres bool) error {
+	if postgres {
+		if _, err := db.Exec(`CREATE OR REPLACE FUNCTION verification_reviews_append_only()
+			RETURNS trigger AS $$
+			BEGIN
+				RAISE EXCEPTION 'verification reviews are append-only';
+			END;
+			$$ LANGUAGE plpgsql`); err != nil {
+			return fmt.Errorf("create verification review guard: %w", err)
+		}
+		for _, trigger := range []string{"verification_reviews_no_update", "verification_reviews_no_delete"} {
+			event := "UPDATE"
+			if trigger == "verification_reviews_no_delete" {
+				event = "DELETE"
+			}
+			if _, err := db.Exec(fmt.Sprintf(`DROP TRIGGER IF EXISTS %s ON verification_reviews`, trigger)); err != nil {
+				return fmt.Errorf("reset %s: %w", trigger, err)
+			}
+			if _, err := db.Exec(fmt.Sprintf(`CREATE TRIGGER %s BEFORE %s ON verification_reviews
+				FOR EACH ROW EXECUTE FUNCTION verification_reviews_append_only()`, trigger, event)); err != nil {
+				return fmt.Errorf("create %s: %w", trigger, err)
+			}
+		}
+		return nil
+	}
+
+	for _, statement := range []string{
+		`CREATE TRIGGER IF NOT EXISTS verification_reviews_no_update
+			BEFORE UPDATE ON verification_reviews
+			BEGIN SELECT RAISE(ABORT, 'verification reviews are append-only'); END;`,
+		`CREATE TRIGGER IF NOT EXISTS verification_reviews_no_delete
+			BEFORE DELETE ON verification_reviews
+			BEGIN SELECT RAISE(ABORT, 'verification reviews are append-only'); END;`,
+	} {
+		if _, err := db.Exec(statement); err != nil {
+			return fmt.Errorf("create verification review guard: %w", err)
+		}
+	}
+	return nil
 }
 
 // applyMigrations runs each migration file exactly once, recording the applied

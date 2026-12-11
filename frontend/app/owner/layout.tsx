@@ -12,7 +12,7 @@ const sectionLinks = [
 export default async function OwnerLayout({ children }: { children: React.ReactNode }) {
   const user = await requireAuthenticatedUser();
   if (user.accountType !== "PROJECT_OWNER") {
-    redirect("/professional/dashboard");
+    redirect(user.accountType === "STAFF" ? "/staff/verifications" : "/professional/dashboard");
   }
   const projects = await listBackendProjects();
   const pendingInvitations = await countPendingInvitations(projects);

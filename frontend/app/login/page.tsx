@@ -63,7 +63,12 @@ export default function LoginPage() {
     }
 
     const accountType = data?.user?.accountType;
-    const target = accountType === "PROFESSIONAL" ? "/professional/dashboard" : "/owner/dashboard";
+    const target =
+      accountType === "STAFF"
+        ? "/staff/verifications"
+        : accountType === "PROFESSIONAL"
+          ? "/professional/dashboard"
+          : "/owner/dashboard";
     router.push(target);
     router.refresh();
   }
