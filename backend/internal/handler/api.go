@@ -242,11 +242,18 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 
 	// Backward compatibility: legacy registrations sent a project role in `role`.
 	if input.AccountType == "" && input.Role != "" {
-		if input.Role == "OWNER" {
+		switch {
+		case input.Role == "OWNER":
 			input.AccountType = "PROJECT_OWNER"
-		} else if projectRoles[input.Role] || professionalCategories[input.Role] {
+		case professionalCategories[input.Role]:
 			input.AccountType = "PROFESSIONAL"
 			input.ProfessionalCategory = input.Role
+		case projectRoles[input.Role]:
+			// SUPPLIER and COORDINATOR are project roles with no matching
+			// professional category. Preserve their ability to register and be
+			// invited as a professional under the generic category.
+			input.AccountType = "PROFESSIONAL"
+			input.ProfessionalCategory = "OTHER_PROFESSIONAL"
 		}
 	}
 
@@ -266,6 +273,11 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 		errs["confirmPassword"] = "Please confirm your password."
 	} else if input.Password != input.ConfirmPassword {
 		errs["confirmPassword"] = "The passwords do not match."
+	}
+	// A legacy client may still send `role`; reject values that are neither a
+	// project role nor a professional category.
+	if input.Role != "" && !projectRoles[input.Role] && !professionalCategories[input.Role] {
+		errs["role"] = "Choose a role from the list."
 	}
 
 	var profileRole *string
