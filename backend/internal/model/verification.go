@@ -22,6 +22,49 @@ const (
 // professional is warned that renewal is due.
 const VerificationExpiryWindow = 30 * 24 * time.Hour
 
+// professionalCategories is the single list of categories a professional can
+// claim. It mirrors the public registration form and the database CHECK.
+var professionalCategories = map[string]bool{
+	"ARCHITECT":          true,
+	"ENGINEER":           true,
+	"QUANTITY_SURVEYOR":  true,
+	"CONTRACTOR":         true,
+	"SITE_SUPERVISOR":    true,
+	"INTERIOR_DESIGNER":  true,
+	"ELECTRICIAN":        true,
+	"PLUMBER":            true,
+	"OTHER_PROFESSIONAL": true,
+}
+
+var regulators = map[string]bool{"NCA": true, "EBK": true, "BORAQS": true, "EPRA": true, "NONE": true}
+
+// ValidProfessionalCategory reports whether value is a recognised category.
+func ValidProfessionalCategory(value string) bool {
+	return professionalCategories[value]
+}
+
+// ValidRegulator reports whether value is a recognised regulator.
+func ValidRegulator(value string) bool {
+	return regulators[value]
+}
+
+// RegulatorForCategory maps a professional category to the regulator that
+// keeps its register. Categories without a dedicated regulator return NONE.
+func RegulatorForCategory(category string) string {
+	switch category {
+	case "CONTRACTOR":
+		return "NCA"
+	case "ENGINEER":
+		return "EBK"
+	case "ARCHITECT", "QUANTITY_SURVEYOR":
+		return "BORAQS"
+	case "ELECTRICIAN":
+		return "EPRA"
+	default:
+		return "NONE"
+	}
+}
+
 // VerificationSubmission is one application to be verified. Rejected applicants
 // resubmit with a new row so the prior application and reviews remain intact.
 type VerificationSubmission struct {
@@ -72,10 +115,26 @@ type VerificationDocument struct {
 // ProfessionalVerification is the professional's own or a staff member's view
 // of one application and its complete history.
 type ProfessionalVerification struct {
-	Status           VerificationStatus      `json:"status"`
-	ExpiresAt        string                  `json:"expiresAt,omitempty"`
-	Submission       *VerificationSubmission `json:"submission,omitempty"`
-	Reviews          []VerificationReview    `json:"reviews"`
-	Documents        []VerificationDocument  `json:"documents"`
-	ExpiryWindowDays int                     `json:"expiryWindowDays"`
+	Status            VerificationStatus      `json:"status"`
+	ExpiresAt         string                  `json:"expiresAt,omitempty"`
+	ProfessionalName  string                  `json:"professionalName,omitempty"`
+	ProfessionalEmail string                  `json:"professionalEmail,omitempty"`
+	Submission        *VerificationSubmission `json:"submission,omitempty"`
+	Reviews           []VerificationReview    `json:"reviews"`
+	Documents         []VerificationDocument  `json:"documents"`
+	// History contains every review across all of the professional's
+	// applications, so a later resubmission never erases an earlier rejection.
+	History          []VerificationReview `json:"history"`
+	ExpiryWindowDays int                  `json:"expiryWindowDays"`
+}
+
+// VerificationQueueItem is one application in the staff review queue. It is
+// only ever returned to authenticated staff accounts.
+type VerificationQueueItem struct {
+	Submission     VerificationSubmission `json:"submission"`
+	ApplicantName  string                 `json:"applicantName"`
+	ApplicantEmail string                 `json:"applicantEmail"`
+	Status         VerificationStatus     `json:"status"`
+	DocumentCount  int                    `json:"documentCount"`
+	SubmittedAt    string                 `json:"submittedAt"`
 }
