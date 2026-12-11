@@ -67,6 +67,11 @@ const STATUS_TONE: Record<VerificationStatus, string> = {
 
 const CAN_SUBMIT: VerificationStatus[] = ["unverified", "rejected", "expired"];
 
+const SUBMIT_HEADING: Partial<Record<VerificationStatus, string>> = {
+  rejected: "Resubmit your application",
+  expired: "Submit a new application",
+};
+
 export function VerificationPanel({ initial }: { initial: ProfessionalVerification }) {
   const router = useRouter();
   const [category, setCategory] = useState<string>(
@@ -76,14 +81,14 @@ export function VerificationPanel({ initial }: { initial: ProfessionalVerificati
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [renewing, setRenewing] = useState(false);
 
   const status = initial.status;
-  const canSubmit = CAN_SUBMIT.includes(status) || (status === "expiring_soon" && renewing);
+  const canSubmit = CAN_SUBMIT.includes(status);
   const canUpload = status === "submitted" || status === "under_review";
   const latestRejection = [...initial.reviews]
     .reverse()
     .find((review) => review.toStatus === "rejected");
+  const renewalWindowDays = initial.expiryWindowDays > 0 ? initial.expiryWindowDays : 30;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -103,8 +108,8 @@ export function VerificationPanel({ initial }: { initial: ProfessionalVerificati
       setError(result.error);
       return;
     }
-    setMessage("Your application is submitted. Staff will review it against the regulator register.");
-    router.refresh();
+     router.push("/professional/verification");
+     router.refresh();
   }
 
   async function upload(event: React.FormEvent<HTMLFormElement>) {
@@ -145,7 +150,20 @@ export function VerificationPanel({ initial }: { initial: ProfessionalVerificati
         )}
       </div>
 
-      <p className="text-sm text-[#9fb3cc]">
+        {initial.submission && (
+          <dl className="grid gap-3 rounded-md border border-[rgba(190,214,245,0.14)] bg-[rgba(4,28,61,0.35)] p-4 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-[#9fb3cc]">Category</dt>
+              <dd className="mt-1 text-[#f2f6fb]">{CATEGORY_LABELS[initial.submission.category] ?? initial.submission.category}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-[#9fb3cc]">Regulator</dt>
+              <dd className="mt-1 text-[#f2f6fb]">{initial.submission.regulator}</dd>
+            </div>
+          </dl>
+        )}
+
+        <p className="text-sm text-[#9fb3cc]">
         Your status is decided only by UBuild verification staff after they check the regulator register. Only
         the outcome — verified, under review, rejected or expired — is visible to clients. Your registration
         number and documents stay private.
@@ -162,19 +180,18 @@ export function VerificationPanel({ initial }: { initial: ProfessionalVerificati
           A staff reviewer has opened your application and is checking it against the regulator register.
         </p>
       )}
-      {status === "expiring_soon" && !renewing && (
+      {status === "expiring_soon" && (
         <div className="space-y-3 rounded-md border border-[rgba(245,183,0,0.3)] bg-[rgba(245,183,0,0.08)] px-4 py-3 text-sm text-[#f5d98a]">
           <p>
-            Your licence expires on {formatMoment(initial.expiresAt)}. Submit a renewed application before it
-            lapses so clients keep seeing you as verified.
+            Your licence expires on {formatMoment(initial.expiresAt)}. UBuild flags licences {renewalWindowDays} days
+            before expiry. Renew through staff before it lapses so clients keep seeing you as verified.
           </p>
-          <button
-            type="button"
-            onClick={() => setRenewing(true)}
-            className="inline-flex rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-ink hover:bg-accent-dark"
+          <a
+            href="/contact"
+            className="inline-flex rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-ink hover:bg-accent-dark focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700]"
           >
-            Renew verification
-          </button>
+            Contact staff to renew
+          </a>
         </div>
       )}
       {status === "expired" && (
@@ -192,7 +209,7 @@ export function VerificationPanel({ initial }: { initial: ProfessionalVerificati
       {canSubmit && (
         <form onSubmit={submit} className="space-y-4 border-t border-[rgba(190,214,245,0.16)] pt-4">
           <h3 className="text-sm font-semibold text-[#f2f6fb]">
-            {renewing ? "Renew verification" : "Apply for verification"}
+             {SUBMIT_HEADING[status] ?? "Apply for verification"}
           </h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-medium text-[#9fb3cc]">
@@ -241,7 +258,7 @@ export function VerificationPanel({ initial }: { initial: ProfessionalVerificati
             disabled={saving}
             className="inline-flex rounded-md bg-accent px-4 py-2 text-sm font-semibold text-ink hover:bg-accent-dark disabled:opacity-60"
           >
-            {saving ? "Submitting…" : renewing ? "Submit renewal" : "Submit application"}
+            {saving ? "Submitting…" : status === "unverified" ? "Submit application" : "Submit new application"}
           </button>
         </form>
       )}
@@ -269,7 +286,7 @@ export function VerificationPanel({ initial }: { initial: ProfessionalVerificati
               <input
                 type="file"
                 name="file"
-                accept="image/*,application/pdf"
+                 accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,image/tiff,image/heic,image/heif,application/pdf,text/plain,text/csv,.doc,.docx,.xls,.xlsx,.zip"
                 className="mt-1 w-full text-sm text-[#9fb3cc]"
               />
             </label>
