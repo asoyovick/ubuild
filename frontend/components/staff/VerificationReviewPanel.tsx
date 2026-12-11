@@ -33,6 +33,16 @@ export function VerificationReviewPanel({ initial }: { initial: ProfessionalVeri
     event.preventDefault();
     if (!submission) return;
     const values = new FormData(event.currentTarget);
+    const reference = String(values.get("regulatorCheckReference") ?? "").trim();
+    const note = String(values.get("note") ?? "").trim();
+    if (action === "VERIFY" && !reference) {
+      setError("Record the regulator check reference before verifying.");
+      return;
+    }
+    if (action === "REJECT" && !note) {
+      setError("Give the applicant a reason before rejecting.");
+      return;
+    }
     setSaving(true);
     setError("");
     setMessage("");
@@ -41,8 +51,8 @@ export function VerificationReviewPanel({ initial }: { initial: ProfessionalVeri
       "POST",
       {
         action,
-        regulatorCheckReference: String(values.get("regulatorCheckReference") ?? ""),
-        note: String(values.get("note") ?? ""),
+         regulatorCheckReference: reference,
+         note,
         expiresAt: String(values.get("expiresAt") ?? ""),
         worksValueLimitCents: Math.round(Number(values.get("worksValueLimit") ?? 0) * 100),
       },
@@ -52,7 +62,8 @@ export function VerificationReviewPanel({ initial }: { initial: ProfessionalVeri
       setError(result.error);
       return;
     }
-    setMessage("Decision recorded in the append-only audit log.");
+    setMessage("Decision recorded in the append-only audit log. Moving this application out of the queue…");
+    router.push("/staff/verifications");
     router.refresh();
   }
 
