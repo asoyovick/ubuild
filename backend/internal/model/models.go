@@ -1,11 +1,30 @@
 package model
 
 type User struct {
-	ID          string  `json:"id"`
-	Name        string  `json:"name"`
-	Email       string  `json:"email"`
-	AccountType string  `json:"accountType"`
-	ProfileRole *string `json:"profileRole"`
+	ID            string            `json:"id"`
+	Name          string            `json:"name"`
+	Email         string            `json:"email"`
+	Phone         *string           `json:"phone"`
+	AccountType   string            `json:"accountType"`
+	ProfileRole   *string           `json:"profileRole"`
+	Memberships   []UserMembership  `json:"memberships"`
+	Verification  *UserVerification `json:"verification,omitempty"`
+	EmailVerified bool              `json:"emailVerified"`
+	PhoneVerified bool              `json:"phoneVerified"`
+}
+
+// UserMembership is the intentionally narrow membership projection returned
+// by /api/auth/me. The full Membership type below remains for project teams.
+type UserMembership struct {
+	ProjectID string `json:"projectId"`
+	Role      string `json:"role"`
+}
+
+type UserVerification struct {
+	Status      VerificationStatus `json:"status"`
+	SubmittedAt *string            `json:"submittedAt"`
+	ReviewedAt  *string            `json:"reviewedAt"`
+	Reason      *string            `json:"reason"`
 }
 
 type Project struct {
