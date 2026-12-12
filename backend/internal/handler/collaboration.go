@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ubuild/backend/internal/auth"
+	"github.com/ubuild/backend/internal/middleware"
 	"github.com/ubuild/backend/internal/model"
 	"github.com/ubuild/backend/internal/service"
 )
@@ -500,11 +502,15 @@ func (a *API) createInvitation(w http.ResponseWriter, r *http.Request) {
 	id := newID()
 	createdAt := now()
 	expiresAt := time.Now().UTC().Add(7 * 24 * time.Hour).Format(time.RFC3339Nano)
-	if _, err := a.DB.Exec(`INSERT INTO invitations(id,project_id,invited_by_user_id,email,role,token,status,created_at,expires_at) VALUES($1,$2,$3,$4,$5,$6,'PENDING',$7,$8)`, id, access.Project.ID, access.User.ID, input.Email, input.Role, token, createdAt, expiresAt); err != nil {
+	hash := auth.TokenHash(token)
+	if _, err := a.DB.Exec(`INSERT INTO invitations(id,project_id,invited_by_user_id,email,role,token,token_hash,status,created_at,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,'PENDING',$8,$9)`, id, access.Project.ID, access.User.ID, input.Email, input.Role, token, hash, createdAt, expiresAt); err != nil {
 		a.serverError(w, "Unable to create the invitation.")
 		return
 	}
-	a.recordAudit(access.Project.ID, access.User.ID, "invitation_created", "Invited "+input.Email+" as "+input.Role)
+	a.recordAudit(access.Project.ID, access.User.ID, "invitation_created", "Invitation created")
+	actor := access.User.ID
+	project := access.Project.ID
+	middleware.Record(r.Context(), a.DB, &actor, &project, "invitation.created", "invitation created")
 	a.created(w, map[string]any{"token": token, "invitation": map[string]string{"id": id, "email": input.Email, "role": input.Role, "status": "PENDING", "expiresAt": expiresAt}, "message": "Invitation created. Share the link with the recipient."})
 }
 
@@ -514,7 +520,7 @@ func (a *API) revokeInvitation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	token := r.PathValue("token")
-	result, err := a.DB.Exec(`UPDATE invitations SET status='REVOKED' WHERE token=$1 AND project_id=$2 AND status='PENDING'`, token, access.Project.ID)
+	result, err := a.DB.Exec(`UPDATE invitations SET status='REVOKED',revoked_at=$1 WHERE token_hash=$2 AND project_id=$3 AND status='PENDING'`, now(), auth.TokenHash(token), access.Project.ID)
 	if err != nil {
 		a.serverError(w, "Unable to revoke the invitation.")
 		return
@@ -525,6 +531,9 @@ func (a *API) revokeInvitation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.recordAudit(access.Project.ID, access.User.ID, "invitation_revoked", "Revoked invitation")
+	actor := access.User.ID
+	project := access.Project.ID
+	middleware.Record(r.Context(), a.DB, &actor, &project, "invitation.revoked", "invitation revoked")
 	writeJSON(w, http.StatusOK, map[string]string{"message": "Invitation revoked."})
 }
 
@@ -546,7 +555,7 @@ func (a *API) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var invitationID, projectID, email, role, status, expiresAt string
-	err = a.DB.QueryRow(`SELECT id,project_id,email,role,status,expires_at FROM invitations WHERE token=$1`, input.Token).Scan(&invitationID, &projectID, &email, &role, &status, &expiresAt)
+	err = a.DB.QueryRow(`SELECT id,project_id,email,role,status,expires_at FROM invitations WHERE token_hash=$1 AND accepted_at IS NULL AND revoked_at IS NULL`, auth.TokenHash(input.Token)).Scan(&invitationID, &projectID, &email, &role, &status, &expiresAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		a.notFound(w, "This invitation is invalid, expired, or has already been used.")
 		return
@@ -577,6 +586,7 @@ func (a *API) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback()
 	var membershipID, membershipStatus string
+	membershipAction := "membership.added"
 	err = tx.QueryRow(`SELECT id,status FROM memberships WHERE user_id=$1 AND project_id=$2`, u.ID, projectID).Scan(&membershipID, &membershipStatus)
 	if errors.Is(err, sql.ErrNoRows) {
 		membershipID = newID()
@@ -588,6 +598,7 @@ func (a *API) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 		a.serverError(w, "Unable to accept the invitation.")
 		return
 	} else {
+		membershipAction = "membership.role.changed"
 		if _, err = tx.Exec(`UPDATE memberships SET role=$1,status='ACTIVE',updated_at=$2 WHERE id=$3`, role, nowValue, membershipID); err != nil {
 			a.serverError(w, "Unable to accept the invitation.")
 			return
@@ -597,7 +608,7 @@ func (a *API) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 		a.serverError(w, "Unable to accept the invitation.")
 		return
 	}
-	if _, err = tx.Exec(`INSERT INTO audit_entries(id,project_id,user_id,action,details,created_at) VALUES($1,$2,$3,'membership_created',$4,$5)`, newID(), projectID, u.ID, "Joined project via invitation as "+role, nowValue); err != nil {
+	if _, err = tx.Exec(`INSERT INTO audit_entries(id,project_id,user_id,action,details,created_at) VALUES($1,$2,$3,$4,$5,$6)`, newID(), projectID, u.ID, membershipAction, "Membership changed via invitation", nowValue); err != nil {
 		// Audit failure must not block membership acceptance.
 		_ = err
 	}
@@ -605,5 +616,8 @@ func (a *API) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 		a.serverError(w, "Unable to accept the invitation.")
 		return
 	}
+	actor := u.ID
+	projectRef := projectID
+	middleware.Record(r.Context(), a.DB, &actor, &projectRef, "invitation.accepted", "invitation accepted")
 	writeJSON(w, http.StatusOK, map[string]any{"project": project, "membership": model.Membership{ID: membershipID, UserID: u.ID, ProjectID: projectID, Role: role, Status: "ACTIVE", JoinedAt: nowValue, UpdatedAt: nowValue}, "message": "You have joined the project."})
 }

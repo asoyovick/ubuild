@@ -1,7 +1,9 @@
 package repository
 
 import (
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -86,7 +88,30 @@ func OpenWithPool(target string, pool PoolConfig) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
+	if err = backfillInvitationHashes(db); err != nil {
+		db.Close()
+		return nil, err
+	}
 	return db, nil
+}
+
+func backfillInvitationHashes(db *sql.DB) error {
+	rows, err := db.Query(`SELECT id,token FROM invitations WHERE token_hash IS NULL AND token IS NOT NULL`)
+	if err != nil {
+		return fmt.Errorf("load invitation tokens: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, token string
+		if err := rows.Scan(&id, &token); err != nil {
+			return err
+		}
+		sum := sha256.Sum256([]byte(token))
+		if _, err := db.Exec(`UPDATE invitations SET token_hash=$1,expires_at=$2 WHERE id=$3`, hex.EncodeToString(sum[:]), time.Now().UTC().Add(7*24*time.Hour).Format(time.RFC3339Nano), id); err != nil {
+			return err
+		}
+	}
+	return rows.Err()
 }
 
 // migrationFiles lists the migrations that must be applied for a dialect.
@@ -101,6 +126,9 @@ func migrationFiles(dialect string) []string {
 		"004_ubuild_integration.sql",
 		"005_account_types.sql",
 		"006_professional_verification.sql",
+		"007_auth_hardening.sql",
+		"008_audit_nullable.sql",
+		"009_notifications.sql",
 	}
 	files := make([]string, 0, len(names))
 	for _, name := range names {
