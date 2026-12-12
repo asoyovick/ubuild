@@ -6,9 +6,12 @@ import Link from "next/link";
 import { AlertCircle, Globe, Loader2 } from "lucide-react";
 import { AuthBackground } from "@/components/auth/AuthBackground";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -34,43 +37,16 @@ export default function LoginPage() {
       return;
     }
 
-    let response: Response;
     try {
-      response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/backend"}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim(),
-          password,
-        }),
-      });
-    } catch {
+      await login(email.trim(), password);
+      router.push(new URLSearchParams(window.location.search).get("next") || "/");
+    } catch (reason) {
       setStatus("error");
-      setServerError("We couldn't reach the server. Check your connection and try again.");
+      if (reason instanceof ApiError && reason.status === 429) setServerError("Too many attempts. Try again in a minute.");
+      else if (reason instanceof ApiError && reason.body?.errors) setErrors(Object.fromEntries(Object.entries(reason.body.errors).filter(([, value]) => typeof value === "string")) as Record<string, string>);
+      else setServerError(reason instanceof Error ? reason.message : "Something went wrong. Please try again.");
       return;
     }
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      setStatus("error");
-      if (data.errors) {
-        setErrors(data.errors);
-      } else {
-        setServerError(data.error ?? "Something went wrong. Please try again.");
-      }
-      return;
-    }
-
-    const accountType = data?.user?.accountType;
-    const target =
-      accountType === "STAFF"
-        ? "/staff/verifications"
-        : accountType === "PROFESSIONAL"
-          ? "/professional/dashboard"
-          : "/owner/dashboard";
-    router.push(target);
-    router.refresh();
   }
 
   const fieldClass = (field: string) =>

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { PROJECT_STAGES, stageLabel } from "@/lib/ubuild-shared";
+import { ApiError, apiRequest } from "@/lib/api";
 
 export function ProjectCreateForm() {
   const router = useRouter();
@@ -17,10 +18,7 @@ export function ProjectCreateForm() {
     const values = new FormData(form);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/backend"}/projects`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const result = await apiRequest<{ project: { id: string } }>("projects", { method: "POST", body: JSON.stringify({
           name: String(values.get("name") ?? ""),
           location: String(values.get("location") ?? ""),
           type: String(values.get("type") ?? ""),
@@ -29,17 +27,11 @@ export function ProjectCreateForm() {
           budgetCents: Math.round(Number(values.get("budget") ?? 0) * 100),
           currency: String(values.get("currency") ?? "KES"),
           constructionStage: String(values.get("constructionStage") ?? "DESIGN"),
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        setError(Object.values(result.errors ?? {})[0] as string ?? result.error ?? "We couldn't create the project. Check the details and try again.");
-        return;
-      }
+        }) });
       router.push(`/dashboard/projects/${result.project.id}`);
       router.refresh();
-    } catch {
-      setError("We couldn't reach the server. Please try again.");
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : "We couldn't reach the server. Please try again.");
     } finally {
       setSaving(false);
     }

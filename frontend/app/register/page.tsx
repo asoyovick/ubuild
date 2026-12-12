@@ -12,9 +12,12 @@ import {
   type AccountType,
   type ProfessionalCategory,
 } from "@/lib/projects/types";
+import { ApiError, apiRequest } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { refetch } = useAuth();
   const [accountType, setAccountType] = useState<AccountType>("PROJECT_OWNER");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -57,41 +60,24 @@ export default function RegisterPage() {
       return;
     }
 
-    let response: Response;
     try {
-      response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/backend"}/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await apiRequest("auth/register", { method: "POST", body: JSON.stringify({
           name: name.trim(),
           email: email.trim().toLowerCase(),
           accountType,
           ...(accountType === "PROFESSIONAL" ? { professionalCategory } : {}),
           password,
           confirmPassword,
-        }),
-      });
-    } catch {
+        }) }, { skipAuthHandling: true });
+      await refetch();
+      router.push("/");
+      router.refresh();
+    } catch (reason) {
       setStatus("error");
-      setServerError("We couldn't reach the server. Check your connection and try again.");
+      if (reason instanceof ApiError && reason.body?.errors) setErrors(Object.fromEntries(Object.entries(reason.body.errors).filter(([, value]) => typeof value === "string")) as Record<string, string>);
+      else setServerError(reason instanceof Error ? reason.message : "Something went wrong. Please try again.");
       return;
     }
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      setStatus("error");
-      if (data.errors) {
-        setErrors(data.errors);
-      } else {
-        setServerError(data.error ?? "Something went wrong. Please try again.");
-      }
-      return;
-    }
-
-    const type = data?.user?.accountType as AccountType | undefined;
-    router.push(type === "PROFESSIONAL" ? "/professional/verification" : "/owner/dashboard");
-    router.refresh();
   }
 
   const fieldClass = (field: string) =>

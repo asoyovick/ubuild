@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { PROJECT_ROLE_LABELS, type ProjectRole } from "@/lib/projects/types";
+import { useAuth } from "@/lib/auth-context";
 
 const NAV = [
   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
@@ -41,18 +42,15 @@ export function DashboardSidebar({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const { logout } = useAuth();
   const activeProject = projects.find((project) =>
     pathname.startsWith(`/dashboard/projects/${project.id}`),
   );
 
   async function handleSignOut() {
     setSigningOut(true);
-    try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/backend"}/auth/logout`, { method: "POST" });
-    } finally {
+    try { await logout(); } finally {
       setSigningOut(false);
-      router.push("/");
-      router.refresh();
     }
   }
 

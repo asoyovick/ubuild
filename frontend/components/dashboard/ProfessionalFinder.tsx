@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import type { Professional, Recommendation } from "@/lib/ubuild-shared";
+import { ApiError, apiRequest } from "@/lib/api";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/backend";
 
 export function ProfessionalFinder({
   professionals,
@@ -24,17 +24,10 @@ export function ProfessionalFinder({
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(
-        `${API_BASE}/professionals/recommendations?stage=${encodeURIComponent(stage)}&scope=${encodeURIComponent(scope)}`,
-      );
-      const body = await response.json().catch(() => null);
-      if (!response.ok) {
-        setError(body?.error ?? "We couldn't rank professionals right now.");
-        return;
-      }
+      const body = await apiRequest<{ recommendations: Recommendation[] }>(`professionals/recommendations?stage=${encodeURIComponent(stage)}&scope=${encodeURIComponent(scope)}`);
       setResults(body.recommendations ?? []);
-    } catch {
-      setError("We couldn't reach the professional directory. Please try again.");
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : "We couldn't reach the professional directory. Please try again.");
     } finally {
       setLoading(false);
     }
