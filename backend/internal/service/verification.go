@@ -1,13 +1,16 @@
 package service
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
+	"html"
 	"strings"
 	"time"
 
 	"github.com/ubuild/backend/internal/model"
+	"github.com/ubuild/backend/internal/notification"
 )
 
 // VerificationService owns professional onboarding and regulator verification.
@@ -18,11 +21,19 @@ import (
 // "expired" are computed from the recorded licence expiry, so no scheduler can
 // silently approve or reject an application.
 type VerificationService struct {
-	db *sql.DB
+	db                *sql.DB
+	emailSender       notification.EmailSender
+	notificationError func(userID, channel string)
 }
 
 func NewVerificationService(db *sql.DB) *VerificationService {
 	return &VerificationService{db: db}
+}
+
+func (s *VerificationService) WithNotifications(sender notification.EmailSender, onError func(userID, channel string)) *VerificationService {
+	s.emailSender = sender
+	s.notificationError = onError
+	return s
 }
 
 // SubmitVerificationInput is the professional's declaration to a regulator.
@@ -118,7 +129,12 @@ func (s *VerificationService) Submit(in SubmitVerificationInput) (*model.Profess
 	if err = tx.Commit(); err != nil {
 		return nil, err
 	}
-	return s.Get(in.ProfessionalID)
+	result, err := s.Get(in.ProfessionalID)
+	if err != nil {
+		return nil, err
+	}
+	s.notifyEmail(in.ProfessionalID, result.ProfessionalEmail, "Verification application received", "<p>We received your professional verification application.</p>")
+	return result, nil
 }
 
 // Get returns the professional's own application, its complete review history
@@ -367,7 +383,26 @@ func (s *VerificationService) Review(in ReviewInput) (*model.ProfessionalVerific
 	if err = tx.Commit(); err != nil {
 		return nil, err
 	}
-	return s.GetBySubmission(in.SubmissionID)
+	result, err := s.GetBySubmission(in.SubmissionID)
+	if err != nil {
+		return nil, err
+	}
+	switch to {
+	case string(model.VerificationVerified):
+		s.notifyEmail(professionalID, result.ProfessionalEmail, "Verification approved", "<p>Your professional verification has been approved.</p>")
+	case string(model.VerificationRejected):
+		s.notifyEmail(professionalID, result.ProfessionalEmail, "Verification rejected", "<p>Your professional verification was rejected.</p><p>Reason: "+html.EscapeString(in.Note)+"</p>")
+	}
+	return result, nil
+}
+
+func (s *VerificationService) notifyEmail(userID, address, subject, body string) {
+	if s.emailSender == nil || address == "" {
+		return
+	}
+	if _, err := s.emailSender.Send(context.Background(), address, subject, body); err != nil && s.notificationError != nil {
+		s.notificationError(userID, "email")
+	}
 }
 
 // SubmissionForUpload authorises a document upload. Consent is checked again at
