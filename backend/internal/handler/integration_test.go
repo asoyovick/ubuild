@@ -37,8 +37,7 @@ func applyToOpportunity(t *testing.T, h http.Handler, professional *http.Cookie,
 }
 
 func TestMarketplaceToEngagementWorkflow(t *testing.T) {
-	db, _ := uBuildAPI(t)
-	h := (&API{DB: db, Origin: "http://localhost:3000", UploadDir: t.TempDir(), ProviderSecret: testProviderSecret}).Handler()
+	db, h := uBuildAPI(t)
 	owner, _ := registerTest(h, t, "market-client@example.test", "OWNER")
 	professional, professionalID := registerTest(h, t, "market-builder@example.test", "CONTRACTOR")
 	if res := call(h, "PUT", "/api/professionals/me", map[string]any{
@@ -88,7 +87,8 @@ func TestMarketplaceToEngagementWorkflow(t *testing.T) {
 
 	// Selection only proposes the engagement. The professional is not a
 	// project member and cannot read the workspace until it is approved.
-	if res := call(h, "GET", "/api/projects/"+projectID+"/workspace", nil, professional); res.Code != http.StatusNotFound {
+	// Pending professionals have no active membership; strict middleware denies them with 403.
+	if res := call(h, "GET", "/api/projects/"+projectID+"/workspace", nil, professional); res.Code != http.StatusForbidden {
 		t.Fatalf("pending engagement granted workspace access: status=%d", res.Code)
 	}
 
@@ -216,7 +216,8 @@ func TestMessagesAndFinancialVisibilityAcrossTheSameRecords(t *testing.T) {
 	}
 
 	outsider, _ := registerTest(h, t, "message-outsider@example.test", "OWNER")
-	if res := call(h, "GET", "/api/projects/"+projectID+"/messages", nil, outsider); res.Code != http.StatusNotFound {
+	// Cross-project authorization returns 403 without revealing message/project existence.
+	if res := call(h, "GET", "/api/projects/"+projectID+"/messages", nil, outsider); res.Code != http.StatusForbidden {
 		t.Fatalf("outsider reading messages: status=%d body=%s", res.Code, res.Body.String())
 	}
 
