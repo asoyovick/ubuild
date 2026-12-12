@@ -1,0 +1,282 @@
+package handler
+
+import (
+	"database/sql"
+	"net/http"
+	"testing"
+	"time"
+)
+
+func TestPendingProfessionalBlockedFromProjectRoutes(t *testing.T) {
+	_, h := testAPI(t)
+	professional, _ := registerUnverifiedTest(h, t, "gate-projects@example.test", "ARCHITECT")
+	routes := []struct {
+		method string
+		path   string
+	}{
+		{"GET", "/api/projects/p"}, {"PATCH", "/api/projects/p"},
+		{"GET", "/api/projects/p/workspace"}, {"GET", "/api/projects/p/members"}, {"GET", "/api/projects/p/audit"},
+		{"POST", "/api/projects/p/tasks"}, {"PATCH", "/api/projects/p/tasks/t"},
+		{"POST", "/api/projects/p/milestones"}, {"PATCH", "/api/projects/p/milestones/m"},
+		{"POST", "/api/projects/p/budget-items"}, {"POST", "/api/projects/p/expenses"}, {"PATCH", "/api/projects/p/expenses/e"},
+		{"POST", "/api/projects/p/documents"}, {"GET", "/api/projects/p/documents/d/download"},
+		{"POST", "/api/projects/p/reports"}, {"POST", "/api/projects/p/approvals"}, {"PATCH", "/api/projects/p/approvals/a"},
+		{"POST", "/api/projects/p/quotations"}, {"PATCH", "/api/projects/p/quotations/q"},
+		{"POST", "/api/projects/p/boq"}, {"POST", "/api/projects/p/issues"}, {"PATCH", "/api/projects/p/issues/i"},
+		{"GET", "/api/projects/p/invitations"}, {"POST", "/api/projects/p/invitations"}, {"DELETE", "/api/projects/p/invitations/token"},
+		{"GET", "/api/projects/p/engagements"}, {"POST", "/api/projects/p/engagements"},
+		{"POST", "/api/projects/p/engagements/e/approve"}, {"POST", "/api/projects/p/engagements/e/complete"},
+		{"GET", "/api/projects/p/engagements/e/variations"}, {"POST", "/api/projects/p/engagements/e/variations"},
+		{"POST", "/api/projects/p/variations/v/decide"}, {"POST", "/api/projects/p/engagements/e/ratings"},
+		{"GET", "/api/projects/p/funds"}, {"POST", "/api/projects/p/funds"}, {"POST", "/api/projects/p/deposits"},
+		{"POST", "/api/projects/p/funds/allocate"}, {"GET", "/api/projects/p/ledger"},
+		{"GET", "/api/projects/p/payment-requests"}, {"POST", "/api/projects/p/payment-requests"},
+		{"POST", "/api/projects/p/payment-requests/r/authorize"}, {"POST", "/api/projects/p/payment-requests/r/reject"},
+		{"GET", "/api/projects/p/payment-requests/r/instructions"}, {"PUT", "/api/projects/p/provider"},
+		{"GET", "/api/projects/p/opportunities"}, {"POST", "/api/projects/p/opportunities"},
+		{"POST", "/api/projects/p/opportunities/o/close"}, {"POST", "/api/projects/p/applications/a/decide"},
+		{"POST", "/api/projects/p/applications/a/select"}, {"POST", "/api/projects/p/applications/a/withdraw"},
+		{"GET", "/api/projects/p/recommendations"}, {"GET", "/api/projects/p/allocations"},
+		{"POST", "/api/projects/p/allocations/a/cancel"}, {"GET", "/api/projects/p/financials/me"},
+		{"GET", "/api/projects/p/messages"}, {"POST", "/api/projects/p/messages"},
+		{"POST", "/api/projects/p/payment-requests/r/revisions"}, {"POST", "/api/projects/p/payment-requests/r/resubmit"},
+	}
+	for _, route := range routes {
+		res := call(h, route.method, route.path, nil, professional)
+		if res.Code != http.StatusForbidden {
+			t.Errorf("pending professional %s %s: status=%d body=%s", route.method, route.path, res.Code, res.Body.String())
+		}
+	}
+}
+
+func TestPendingProfessionalBlockedFromDashboardRoutes(t *testing.T) {
+	_, h := testAPI(t)
+	professional, _ := registerUnverifiedTest(h, t, "gate-dashboard@example.test", "ARCHITECT")
+	routes := []string{
+		"/api/dashboard", "/api/projects", "/api/opportunities", "/api/opportunities/o",
+		"/api/opportunities/o/applications", "/api/professionals", "/api/professionals/recommendations",
+		"/api/professionals/p", "/api/professionals/me/applications", "/api/staff/verifications",
+	}
+	for _, path := range routes {
+		method := "GET"
+		if path == "/api/opportunities/o/applications" {
+			method = "POST"
+		}
+		res := call(h, method, path, nil, professional)
+		if res.Code != http.StatusForbidden {
+			t.Errorf("pending professional GET %s: status=%d body=%s", path, res.Code, res.Body.String())
+		}
+	}
+}
+
+func TestPendingProfessionalCanAccessAllowlist(t *testing.T) {
+	_, h := testAPI(t)
+	professional, _ := registerUnverifiedTest(h, t, "gate-allowlist@example.test", "ARCHITECT")
+	if res := call(h, "GET", "/api/auth/me", nil, professional); res.Code != http.StatusOK {
+		t.Fatalf("auth/me status=%d body=%s", res.Code, res.Body.String())
+	}
+	if res := call(h, "GET", "/api/professionals/me/verification", nil, professional); res.Code != http.StatusOK {
+		t.Fatalf("verification status=%d body=%s", res.Code, res.Body.String())
+	}
+	if res := call(h, "POST", "/api/professionals/me/verification", map[string]any{
+		"professionalType": "ARCHITECT", "regulator": "BORAQS", "registrationNumber": "BORAQS/1", "category": "ARCHITECT", "consent": true,
+	}, professional); res.Code != http.StatusCreated {
+		t.Fatalf("verification submit status=%d body=%s", res.Code, res.Body.String())
+	}
+	if res := call(h, "POST", "/api/auth/logout", nil, professional); res.Code != http.StatusOK {
+		t.Fatalf("logout status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestVerifiedProfessionalCanAccessProjectRoutes(t *testing.T) {
+	db, h := testAPI(t)
+	owner, _ := registerTest(h, t, "gate-verified-owner@example.test", "OWNER")
+	professional, professionalID := registerTest(h, t, "gate-verified@example.test", "ARCHITECT")
+	seedVerifiedProfessional(t, db, professionalID)
+	projectID := createTestProject(t, h, owner, "Verified gate project")
+	if _, err := db.Exec(`INSERT INTO memberships(id,user_id,project_id,role,status,joined_at,updated_at) VALUES($1,$2,$3,'ARCHITECT','ACTIVE',$4,$4)`, newID(), professionalID, projectID, now()); err != nil {
+		t.Fatal(err)
+	}
+	res := call(h, "GET", "/api/projects/"+projectID, nil, professional)
+	if res.Code != http.StatusOK {
+		t.Fatalf("verified professional project status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestOwnerNotAffectedByVerificationGate(t *testing.T) {
+	_, h := testAPI(t)
+	owner, _ := registerTest(h, t, "gate-owner@example.test", "OWNER")
+	projectID := createTestProject(t, h, owner, "Owner gate project")
+	if res := call(h, "GET", "/api/projects/"+projectID, nil, owner); res.Code != http.StatusOK {
+		t.Fatalf("owner project status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestVerificationDenialIsAudited(t *testing.T) {
+	db, h := testAPI(t)
+	owner, _ := registerTest(h, t, "gate-audit-owner@example.test", "OWNER")
+	projectID := createTestProject(t, h, owner, "Audit gate project")
+	professional, professionalID := registerUnverifiedTest(h, t, "gate-audit@example.test", "ARCHITECT")
+	res := call(h, "GET", "/api/projects/"+projectID, nil, professional)
+	if res.Code != http.StatusForbidden {
+		t.Fatalf("pending project status=%d body=%s", res.Code, res.Body.String())
+	}
+	var actor, action string
+	if err := db.QueryRow(`SELECT user_id,action FROM audit_entries WHERE action='authz.account.unverified' ORDER BY created_at DESC LIMIT 1`).Scan(&actor, &action); err != nil {
+		t.Fatal(err)
+	}
+	if actor != professionalID || action != "authz.account.unverified" {
+		t.Fatalf("audit actor=%q action=%q", actor, action)
+	}
+}
+
+func TestUnverifiedAccountBlockedFromDashboard(t *testing.T) {
+	_, h := testAPI(t)
+	cookie, _ := registerUnverifiedTest(h, t, "account-gate@example.test", "OWNER")
+	routes := []struct {
+		method string
+		path   string
+	}{
+		{"GET", "/api/dashboard"}, {"GET", "/api/projects"}, {"POST", "/api/projects"},
+		{"GET", "/api/projects/p"}, {"PATCH", "/api/projects/p"}, {"GET", "/api/projects/p/workspace"}, {"GET", "/api/projects/p/members"}, {"GET", "/api/projects/p/audit"},
+		{"POST", "/api/projects/p/tasks"}, {"PATCH", "/api/projects/p/tasks/t"}, {"POST", "/api/projects/p/milestones"}, {"PATCH", "/api/projects/p/milestones/m"},
+		{"POST", "/api/projects/p/budget-items"}, {"POST", "/api/projects/p/expenses"}, {"PATCH", "/api/projects/p/expenses/e"}, {"POST", "/api/projects/p/documents"},
+		{"GET", "/api/projects/p/documents/d/download"}, {"POST", "/api/projects/p/reports"}, {"POST", "/api/projects/p/approvals"}, {"PATCH", "/api/projects/p/approvals/a"},
+		{"POST", "/api/projects/p/quotations"}, {"PATCH", "/api/projects/p/quotations/q"}, {"POST", "/api/projects/p/boq"}, {"POST", "/api/projects/p/issues"}, {"PATCH", "/api/projects/p/issues/i"},
+		{"GET", "/api/projects/p/invitations"}, {"POST", "/api/projects/p/invitations"}, {"DELETE", "/api/projects/p/invitations/t"},
+		{"GET", "/api/projects/p/engagements"}, {"POST", "/api/projects/p/engagements"}, {"POST", "/api/projects/p/engagements/e/approve"}, {"POST", "/api/projects/p/engagements/e/complete"},
+		{"GET", "/api/projects/p/engagements/e/variations"}, {"POST", "/api/projects/p/engagements/e/variations"}, {"POST", "/api/projects/p/variations/v/decide"}, {"POST", "/api/projects/p/engagements/e/ratings"},
+		{"GET", "/api/projects/p/funds"}, {"POST", "/api/projects/p/funds"}, {"POST", "/api/projects/p/deposits"}, {"POST", "/api/projects/p/funds/allocate"}, {"GET", "/api/projects/p/ledger"},
+		{"GET", "/api/projects/p/payment-requests"}, {"POST", "/api/projects/p/payment-requests"}, {"POST", "/api/projects/p/payment-requests/r/authorize"}, {"POST", "/api/projects/p/payment-requests/r/reject"}, {"GET", "/api/projects/p/payment-requests/r/instructions"}, {"PUT", "/api/projects/p/provider"},
+		{"GET", "/api/projects/p/opportunities"}, {"POST", "/api/projects/p/opportunities"}, {"POST", "/api/projects/p/opportunities/o/close"}, {"POST", "/api/projects/p/applications/a/decide"}, {"POST", "/api/projects/p/applications/a/select"}, {"POST", "/api/projects/p/applications/a/withdraw"}, {"GET", "/api/projects/p/recommendations"}, {"GET", "/api/projects/p/allocations"}, {"POST", "/api/projects/p/allocations/a/cancel"}, {"GET", "/api/projects/p/financials/me"}, {"GET", "/api/projects/p/messages"}, {"POST", "/api/projects/p/messages"}, {"POST", "/api/projects/p/payment-requests/r/revisions"}, {"POST", "/api/projects/p/payment-requests/r/resubmit"},
+	}
+	for _, route := range routes {
+		res := call(h, route.method, route.path, nil, cookie)
+		if res.Code != http.StatusForbidden {
+			t.Errorf("%s %s status=%d body=%s", route.method, route.path, res.Code, res.Body.String())
+		}
+	}
+}
+
+func TestUnverifiedAccountCanAccessVerificationEndpoints(t *testing.T) {
+	_, h := testAPI(t)
+	cookie, _ := registerUnverifiedTest(h, t, "account-allowlist@example.test", "ARCHITECT")
+	if res := call(h, "GET", "/api/auth/me", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("me status=%d", res.Code)
+	}
+	if res := call(h, "GET", "/api/professionals/me/verification", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("verification status=%d body=%s", res.Code, res.Body.String())
+	}
+	if res := call(h, "POST", "/api/auth/email/resend", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("email resend status=%d", res.Code)
+	}
+	if res := call(h, "POST", "/api/auth/phone/verify", map[string]string{"phone": "+254700000001", "otp": "000000"}, cookie); res.Code != http.StatusBadRequest {
+		t.Fatalf("phone verification status=%d", res.Code)
+	}
+}
+
+func TestEmailVerifiedButPhoneUnverifiedBlocked(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerUnverifiedTest(h, t, "account-phone-required@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone=$1,email_verified_at=$2 WHERE id=$3`, "+254700000002", now(), userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusForbidden {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestEmailOnlyUserCanAccessDashboardAfterEmailVerify(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerUnverifiedTest(h, t, "account-email-only@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET email_verified_at=$1 WHERE id=$2`, now(), userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestVerificationUnblocksImmediately(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerUnverifiedTest(h, t, "account-immediate@example.test", "OWNER")
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusForbidden {
+		t.Fatalf("initial status=%d", res.Code)
+	}
+	if _, err := db.Exec(`UPDATE users SET email_verified_at=$1 WHERE id=$2`, now(), userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("updated status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestAdminApprovalUnblocksImmediately(t *testing.T) {
+	db, h := testAPI(t)
+	owner, _ := registerTest(h, t, "gate-approval-owner@example.test", "OWNER")
+	professional, professionalID := registerUnverifiedTest(h, t, "gate-approval@example.test", "ARCHITECT")
+	projectID := createTestProject(t, h, owner, "Approval gate project")
+	if _, err := db.Exec(`INSERT INTO memberships(id,user_id,project_id,role,status,joined_at,updated_at) VALUES($1,$2,$3,'ARCHITECT','ACTIVE',$4,$4)`, newID(), professionalID, projectID, now()); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/projects/"+projectID, nil, professional); res.Code != http.StatusForbidden {
+		t.Fatalf("pending project status=%d body=%s", res.Code, res.Body.String())
+	}
+	if _, err := db.Exec(`UPDATE users SET email_verified_at=$1 WHERE id=$2`, now(), professionalID); err != nil {
+		t.Fatal(err)
+	}
+	submissionID := submitVerificationApplication(t, h, professional, "ARCHITECT", "BORAQS/GATE/1")
+	staff, _ := promoteStaff(t, db, h, "gate-staff@example.test")
+	if res := reviewVerification(t, h, staff, submissionID, "VERIFY", "BORAQS/GATE/CHECK", "approved", agencyReferenceExpiry(365), 0); res.Code != http.StatusOK {
+		t.Fatalf("approval status=%d body=%s", res.Code, res.Body.String())
+	}
+	if res := call(h, "GET", "/api/projects/"+projectID, nil, professional); res.Code != http.StatusOK {
+		t.Fatalf("approved project status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func seedVerificationExpiry(t *testing.T, db *sql.DB, professionalID string, expiry time.Time) {
+	t.Helper()
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	submissionID := newID()
+	if _, err := db.Exec(`INSERT INTO users(id,name,email,password_hash,profile_role,account_type,created_at) VALUES('expiry-staff','Expiry Staff','expiry-staff@example.test','x',NULL,'STAFF',$1) ON CONFLICT(id) DO NOTHING`, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO verification_submissions(id,professional_id,professional_type,regulator,registration_number,category,consent_given,consented_at,submitted_at,created_at,updated_at) VALUES($1,$2,'ARCHITECT','BORAQS','BORAQS/EXPIRY/1','ARCHITECT',1,$3,$3,$3,$3)`, submissionID, professionalID, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO verification_reviews(id,submission_id,professional_id,reviewer_id,from_status,to_status,regulator_check_reference,note,expires_at,expires_at_epoch,created_at) VALUES($1,$2,$3,'expiry-staff','submitted','verified','BORAQS/EXPIRY/CHECK','',$4,$5,$6)`, newID(), submissionID, professionalID, expiry.UTC().Format(time.RFC3339), expiry.Unix(), now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`UPDATE professionals SET active_verification_submission_id=$1 WHERE user_id=$2`, submissionID, professionalID); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestExpiringSoonPastExpiryIsDenied(t *testing.T) {
+	db, h := testAPI(t)
+	owner, _ := registerTest(h, t, "expiry-past-owner@example.test", "OWNER")
+	professional, professionalID := registerTest(h, t, "expiry-past@example.test", "ARCHITECT")
+	seedVerificationExpiry(t, db, professionalID, time.Now().UTC().Add(-time.Hour))
+	projectID := createTestProject(t, h, owner, "Expired verification project")
+	if _, err := db.Exec(`INSERT INTO memberships(id,user_id,project_id,role,status,joined_at,updated_at) VALUES($1,$2,$3,'ARCHITECT','ACTIVE',$4,$4)`, newID(), professionalID, projectID, now()); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/projects/"+projectID, nil, professional); res.Code != http.StatusForbidden {
+		t.Fatalf("expired expiring-soon status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestExpiringSoonWithinWindowIsAllowed(t *testing.T) {
+	db, h := testAPI(t)
+	owner, _ := registerTest(h, t, "expiry-window-owner@example.test", "OWNER")
+	professional, professionalID := registerTest(h, t, "expiry-window@example.test", "ARCHITECT")
+	seedVerificationExpiry(t, db, professionalID, time.Now().UTC().Add(10*24*time.Hour))
+	projectID := createTestProject(t, h, owner, "Expiring soon project")
+	if _, err := db.Exec(`INSERT INTO memberships(id,user_id,project_id,role,status,joined_at,updated_at) VALUES($1,$2,$3,'ARCHITECT','ACTIVE',$4,$4)`, newID(), professionalID, projectID, now()); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/projects/"+projectID, nil, professional); res.Code != http.StatusOK {
+		t.Fatalf("expiring-soon status=%d body=%s", res.Code, res.Body.String())
+	}
+}
