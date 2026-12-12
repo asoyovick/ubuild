@@ -360,7 +360,7 @@ func TestUnansweredApplicationsNeverAutoApprove(t *testing.T) {
 
 // Rule 6: registration numbers, identity documents and certificate files never
 // appear in public pages/API responses; only the outcome is public.
-func TestIdentityDocumentsStayPrivate(t *testing.T) {
+func TestDocumentDownloadScopedToOwner(t *testing.T) {
 	db, h := uBuildAPI(t)
 	owner, _ := registerTest(h, t, "privacy-owner@example.test", "OWNER")
 	professional, professionalID := registerProfessionalAccount(t, h, "privacy-pro@example.test", "CONTRACTOR")
@@ -406,6 +406,9 @@ func TestIdentityDocumentsStayPrivate(t *testing.T) {
 	own := call(h, "GET", "/api/professionals/me/verification", nil, professional)
 	if own.Code != http.StatusOK || !bytesContains(own.Body.Bytes(), registrationNumber) || !bytesContains(own.Body.Bytes(), "national-id-secret.png") {
 		t.Fatalf("applicant cannot read their private record: status=%d body=%s", own.Code, own.Body.String())
+	}
+	if res := call(h, "GET", "/api/professionals/me/verification/documents/"+documentID+"/download", nil, professional); res.Code != http.StatusOK || res.Body.Len() == 0 {
+		t.Fatalf("owner could not download the identity document: status=%d", res.Code)
 	}
 	other, _ := registerProfessionalAccount(t, h, "privacy-other@example.test", "CONTRACTOR")
 	if res := call(h, "GET", "/api/professionals/me/verification/documents/"+documentID+"/download", nil, other); res.Code != http.StatusNotFound {

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS professionals (
   years_experience INTEGER NOT NULL DEFAULT 0,
   location TEXT NOT NULL DEFAULT '',
   availability TEXT NOT NULL DEFAULT 'AVAILABLE',
+  -- DEPRECATED: read current verification state from verification_reviews.
   verified INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
