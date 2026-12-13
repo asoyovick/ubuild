@@ -204,6 +204,69 @@ func (a *API) resendPhoneVerification(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"message": "Verification SMS queued."})
 }
 
+func (a *API) switchVerificationChannel(w http.ResponseWriter, r *http.Request) {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
+		return
+	}
+	var input struct {
+		VerificationChannel string `json:"verificationChannel"`
+	}
+	if !decode(w, r, &input) {
+		return
+	}
+	channel := strings.ToLower(strings.TrimSpace(input.VerificationChannel))
+	if channel != "email" && channel != "sms" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"errors": map[string]string{"verificationChannel": "Choose how you want to verify your account."}})
+		return
+	}
+	if u.VerificationChannel != nil && *u.VerificationChannel == channel {
+		writeJSON(w, http.StatusOK, map[string]string{"message": "Verification channel unchanged."})
+		return
+	}
+	if channel == "sms" && (u.Phone == nil || strings.TrimSpace(*u.Phone) == "") {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"errors": map[string]string{"phone": "No phone number on file."}})
+		return
+	}
+	if u.VerificationChannel != nil {
+		if *u.VerificationChannel == "email" {
+			_, err = a.DB.Exec(`UPDATE email_verifications SET used_at=$1 WHERE user_id=$2 AND used_at IS NULL`, time.Now().UTC().Format(time.RFC3339Nano), u.ID)
+		} else if *u.VerificationChannel == "sms" {
+			_, err = a.DB.Exec(`UPDATE phone_verifications SET used_at=$1 WHERE user_id=$2 AND used_at IS NULL`, time.Now().UTC().Format(time.RFC3339Nano), u.ID)
+		}
+	} else {
+		_, err = a.DB.Exec(`UPDATE email_verifications SET used_at=$1 WHERE user_id=$2 AND used_at IS NULL`, time.Now().UTC().Format(time.RFC3339Nano), u.ID)
+		if err == nil {
+			_, err = a.DB.Exec(`UPDATE phone_verifications SET used_at=$1 WHERE user_id=$2 AND used_at IS NULL`, time.Now().UTC().Format(time.RFC3339Nano), u.ID)
+		}
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Unable to switch verification channel.")
+		return
+	}
+	if _, err = a.DB.Exec(`UPDATE users SET verification_channel=$1 WHERE id=$2`, channel, u.ID); err != nil {
+		writeError(w, http.StatusInternalServerError, "Unable to switch verification channel.")
+		return
+	}
+	if channel == "email" {
+		err = a.issueEmailVerification(u.ID, u.Email)
+	} else {
+		err = a.issuePhoneVerification(u.ID, *u.Phone)
+	}
+	if err != nil {
+		a.recordNotificationFailure(u.ID, channelToNotification(channel))
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "Verification token issued."})
+}
+
+func channelToNotification(channel string) string {
+	if channel == "sms" {
+		return "sms"
+	}
+	return "email"
+}
+
 func parseNotificationTime(value string) time.Time {
 	parsed, err := time.Parse(time.RFC3339Nano, value)
 	if err != nil {

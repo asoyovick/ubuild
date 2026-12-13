@@ -132,6 +132,11 @@ func (a *API) Handler() http.Handler {
 		middleware.Audit(a.DB),
 	)
 	mux.Handle("POST /api/auth/email/resend", emailResend)
+	mux.Handle("POST /api/auth/verification/channel", middleware.Chain(http.HandlerFunc(a.switchVerificationChannel),
+		middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
+		a.rateLimit,
+		middleware.Audit(a.DB),
+	))
 	protectedFunc("GET /api/dashboard", a.dashboard)
 	protectedFunc("GET /api/projects", a.projects)
 	protectedFunc("POST /api/projects", a.createProject)
@@ -287,7 +292,7 @@ func (a *API) rateLimit(next http.Handler) http.Handler {
 				keys = append(keys, r.URL.Path+"|user|"+userID)
 			}
 		}
-		if r.URL.Path == "/api/auth/email/resend" || r.URL.Path == "/api/auth/phone/resend" {
+		if r.URL.Path == "/api/auth/email/resend" || r.URL.Path == "/api/auth/phone/resend" || r.URL.Path == "/api/auth/verification/channel" {
 			limit = 3
 			window = time.Hour
 			if userID, ok := middleware.UserIDFrom(r.Context()); ok {
@@ -385,6 +390,7 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 		AccountType          string `json:"accountType"`
 		ProfessionalCategory string `json:"professionalCategory"`
 		Phone                string `json:"phone"`
+		VerificationChannel  string `json:"verificationChannel"`
 		// Legacy field kept for backward compatibility with older clients.
 		Role string `json:"role"`
 	}
@@ -397,6 +403,7 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	input.ProfessionalCategory = strings.ToUpper(strings.TrimSpace(input.ProfessionalCategory))
 	input.Role = strings.ToUpper(strings.TrimSpace(input.Role))
 	input.Phone = strings.TrimSpace(input.Phone)
+	input.VerificationChannel = strings.ToLower(strings.TrimSpace(input.VerificationChannel))
 
 	// Backward compatibility: legacy registrations sent a project role in `role`.
 	if input.AccountType == "" && input.Role != "" {
@@ -452,6 +459,14 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	default:
 		errs["accountType"] = "Choose a valid account type."
 	}
+	if input.VerificationChannel == "" && input.AccountType == "PROJECT_OWNER" {
+		input.VerificationChannel = "email"
+	}
+	if input.VerificationChannel != "email" && input.VerificationChannel != "sms" {
+		errs["verificationChannel"] = "Choose how you want to verify your account."
+	} else if input.VerificationChannel == "sms" && input.Phone == "" {
+		errs["verificationChannel"] = "Choose how you want to verify your account."
+	}
 	if len(errs) > 0 {
 		writeJSON(w, 422, map[string]any{"errors": errs})
 		return
@@ -481,8 +496,8 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback()
 
-	if _, err = tx.Exec(`INSERT INTO users(id,name,email,password_hash,profile_role,account_type,phone,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
-		id, input.Name, input.Email, hash, profileRole, input.AccountType, input.Phone, now); err != nil {
+	if _, err = tx.Exec(`INSERT INTO users(id,name,email,password_hash,profile_role,account_type,phone,verification_channel,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+		id, input.Name, input.Email, hash, profileRole, input.AccountType, input.Phone, input.VerificationChannel, now); err != nil {
 		writeError(w, 500, "Unable to create account.")
 		return
 	}
@@ -518,20 +533,23 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	if input.Phone != "" {
 		phone = &input.Phone
 	}
-	user := model.User{ID: id, Name: input.Name, Email: input.Email, Phone: phone, AccountType: input.AccountType, ProfileRole: profileRole}
+	channel := input.VerificationChannel
+	user := model.User{ID: id, Name: input.Name, Email: input.Email, Phone: phone, VerificationChannel: &channel, AccountType: input.AccountType, ProfileRole: profileRole}
 	if !a.newSession(w, user.ID) {
 		writeError(w, 500, "Unable to establish a session.")
 		return
 	}
-	if input.Phone != "" {
+	if input.VerificationChannel == "sms" {
 		if err := a.issuePhoneVerification(id, input.Phone); err != nil {
 			log.Printf("phone verification setup failed for user %s: %v", id, err)
 			a.recordNotificationFailure(id, "sms")
 		}
 	}
-	if err := a.issueEmailVerification(id, input.Email); err != nil {
-		log.Printf("email verification setup failed for user %s: %v", id, err)
-		a.recordNotificationFailure(id, "email")
+	if input.VerificationChannel == "email" {
+		if err := a.issueEmailVerification(id, input.Email); err != nil {
+			log.Printf("email verification setup failed for user %s: %v", id, err)
+			a.recordNotificationFailure(id, "email")
+		}
 	}
 	writeJSON(w, 201, map[string]any{"message": "Your account has been created.", "user": user})
 }
@@ -612,9 +630,9 @@ func (a *API) currentUser(r *http.Request) (model.User, error) {
 	var u model.User
 	var role sql.NullString
 	var accountType sql.NullString
-	var phone, emailVerifiedAt, phoneVerifiedAt sql.NullString
+	var phone, verificationChannel, emailVerifiedAt, phoneVerifiedAt sql.NullString
 	var createdAt string
-	err = a.DB.QueryRow(`SELECT u.id,u.name,u.email,u.phone,u.email_verified_at,u.phone_verified_at,u.profile_role,u.account_type,s.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at > $2`, hex.EncodeToString(sum[:]), time.Now().UTC().Format(time.RFC3339Nano)).Scan(&u.ID, &u.Name, &u.Email, &phone, &emailVerifiedAt, &phoneVerifiedAt, &role, &accountType, &createdAt)
+	err = a.DB.QueryRow(`SELECT u.id,u.name,u.email,u.phone,u.verification_channel,u.email_verified_at,u.phone_verified_at,u.profile_role,u.account_type,s.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at > $2`, hex.EncodeToString(sum[:]), time.Now().UTC().Format(time.RFC3339Nano)).Scan(&u.ID, &u.Name, &u.Email, &phone, &verificationChannel, &emailVerifiedAt, &phoneVerifiedAt, &role, &accountType, &createdAt)
 	if err != nil {
 		return model.User{}, err
 	}
@@ -628,6 +646,9 @@ func (a *API) currentUser(r *http.Request) (model.User, error) {
 	}
 	if phone.Valid && strings.TrimSpace(phone.String) != "" {
 		u.Phone = &phone.String
+	}
+	if verificationChannel.Valid && strings.TrimSpace(verificationChannel.String) != "" {
+		u.VerificationChannel = &verificationChannel.String
 	}
 	u.EmailVerified = emailVerifiedAt.Valid && strings.TrimSpace(emailVerifiedAt.String) != ""
 	u.PhoneVerified = phoneVerifiedAt.Valid && strings.TrimSpace(phoneVerifiedAt.String) != ""
