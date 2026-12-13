@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/ubuild/backend/internal/config"
+	"github.com/ubuild/backend/internal/escrow"
 	"github.com/ubuild/backend/internal/handler"
 	"github.com/ubuild/backend/internal/notification"
 	"github.com/ubuild/backend/internal/repository"
@@ -54,14 +55,16 @@ func run() error {
 	srv := &http.Server{
 		Addr: cfg.Address,
 		Handler: (&handler.API{
-			DB:             db,
-			Origin:         cfg.AllowedOrigin,
-			CookieSecure:   cfg.CookieSecure,
-			UploadDir:      cfg.UploadDir,
-			ProviderSecret: cfg.ProviderSecret,
-			SMSSender:      smsSender,
-			EmailSender:    emailSender,
-			FrontendURL:    cfg.Notification.FrontendURL,
+			DB:                   db,
+			Origin:               cfg.AllowedOrigin,
+			CookieSecure:         cfg.CookieSecure,
+			UploadDir:            cfg.UploadDir,
+			ProviderSecret:       cfg.ProviderSecret,
+			SMSSender:            smsSender,
+			EmailSender:          emailSender,
+			FrontendURL:          cfg.Notification.FrontendURL,
+			EscrowInstructionKey: cfg.EscrowInstructionKey,
+			ReleaseAdapter:       &escrow.ManualAdapter{OutputDir: cfg.EscrowInstructionOutputDir},
 		}).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,

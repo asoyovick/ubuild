@@ -1,6 +1,8 @@
 package config
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log"
@@ -11,16 +13,18 @@ import (
 )
 
 type Config struct {
-	Environment    string
-	Address        string
-	DatabaseURL    string
-	AllowedOrigin  string
-	CookieSecure   bool
-	UploadDir      string
-	ProviderSecret string
-	DBMaxOpenConns int
-	DBMaxIdleConns int
-	Notification   NotificationConfig
+	Environment                string
+	Address                    string
+	DatabaseURL                string
+	AllowedOrigin              string
+	CookieSecure               bool
+	UploadDir                  string
+	ProviderSecret             string
+	DBMaxOpenConns             int
+	DBMaxIdleConns             int
+	Notification               NotificationConfig
+	EscrowInstructionKey       string
+	EscrowInstructionOutputDir string
 }
 
 type NotificationConfig struct {
@@ -85,19 +89,43 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	escrowKey, err := loadEscrowInstructionKey(environment, notificationConfig.Mode)
+	if err != nil {
+		return Config{}, err
+	}
 
 	return Config{
-		Environment:    environment,
-		Address:        env("UBUILD_API_ADDR", "0.0.0.0:"+port),
-		DatabaseURL:    databaseURL,
-		AllowedOrigin:  allowedOrigin,
-		CookieSecure:   cookieSecure,
-		UploadDir:      env("UBUILD_UPLOAD_DIR", "data/uploads"),
-		ProviderSecret: os.Getenv("UBUILD_PROVIDER_SECRET"),
-		DBMaxOpenConns: maxOpen,
-		DBMaxIdleConns: maxIdle,
-		Notification:   notificationConfig,
+		Environment:                environment,
+		Address:                    env("UBUILD_API_ADDR", "0.0.0.0:"+port),
+		DatabaseURL:                databaseURL,
+		AllowedOrigin:              allowedOrigin,
+		CookieSecure:               cookieSecure,
+		UploadDir:                  env("UBUILD_UPLOAD_DIR", "data/uploads"),
+		ProviderSecret:             os.Getenv("UBUILD_PROVIDER_SECRET"),
+		DBMaxOpenConns:             maxOpen,
+		DBMaxIdleConns:             maxIdle,
+		Notification:               notificationConfig,
+		EscrowInstructionKey:       escrowKey,
+		EscrowInstructionOutputDir: env("ESCROW_INSTRUCTION_OUTPUT_DIR", "/tmp/ubuild-escrow-instructions"),
 	}, nil
+}
+
+func loadEscrowInstructionKey(environment, notificationMode string) (string, error) {
+	if value := strings.TrimSpace(os.Getenv("ESCROW_INSTRUCTION_KEY")); value != "" {
+		if (environment == "production" || notificationMode == "live") && len([]byte(value)) < 32 {
+			return "", errors.New("ESCROW_INSTRUCTION_KEY must be at least 32 bytes in production")
+		}
+		return value, nil
+	}
+	if environment == "production" || notificationMode == "live" {
+		return "", errors.New("ESCROW_INSTRUCTION_KEY must be set in production")
+	}
+	key := make([]byte, 32)
+	if _, err := rand.Read(key); err != nil {
+		return "", fmt.Errorf("generate escrow instruction key: %w", err)
+	}
+	log.Print("config: ESCROW_INSTRUCTION_KEY defaulted to random value; set it explicitly before production")
+	return hex.EncodeToString(key), nil
 }
 
 func loadNotificationConfig() (NotificationConfig, error) {

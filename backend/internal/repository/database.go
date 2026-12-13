@@ -88,11 +88,55 @@ func OpenWithPool(target string, pool PoolConfig) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
+	if err = ensureEscrowAppendOnlyTriggers(db, postgres); err != nil {
+		db.Close()
+		return nil, err
+	}
 	if err = backfillInvitationHashes(db); err != nil {
 		db.Close()
 		return nil, err
 	}
 	return db, nil
+}
+
+func ensureEscrowAppendOnlyTriggers(db *sql.DB, postgres bool) error {
+	if postgres {
+		if _, err := db.Exec(`CREATE OR REPLACE FUNCTION escrow_append_only()
+			RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'escrow records are append-only'; END; $$ LANGUAGE plpgsql`); err != nil {
+			return err
+		}
+		// release_instructions is intentionally mutable once: generated -> sent.
+		// Deletion stays blocked so no instruction can disappear after delivery.
+		guarded := map[string][]string{
+			"milestone_certifications": {"UPDATE", "DELETE"},
+			"escrow_ledger_entries":    {"UPDATE", "DELETE"},
+			"release_instructions":     {"DELETE"},
+		}
+		for table, events := range guarded {
+			for _, event := range events {
+				name := fmt.Sprintf("%s_no_%s", table, strings.ToLower(event))
+				if _, err := db.Exec(fmt.Sprintf("DROP TRIGGER IF EXISTS %s ON %s", name, table)); err != nil {
+					return err
+				}
+				if _, err := db.Exec(fmt.Sprintf("CREATE TRIGGER %s BEFORE %s ON %s FOR EACH ROW EXECUTE FUNCTION escrow_append_only()", name, event, table)); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	for _, statement := range []string{
+		`CREATE TRIGGER IF NOT EXISTS milestone_certifications_no_update BEFORE UPDATE ON milestone_certifications BEGIN SELECT RAISE(ABORT, 'escrow records are append-only'); END;`,
+		`CREATE TRIGGER IF NOT EXISTS milestone_certifications_no_delete BEFORE DELETE ON milestone_certifications BEGIN SELECT RAISE(ABORT, 'escrow records are append-only'); END;`,
+		`CREATE TRIGGER IF NOT EXISTS escrow_ledger_entries_no_update BEFORE UPDATE ON escrow_ledger_entries BEGIN SELECT RAISE(ABORT, 'escrow records are append-only'); END;`,
+		`CREATE TRIGGER IF NOT EXISTS escrow_ledger_entries_no_delete BEFORE DELETE ON escrow_ledger_entries BEGIN SELECT RAISE(ABORT, 'escrow records are append-only'); END;`,
+		`CREATE TRIGGER IF NOT EXISTS release_instructions_no_delete BEFORE DELETE ON release_instructions BEGIN SELECT RAISE(ABORT, 'escrow records are append-only'); END;`,
+	} {
+		if _, err := db.Exec(statement); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func backfillInvitationHashes(db *sql.DB) error {
@@ -130,6 +174,7 @@ func migrationFiles(dialect string) []string {
 		"008_audit_nullable.sql",
 		"009_notifications.sql",
 		"011_verification_channel.sql",
+		"012_escrow_milestones.sql",
 	}
 	files := make([]string, 0, len(names))
 	for _, name := range names {

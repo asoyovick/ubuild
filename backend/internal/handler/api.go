@@ -21,6 +21,7 @@ import (
 
 	"github.com/ubuild/backend/internal/auth"
 	"github.com/ubuild/backend/internal/authz"
+	"github.com/ubuild/backend/internal/escrow"
 	"github.com/ubuild/backend/internal/middleware"
 	"github.com/ubuild/backend/internal/model"
 	"github.com/ubuild/backend/internal/notification"
@@ -53,12 +54,14 @@ type API struct {
 	UploadDir    string
 	// ProviderSecret authenticates the provider transaction intake. It is unset
 	// until a payment provider is selected and an adapter is deployed.
-	ProviderSecret string
-	SMSSender      notification.SMSSender
-	EmailSender    notification.EmailSender
-	FrontendURL    string
-	rateMu         sync.Mutex
-	rateEntries    map[string]rateEntry
+	ProviderSecret       string
+	SMSSender            notification.SMSSender
+	EmailSender          notification.EmailSender
+	FrontendURL          string
+	EscrowInstructionKey string
+	ReleaseAdapter       escrow.ReleaseAdapter
+	rateMu               sync.Mutex
+	rateEntries          map[string]rateEntry
 }
 
 type rateEntry struct {
@@ -149,6 +152,13 @@ func (a *API) Handler() http.Handler {
 	project("PATCH /api/projects/{projectId}/tasks/{taskId}", a.updateTask, authz.ActionEditTasks)
 	project("POST /api/projects/{projectId}/milestones", a.createMilestone, authz.ActionManageSchedule)
 	project("PATCH /api/projects/{projectId}/milestones/{milestoneId}", a.updateMilestone, authz.ActionManageSchedule)
+	project("POST /api/projects/{projectId}/milestones/{milestoneId}/claim", a.claimMilestone, authz.ActionManageSchedule)
+	project("POST /api/projects/{projectId}/milestones/{milestoneId}/certify", a.certifyMilestone, authz.ActionCertifyMilestone)
+	project("POST /api/projects/{projectId}/milestones/{milestoneId}/dispute", a.disputeMilestone, authz.ActionViewProject)
+	project("POST /api/projects/{projectId}/milestones/{milestoneId}/resolve-dispute", a.resolveMilestoneDispute, authz.ActionManageSchedule)
+	project("POST /api/projects/{projectId}/milestones/{milestoneId}/release-instruction", a.createReleaseInstruction, authz.ActionManageSchedule)
+	project("POST /api/projects/{projectId}/escrow-ledger", a.createEscrowLedgerEntry, authz.ActionManageSchedule)
+	project("GET /api/projects/{projectId}/escrow-ledger", a.getEscrowLedger, authz.ActionViewProject)
 	project("POST /api/projects/{projectId}/budget-items", a.createBudgetItem, authz.ActionEditBudget)
 	project("POST /api/projects/{projectId}/expenses", a.createExpense, authz.ActionSubmitExpenses)
 	project("PATCH /api/projects/{projectId}/expenses/{expenseId}", a.approveExpense, authz.ActionApproveExpenses)

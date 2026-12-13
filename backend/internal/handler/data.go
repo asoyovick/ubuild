@@ -369,12 +369,15 @@ func (a *API) updateMilestone(w http.ResponseWriter, r *http.Request) {
 		Description *string `json:"description"`
 		Status      *string `json:"status"`
 		DueAt       *string `json:"dueAt"`
+		AmountCents *int64  `json:"amountCents"`
 	}
 	if !decode(w, r, &input) {
 		return
 	}
 	var existing model.Milestone
-	err := a.DB.QueryRow(`SELECT id,project_id,title,description,status,due_at,created_by,created_at,updated_at FROM milestones WHERE id=$1 AND project_id=$2`, milestoneID, access.Project.ID).Scan(&existing.ID, &existing.ProjectID, &existing.Title, &existing.Description, &existing.Status, &existing.DueAt, &existing.CreatedBy, &existing.CreatedAt, &existing.UpdatedAt)
+	var escrowStatus sql.NullString
+	var amountCents sql.NullInt64
+	err := a.DB.QueryRow(`SELECT id,project_id,title,description,status,due_at,created_by,created_at,updated_at,amount_cents,escrow_status FROM milestones WHERE id=$1 AND project_id=$2`, milestoneID, access.Project.ID).Scan(&existing.ID, &existing.ProjectID, &existing.Title, &existing.Description, &existing.Status, &existing.DueAt, &existing.CreatedBy, &existing.CreatedAt, &existing.UpdatedAt, &amountCents, &escrowStatus)
 	if errors.Is(err, sql.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "milestone not found")
 		return
@@ -410,13 +413,41 @@ func (a *API) updateMilestone(w http.ResponseWriter, r *http.Request) {
 			existing.DueAt = v
 		}
 	}
+	if input.AmountCents != nil {
+		if escrowStatus.Valid && strings.TrimSpace(escrowStatus.String) != "" {
+			validationErrorStatus(w, http.StatusConflict, map[string]string{"amountCents": "Cannot change amount after escrow workflow has started."})
+			return
+		}
+		if *input.AmountCents <= 0 {
+			validationErrorStatus(w, http.StatusBadRequest, map[string]string{"amountCents": "Amount must be greater than zero."})
+			return
+		}
+		amountCents = sql.NullInt64{Int64: *input.AmountCents, Valid: true}
+	}
 	now := a.now()
-	if _, err := a.DB.Exec(`UPDATE milestones SET title=$1,description=$2,status=$3,due_at=$4,updated_at=$5 WHERE id=$6 AND project_id=$7`, existing.Title, existing.Description, existing.Status, existing.DueAt, now, existing.ID, access.Project.ID); err != nil {
+	if _, err := a.DB.Exec(`UPDATE milestones SET title=$1,description=$2,status=$3,due_at=$4,amount_cents=$5,updated_at=$6 WHERE id=$7 AND project_id=$8`, existing.Title, existing.Description, existing.Status, existing.DueAt, nullableInt64(amountCents), now, existing.ID, access.Project.ID); err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to update milestone")
 		return
 	}
 	existing.UpdatedAt = now
+	if amountCents.Valid {
+		existing.AmountCents = &amountCents.Int64
+	}
+	if escrowStatus.Valid {
+		existing.EscrowStatus = &escrowStatus.String
+	}
 	writeJSON(w, http.StatusOK, existing)
+}
+
+func nullableInt64(value sql.NullInt64) any {
+	if value.Valid {
+		return value.Int64
+	}
+	return nil
+}
+
+func validationErrorStatus(w http.ResponseWriter, status int, errs map[string]string) {
+	writeJSON(w, status, map[string]any{"errors": errs})
 }
 
 func (a *API) createBudgetItem(w http.ResponseWriter, r *http.Request) {
