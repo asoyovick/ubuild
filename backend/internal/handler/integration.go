@@ -22,8 +22,9 @@ func (a *API) messages() *service.MessageService {
 // all refer to.
 func (a *API) updateProject(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -126,8 +127,9 @@ func (a *API) updateProject(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) createOpportunity(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -167,9 +169,6 @@ func (a *API) createOpportunity(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) listProjectOpportunities(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	if _, _, ok := a.requireRole(w, r, projectID, "OWNER", "COORDINATOR", "ARCHITECT", "ENGINEER", "QUANTITY_SURVEYOR", "SITE_SUPERVISOR", "CONTRACTOR"); !ok {
-		return
-	}
 	items, err := a.opportunities().ForProject(projectID)
 	if err != nil {
 		writeServiceError(w, err)
@@ -260,9 +259,9 @@ func (a *API) listMyApplications(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) decideApplication(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -282,9 +281,9 @@ func (a *API) decideApplication(w http.ResponseWriter, r *http.Request) {
 // selectApplication awards an opportunity and proposes the engagement that
 // must still be approved by the client before any payment request is possible.
 func (a *API) selectApplication(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	engagement, err := a.opportunities().SelectApplication(r.PathValue("applicationId"), u.ID)
@@ -299,9 +298,9 @@ func (a *API) selectApplication(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) closeOpportunity(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	opportunity, err := a.opportunities().Close(r.PathValue("opportunityId"), u.ID)
@@ -313,8 +312,9 @@ func (a *API) closeOpportunity(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) withdrawApplication(w http.ResponseWriter, r *http.Request) {
-	u, ok := a.requireAccountType(w, r, "PROFESSIONAL")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	application, err := a.opportunities().Withdraw(r.PathValue("applicationId"), u.ID)
@@ -329,9 +329,6 @@ func (a *API) withdrawApplication(w http.ResponseWriter, r *http.Request) {
 // scope and location. It is advisory only.
 func (a *API) recommendForProject(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	if _, _, ok := a.requireRole(w, r, projectID, "OWNER", "COORDINATOR"); !ok {
-		return
-	}
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
 	recommendations, err := a.marketplace().RecommendForProject(projectID,
 		r.URL.Query().Get("stage"), r.URL.Query().Get("scope"), limit)

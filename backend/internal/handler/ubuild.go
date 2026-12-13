@@ -2,7 +2,6 @@ package handler
 
 import (
 	"crypto/subtle"
-	"database/sql"
 	"errors"
 	"net/http"
 	"strconv"
@@ -17,31 +16,6 @@ func (a *API) projectMember(userID, projectID string) (string, error) {
 	var role string
 	err := a.DB.QueryRow(`SELECT role FROM memberships WHERE project_id=$1 AND user_id=$2 AND status='ACTIVE'`, projectID, userID).Scan(&role)
 	return role, err
-}
-
-// requireRole authenticates the caller and checks their project role.
-func (a *API) requireRole(w http.ResponseWriter, r *http.Request, projectID string, allowed ...string) (model.User, string, bool) {
-	u, err := a.currentUser(r)
-	if err != nil {
-		writeError(w, http.StatusUnauthorized, "Authentication required.")
-		return model.User{}, "", false
-	}
-	role, err := a.projectMember(u.ID, projectID)
-	if errors.Is(err, sql.ErrNoRows) {
-		writeError(w, http.StatusNotFound, "Project not found.")
-		return model.User{}, "", false
-	}
-	if err != nil {
-		writeError(w, http.StatusInternalServerError, "Unable to load the project.")
-		return model.User{}, "", false
-	}
-	for _, candidate := range allowed {
-		if role == candidate {
-			return u, role, true
-		}
-	}
-	writeError(w, http.StatusForbidden, "You do not have permission to perform this action.")
-	return model.User{}, role, false
 }
 
 // writeServiceError maps a service rule failure to a precise HTTP response.
@@ -165,8 +139,14 @@ func (a *API) recommendProfessionals(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) listEngagements(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, role, ok := a.requireRole(w, r, projectID, "OWNER", "COORDINATOR", "ARCHITECT", "ENGINEER", "QUANTITY_SURVEYOR", "SITE_SUPERVISOR", "CONTRACTOR")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
+		return
+	}
+	role, err := a.projectMember(u.ID, projectID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Unable to load the project.")
 		return
 	}
 	items, err := a.engagements().List(projectID)
@@ -189,8 +169,9 @@ func (a *API) listEngagements(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) createEngagement(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -232,9 +213,9 @@ func (a *API) createEngagement(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) approveEngagement(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	engagement, err := a.engagements().Approve(r.PathValue("engagementId"), u.ID)
@@ -246,9 +227,9 @@ func (a *API) approveEngagement(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) completeEngagement(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	engagement, err := a.engagements().Complete(r.PathValue("engagementId"), u.ID)
@@ -260,10 +241,6 @@ func (a *API) completeEngagement(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) listVariations(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	if _, _, ok := a.requireRole(w, r, projectID, "OWNER", "COORDINATOR"); !ok {
-		return
-	}
 	variations, err := a.engagements().ListVariations(r.PathValue("engagementId"))
 	if err != nil {
 		writeServiceError(w, err)
@@ -307,9 +284,9 @@ func (a *API) createVariation(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) decideVariation(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -329,8 +306,9 @@ func (a *API) decideVariation(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) rateProfessional(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -352,9 +330,6 @@ func (a *API) rateProfessional(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) projectFunds(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	if _, _, ok := a.requireRole(w, r, projectID, "OWNER"); !ok {
-		return
-	}
 	account, err := a.finance().FundsAccount(projectID)
 	if err != nil {
 		writeServiceError(w, err)
@@ -370,8 +345,9 @@ func (a *API) projectFunds(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) openFundsAccount(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -390,8 +366,9 @@ func (a *API) openFundsAccount(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) depositFunds(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -413,8 +390,9 @@ func (a *API) depositFunds(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) allocateFunds(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -449,9 +427,6 @@ func (a *API) allocateFunds(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) listAllocations(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	if _, _, ok := a.requireRole(w, r, projectID, "OWNER"); !ok {
-		return
-	}
 	items, err := a.finance().Allocations(projectID)
 	if err != nil {
 		writeServiceError(w, err)
@@ -462,8 +437,9 @@ func (a *API) listAllocations(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) cancelAllocation(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	allocation, err := a.finance().CancelAllocation(projectID, r.PathValue("allocationId"), u.ID)
@@ -489,7 +465,7 @@ func (a *API) professionalFinancials(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if engaged == 0 {
-		writeError(w, http.StatusForbidden, "Only an engaged professional can view these records.")
+		writeError(w, http.StatusBadRequest, "No engagement exists for this financial view.")
 		return
 	}
 	financials, err := a.finance().ProfessionalFinancials(projectID, u.ID)
@@ -502,9 +478,6 @@ func (a *API) professionalFinancials(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) projectLedger(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	if _, _, ok := a.requireRole(w, r, projectID, "OWNER"); !ok {
-		return
-	}
 	entries, err := a.finance().Ledger(projectID)
 	if err != nil {
 		writeServiceError(w, err)
@@ -590,9 +563,9 @@ func (a *API) createPaymentRequest(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) authorizePayment(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -614,9 +587,9 @@ func (a *API) authorizePayment(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) rejectPayment(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -634,9 +607,9 @@ func (a *API) rejectPayment(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) requestRevisions(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {
@@ -678,10 +651,6 @@ func (a *API) resubmitPayment(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) paymentInstructions(w http.ResponseWriter, r *http.Request) {
-	projectID := r.PathValue("projectId")
-	if _, _, ok := a.requireRole(w, r, projectID, "OWNER"); !ok {
-		return
-	}
 	instructions, err := a.finance().Instructions(r.PathValue("requestId"))
 	if err != nil {
 		writeServiceError(w, err)
@@ -694,9 +663,6 @@ func (a *API) paymentInstructions(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) getProvider(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	if _, _, ok := a.requireRole(w, r, projectID, "OWNER"); !ok {
-		return
-	}
 	provider, err := a.providers().Get(projectID)
 	if err != nil {
 		writeServiceError(w, err)
@@ -707,8 +673,9 @@ func (a *API) getProvider(w http.ResponseWriter, r *http.Request) {
 
 func (a *API) configureProvider(w http.ResponseWriter, r *http.Request) {
 	projectID := r.PathValue("projectId")
-	u, _, ok := a.requireRole(w, r, projectID, "OWNER")
-	if !ok {
+	u, err := a.currentUser(r)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "Authentication required.")
 		return
 	}
 	var in struct {

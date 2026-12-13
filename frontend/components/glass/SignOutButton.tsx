@@ -1,27 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
 
 /**
  * Signs out through the existing POST /api/backend/auth/logout endpoint —
  * the same call the dashboard sidebar already uses.
  */
 export function SignOutButton() {
-  const router = useRouter();
+  const { logout } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
 
   async function handleSignOut() {
     setSigningOut(true);
-    try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/backend"}/auth/logout`, {
-        method: "POST",
-      });
-    } finally {
+    try { await logout(); } finally {
       setSigningOut(false);
-      router.push("/");
-      router.refresh();
     }
   }
 

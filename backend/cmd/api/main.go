@@ -14,6 +14,7 @@ import (
 
 	"github.com/ubuild/backend/internal/config"
 	"github.com/ubuild/backend/internal/handler"
+	"github.com/ubuild/backend/internal/notification"
 	"github.com/ubuild/backend/internal/repository"
 )
 
@@ -39,6 +40,16 @@ func run() error {
 		return fmt.Errorf("initialize database: %w", err)
 	}
 	defer db.Close()
+	var smsSender notification.SMSSender
+	var emailSender notification.EmailSender
+	if cfg.Notification.Mode == "log" {
+		writer := notification.NewLogSender(os.Stdout)
+		smsSender = writer
+		emailSender = notification.NewLogEmailSender(os.Stdout)
+	} else {
+		smsSender = notification.NewAfricaTalkingSender(cfg.Notification.ATAPIKey, cfg.Notification.ATUsername, cfg.Notification.ATSenderID)
+		emailSender = notification.NewResendSender(cfg.Notification.ResendAPIKey, cfg.Notification.ResendFromAddr)
+	}
 
 	srv := &http.Server{
 		Addr: cfg.Address,
@@ -48,6 +59,9 @@ func run() error {
 			CookieSecure:   cfg.CookieSecure,
 			UploadDir:      cfg.UploadDir,
 			ProviderSecret: cfg.ProviderSecret,
+			SMSSender:      smsSender,
+			EmailSender:    emailSender,
+			FrontendURL:    cfg.Notification.FrontendURL,
 		}).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,

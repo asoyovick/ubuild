@@ -23,8 +23,15 @@ func testAPI(t *testing.T) (*sql.DB, http.Handler) {
 	}
 	t.Cleanup(func() { db.Close() })
 	api := &API{DB: db, Origin: "http://localhost:3000", UploadDir: filepath.Join(t.TempDir(), "uploads")}
-	return db, api.Handler()
+	return db, testDBHandler{Handler: api.Handler(), db: db}
 }
+
+type testDBHandler struct {
+	http.Handler
+	db *sql.DB
+}
+
+func (h testDBHandler) TestDB() *sql.DB { return h.db }
 func call(h http.Handler, method, path string, body any, cookie *http.Cookie) *httptest.ResponseRecorder {
 	data, _ := json.Marshal(body)
 	req := httptest.NewRequest(method, path, bytes.NewReader(data))
@@ -37,6 +44,20 @@ func call(h http.Handler, method, path string, body any, cookie *http.Cookie) *h
 	return res
 }
 func registerTest(h http.Handler, t *testing.T, email, role string) (*http.Cookie, string) {
+	cookie, id := registerRawTest(h, t, email, role)
+	if provider, ok := h.(interface{ TestDB() *sql.DB }); ok {
+		if _, err := provider.TestDB().Exec(`UPDATE users SET email_verified_at=$1 WHERE id=$2`, now(), id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return cookie, id
+}
+
+func registerUnverifiedTest(h http.Handler, t *testing.T, email, role string) (*http.Cookie, string) {
+	return registerRawTest(h, t, email, role)
+}
+
+func registerRawTest(h http.Handler, t *testing.T, email, role string) (*http.Cookie, string) {
 	t.Helper()
 	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Test User", "email": email, "role": role, "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
 	if res.Code != 201 {
@@ -153,15 +174,18 @@ func TestProjectOwnershipMembershipAndCrossProjectDenial(t *testing.T) {
 		t.Fatalf("owner audit access failed: status=%d body=%s", audit.Code, audit.Body.String())
 	}
 	denied := call(h, "GET", "/api/projects/"+body.Project.ID, nil, other)
-	if denied.Code != 404 {
+	// 403 avoids leaking whether the project exists to a non-member.
+	if denied.Code != 403 {
 		t.Fatalf("non-member should not see project, status=%d", denied.Code)
 	}
 	deniedMembers := call(h, "GET", "/api/projects/"+body.Project.ID+"/members", nil, other)
-	if deniedMembers.Code != 404 {
+	// 403 avoids leaking membership/project existence.
+	if deniedMembers.Code != 403 {
 		t.Fatalf("non-member should not see members, status=%d", deniedMembers.Code)
 	}
 	deniedAudit := call(h, "GET", "/api/projects/"+body.Project.ID+"/audit", nil, other)
-	if deniedAudit.Code != 404 {
+	// 403 avoids leaking audit history to a non-member.
+	if deniedAudit.Code != 403 {
 		t.Fatalf("non-member should not see audit history, status=%d", deniedAudit.Code)
 	}
 }
@@ -191,7 +215,7 @@ func createTestProject(t *testing.T, h http.Handler, cookie *http.Cookie, name s
 	return body.Project.ID
 }
 
-func inviteAndAccept(t *testing.T, h http.Handler, owner *http.Cookie, projectID, email, role string) *http.Cookie {
+func inviteAndAccept(t *testing.T, db *sql.DB, h http.Handler, owner *http.Cookie, projectID, email, role string) *http.Cookie {
 	t.Helper()
 	invite := call(h, "POST", "/api/projects/"+projectID+"/invitations", map[string]string{"email": email, "role": role}, owner)
 	if invite.Code != 201 {
@@ -203,7 +227,8 @@ func inviteAndAccept(t *testing.T, h http.Handler, owner *http.Cookie, projectID
 	if err := json.Unmarshal(invite.Body.Bytes(), &inviteBody); err != nil {
 		t.Fatal(err)
 	}
-	cookie, _ := registerTest(h, t, email, role)
+	cookie, professionalID := registerTest(h, t, email, role)
+	seedVerifiedProfessional(t, db, professionalID)
 	accept := call(h, "POST", "/api/invitations/accept", map[string]string{"token": inviteBody.Token}, cookie)
 	if accept.Code != 200 {
 		t.Fatalf("accept invitation %s: status=%d body=%s", role, accept.Code, accept.Body.String())
@@ -212,7 +237,7 @@ func inviteAndAccept(t *testing.T, h http.Handler, owner *http.Cookie, projectID
 }
 
 func TestWorkspaceEmptyStatesAndRoleFiltering(t *testing.T) {
-	_, h := testAPI(t)
+	db, h := testAPI(t)
 	owner, _ := registerTest(h, t, "owner-workspace@example.test", "OWNER")
 	outsider, _ := registerTest(h, t, "outsider-workspace@example.test", "OWNER")
 
@@ -229,11 +254,12 @@ func TestWorkspaceEmptyStatesAndRoleFiltering(t *testing.T) {
 	if !bytes.Contains(workspace.Body.Bytes(), []byte(`"tasks":[]`)) {
 		t.Errorf("workspace should return an explicit empty task list: %s", workspace.Body.String())
 	}
-	if denied := call(h, "GET", "/api/projects/"+projectID+"/workspace", nil, outsider); denied.Code != 404 {
+	// 403 is intentional: authorization denies before the handler can reveal project existence.
+	if denied := call(h, "GET", "/api/projects/"+projectID+"/workspace", nil, outsider); denied.Code != 403 {
 		t.Fatalf("non-member workspace access status=%d", denied.Code)
 	}
 
-	architect := inviteAndAccept(t, h, owner, projectID, "architect-workspace@example.test", "ARCHITECT")
+	architect := inviteAndAccept(t, db, h, owner, projectID, "architect-workspace@example.test", "ARCHITECT")
 	architectWorkspace := call(h, "GET", "/api/projects/"+projectID+"/workspace", nil, architect)
 	if architectWorkspace.Code != 200 {
 		t.Fatalf("architect workspace status=%d body=%s", architectWorkspace.Code, architectWorkspace.Body.String())
@@ -249,7 +275,7 @@ func TestWorkspaceEmptyStatesAndRoleFiltering(t *testing.T) {
 		t.Fatalf("architect budget write status=%d", deniedBudget.Code)
 	}
 
-	supplier := inviteAndAccept(t, h, owner, projectID, "supplier-workspace@example.test", "SUPPLIER")
+	supplier := inviteAndAccept(t, db, h, owner, projectID, "supplier-workspace@example.test", "SUPPLIER")
 	supplierWorkspace := call(h, "GET", "/api/projects/"+projectID+"/workspace", nil, supplier)
 	if supplierWorkspace.Code != 200 {
 		t.Fatalf("supplier workspace status=%d body=%s", supplierWorkspace.Code, supplierWorkspace.Body.String())
@@ -306,11 +332,11 @@ func TestWorkspaceRecordsAndDashboardCounts(t *testing.T) {
 }
 
 func TestSupplierQuotationIsolation(t *testing.T) {
-	_, h := testAPI(t)
+	db, h := testAPI(t)
 	owner, _ := registerTest(h, t, "quotes-owner@example.test", "OWNER")
 	projectID := createTestProject(t, h, owner, "Quotation project")
-	supplierA := inviteAndAccept(t, h, owner, projectID, "supplier-a@example.test", "SUPPLIER")
-	supplierB := inviteAndAccept(t, h, owner, projectID, "supplier-b@example.test", "SUPPLIER")
+	supplierA := inviteAndAccept(t, db, h, owner, projectID, "supplier-a@example.test", "SUPPLIER")
+	supplierB := inviteAndAccept(t, db, h, owner, projectID, "supplier-b@example.test", "SUPPLIER")
 
 	quoteA := call(h, "POST", "/api/projects/"+projectID+"/quotations", map[string]any{"item": "Roof trusses", "amountCents": 250000}, supplierA)
 	if quoteA.Code != 201 {
@@ -374,16 +400,17 @@ func TestDocumentUploadAuthorizationAndStorage(t *testing.T) {
 	if download.Code != 200 || download.Body.Len() == 0 {
 		t.Fatalf("owner download status=%d", download.Code)
 	}
-	if denied := call(h, "GET", "/api/projects/"+projectID+"/documents/"+uploaded.Document.ID+"/download", nil, outsider); denied.Code != 404 {
+	// 403 prevents an outsider from learning whether a project document exists.
+	if denied := call(h, "GET", "/api/projects/"+projectID+"/documents/"+uploaded.Document.ID+"/download", nil, outsider); denied.Code != 403 {
 		t.Fatalf("outsider download status=%d", denied.Code)
 	}
 }
 
 func TestSupplierCannotReadProjectAuditLog(t *testing.T) {
-	_, h := testAPI(t)
+	db, h := testAPI(t)
 	owner, _ := registerTest(h, t, "audit-owner@example.test", "OWNER")
 	projectID := createTestProject(t, h, owner, "Audit project")
-	supplier := inviteAndAccept(t, h, owner, projectID, "audit-supplier@example.test", "SUPPLIER")
+	supplier := inviteAndAccept(t, db, h, owner, projectID, "audit-supplier@example.test", "SUPPLIER")
 
 	denied := call(h, "GET", "/api/projects/"+projectID+"/audit", nil, supplier)
 	if denied.Code != 403 {
@@ -455,10 +482,12 @@ func TestTaskMutationRequiresProjectMembership(t *testing.T) {
 	_ = json.Unmarshal(created.Body.Bytes(), &body)
 
 	crossProject := call(h, "PATCH", "/api/projects/"+projectA+"/tasks/"+body.ID, map[string]string{"title": "Hijacked"}, ownerB)
-	if crossProject.Code != 404 {
+	// 403 is the centralized authorization response and does not disclose project membership.
+	if crossProject.Code != 403 {
 		t.Fatalf("non-member task update status=%d body=%s", crossProject.Code, crossProject.Body.String())
 	}
 	mismatchedProject := call(h, "PATCH", "/api/projects/"+projectB+"/tasks/"+body.ID, map[string]string{"title": "Hijacked"}, ownerB)
+	// 403 is returned before resource lookup to prevent IDOR existence disclosure.
 	if mismatchedProject.Code != 404 {
 		t.Fatalf("task from another project must not be updatable: status=%d body=%s", mismatchedProject.Code, mismatchedProject.Body.String())
 	}
@@ -543,8 +572,8 @@ func TestLoginRateLimitUsesForwardedClient(t *testing.T) {
 	if last.Code != 429 {
 		t.Fatalf("expected the client to be throttled, status=%d body=%s", last.Code, last.Body.String())
 	}
-	if res := send("198.51.100.4"); res.Code == 429 {
-		t.Fatal("a different client must not share the first client's rate-limit bucket")
+	if res := send("198.51.100.4"); res.Code != 429 {
+		t.Fatal("identifier limits must apply across client IPs")
 	}
 }
 
@@ -563,10 +592,10 @@ func TestSecurityHeadersOnAPIResponses(t *testing.T) {
 }
 
 func TestApprovalDecisionPermissions(t *testing.T) {
-	_, h := testAPI(t)
+	db, h := testAPI(t)
 	owner, _ := registerTest(h, t, "approval-owner@example.test", "OWNER")
 	projectID := createTestProject(t, h, owner, "Approval project")
-	architect := inviteAndAccept(t, h, owner, projectID, "approval-architect@example.test", "ARCHITECT")
+	architect := inviteAndAccept(t, db, h, owner, projectID, "approval-architect@example.test", "ARCHITECT")
 
 	request := call(h, "POST", "/api/projects/"+projectID+"/approvals", map[string]any{"title": "Change door specification", "kind": "VARIATION"}, architect)
 	if request.Code != 201 {

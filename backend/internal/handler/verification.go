@@ -14,7 +14,9 @@ import (
 )
 
 func (a *API) verification() *service.VerificationService {
-	return service.NewVerificationService(a.DB)
+	return service.NewVerificationService(a.DB).WithNotifications(a.EmailSender, func(userID, channel string) {
+		a.recordNotificationFailure(userID, channel)
+	})
 }
 
 // getMyVerification returns the signed-in professional's own application,

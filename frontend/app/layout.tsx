@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/nav/SiteChrome";
+import { AuthProvider } from "@/lib/auth-context";
 
 const heading = Archivo({
   subsets: ["latin"],
@@ -45,7 +46,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <SiteChrome>{children}</SiteChrome>
+        <AuthProvider><SiteChrome>{children}</SiteChrome></AuthProvider>
       </body>
     </html>
   );

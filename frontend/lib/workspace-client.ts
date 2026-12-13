@@ -1,4 +1,4 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/backend";
+import { ApiError, apiRequest } from "@/lib/api";
 
 export interface ClientResult<T> {
   ok: boolean;
@@ -24,36 +24,15 @@ export async function workspaceRequest<T>(
   body?: unknown,
 ): Promise<ClientResult<T>> {
   try {
-    const isForm = body instanceof FormData;
-    const response = await fetch(`${API_BASE}/${path.replace(/^\//, "")}`, {
-      method,
-      headers: isForm ? undefined : { "Content-Type": "application/json" },
-      body: isForm ? body : body === undefined ? undefined : JSON.stringify(body),
-    });
-    const text = await response.text();
-    let data: unknown = null;
-    if (text) {
-      try {
-        data = JSON.parse(text);
-      } catch {
-        data = null;
-      }
-    }
-    if (!response.ok) {
-      return {
-        ok: false,
-        status: response.status,
-        data: null,
-        error: firstError(data, "We couldn't save that. Please try again."),
-      };
-    }
-    return { ok: true, status: response.status, data: data as T, error: "" };
-  } catch {
+    const data = await apiRequest<T>(path, { method, body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body) });
+    return { ok: true, status: 200, data, error: "" };
+  } catch (reason) {
+    const error = reason instanceof ApiError ? reason.message : "We couldn't reach the server. Please try again.";
     return {
       ok: false,
-      status: 0,
+      status: reason instanceof ApiError ? reason.status : 0,
       data: null,
-      error: "We couldn't reach the server. Please try again.",
+      error,
     };
   }
 }

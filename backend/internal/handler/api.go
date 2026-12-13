@@ -1,15 +1,16 @@
 package handler
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
-	"crypto/subtle"
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/mail"
@@ -18,11 +19,19 @@ import (
 	"sync"
 	"time"
 
+	"github.com/ubuild/backend/internal/auth"
+	"github.com/ubuild/backend/internal/authz"
+	"github.com/ubuild/backend/internal/middleware"
 	"github.com/ubuild/backend/internal/model"
-	"golang.org/x/crypto/scrypt"
+	"github.com/ubuild/backend/internal/notification"
 )
 
 const sessionCookie = "ubuild_session"
+
+const (
+	authRateLimitAttempts = 10
+	authRateLimitWindow   = 15 * time.Minute
+)
 
 var projectRoles = map[string]bool{"OWNER": true, "COORDINATOR": true, "ARCHITECT": true, "ENGINEER": true, "QUANTITY_SURVEYOR": true, "SITE_SUPERVISOR": true, "CONTRACTOR": true, "SUPPLIER": true}
 var professionalCategories = map[string]bool{
@@ -45,6 +54,9 @@ type API struct {
 	// ProviderSecret authenticates the provider transaction intake. It is unset
 	// until a payment provider is selected and an adapter is deployed.
 	ProviderSecret string
+	SMSSender      notification.SMSSender
+	EmailSender    notification.EmailSender
+	FrontendURL    string
 	rateMu         sync.Mutex
 	rateEntries    map[string]rateEntry
 }
@@ -54,8 +66,43 @@ type rateEntry struct {
 	Reset time.Time
 }
 
+func (a *API) recordNotificationFailure(userID, channel string) {
+	log.Printf("notification %s failed for user %s", channel, userID)
+	actor := userID
+	middleware.Record(context.Background(), a.DB, &actor, nil, "notification."+channel+".failed", "notification channel failed for user "+userID)
+}
+
 func (a *API) Handler() http.Handler {
 	mux := http.NewServeMux()
+	project := func(pattern string, h http.HandlerFunc, action string) {
+		mux.Handle(pattern, middleware.Chain(h,
+			middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
+			middleware.Audit(a.DB),
+			middleware.RequireVerifiedAccount(a.DB),
+			middleware.RequireVerifiedProfessional(a.DB),
+			middleware.RequireProjectAction(a.DB, action),
+		))
+	}
+	protected := func(pattern string, h http.Handler) {
+		mux.Handle(pattern, middleware.Chain(h,
+			middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
+			middleware.Audit(a.DB),
+			middleware.RequireVerifiedAccount(a.DB),
+			middleware.RequireVerifiedProfessional(a.DB),
+		))
+	}
+	protectedFunc := func(pattern string, h http.HandlerFunc) {
+		protected(pattern, h)
+	}
+	verification := func(pattern string, h http.Handler) {
+		mux.Handle(pattern, middleware.Chain(h,
+			middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
+			middleware.Audit(a.DB),
+		))
+	}
+	verificationFunc := func(pattern string, h http.HandlerFunc) {
+		verification(pattern, h)
+	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if err := a.DB.PingContext(r.Context()); err != nil {
 			writeError(w, http.StatusServiceUnavailable, "Service unavailable.")
@@ -64,94 +111,120 @@ func (a *API) Handler() http.Handler {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	mux.Handle("POST /api/auth/register", a.rateLimit(http.HandlerFunc(a.register)))
-	mux.Handle("POST /api/auth/login", a.rateLimit(http.HandlerFunc(a.login)))
-	mux.HandleFunc("POST /api/auth/logout", a.logout)
+	mux.Handle("POST /api/auth/login", middleware.Audit(a.DB)(a.rateLimit(http.HandlerFunc(a.login))))
+	mux.Handle("POST /api/auth/logout", middleware.Audit(a.DB)(http.HandlerFunc(a.logout)))
 	mux.HandleFunc("GET /api/auth/me", a.me)
-	mux.HandleFunc("GET /api/dashboard", a.dashboard)
-	mux.HandleFunc("GET /api/projects", a.projects)
-	mux.HandleFunc("POST /api/projects", a.createProject)
-	mux.HandleFunc("GET /api/projects/{projectId}", a.project)
-	mux.HandleFunc("PATCH /api/projects/{projectId}", a.updateProject)
-	mux.HandleFunc("GET /api/projects/{projectId}/workspace", a.workspace)
-	mux.HandleFunc("GET /api/projects/{projectId}/members", a.members)
-	mux.HandleFunc("GET /api/projects/{projectId}/audit", a.audit)
-	mux.HandleFunc("POST /api/projects/{projectId}/tasks", a.createTask)
-	mux.HandleFunc("PATCH /api/projects/{projectId}/tasks/{taskId}", a.updateTask)
-	mux.HandleFunc("POST /api/projects/{projectId}/milestones", a.createMilestone)
-	mux.HandleFunc("PATCH /api/projects/{projectId}/milestones/{milestoneId}", a.updateMilestone)
-	mux.HandleFunc("POST /api/projects/{projectId}/budget-items", a.createBudgetItem)
-	mux.HandleFunc("POST /api/projects/{projectId}/expenses", a.createExpense)
-	mux.HandleFunc("PATCH /api/projects/{projectId}/expenses/{expenseId}", a.approveExpense)
-	mux.HandleFunc("POST /api/projects/{projectId}/documents", a.uploadDocument)
-	mux.HandleFunc("GET /api/projects/{projectId}/documents/{documentId}/download", a.downloadDocument)
-	mux.HandleFunc("POST /api/projects/{projectId}/reports", a.createReport)
-	mux.HandleFunc("POST /api/projects/{projectId}/approvals", a.createApproval)
-	mux.HandleFunc("PATCH /api/projects/{projectId}/approvals/{approvalId}", a.decideApproval)
-	mux.HandleFunc("POST /api/projects/{projectId}/quotations", a.createQuotation)
-	mux.HandleFunc("PATCH /api/projects/{projectId}/quotations/{quotationId}", a.decideQuotation)
-	mux.HandleFunc("POST /api/projects/{projectId}/boq", a.createBOQItem)
-	mux.HandleFunc("POST /api/projects/{projectId}/issues", a.createIssue)
-	mux.HandleFunc("PATCH /api/projects/{projectId}/issues/{issueId}", a.updateIssue)
-	mux.HandleFunc("GET /api/projects/{projectId}/invitations", a.listInvitations)
-	mux.HandleFunc("POST /api/projects/{projectId}/invitations", a.createInvitation)
-	mux.HandleFunc("DELETE /api/projects/{projectId}/invitations/{token}", a.revokeInvitation)
-	mux.HandleFunc("POST /api/invitations/accept", a.acceptInvitation)
+	mux.Handle("POST /api/auth/email/verify", a.rateLimit(http.HandlerFunc(a.verifyEmail)))
+	phoneVerify := middleware.Chain(http.HandlerFunc(a.verifyPhone),
+		middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
+		a.rateLimit,
+		middleware.Audit(a.DB),
+	)
+	mux.Handle("POST /api/auth/phone/verify", phoneVerify)
+	mux.Handle("POST /api/auth/phone/resend", middleware.Chain(http.HandlerFunc(a.resendPhoneVerification),
+		middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
+		a.rateLimit,
+		middleware.Audit(a.DB),
+	))
+	emailResend := middleware.Chain(http.HandlerFunc(a.resendEmailVerification),
+		middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
+		a.rateLimit,
+		middleware.Audit(a.DB),
+	)
+	mux.Handle("POST /api/auth/email/resend", emailResend)
+	protectedFunc("GET /api/dashboard", a.dashboard)
+	protectedFunc("GET /api/projects", a.projects)
+	protectedFunc("POST /api/projects", a.createProject)
+	project("GET /api/projects/{projectId}", a.project, authz.ActionViewProject)
+	project("PATCH /api/projects/{projectId}", a.updateProject, authz.ActionEditProject)
+	project("GET /api/projects/{projectId}/workspace", a.workspace, authz.ActionViewProject)
+	project("GET /api/projects/{projectId}/members", a.members, authz.ActionViewProject)
+	project("GET /api/projects/{projectId}/audit", a.audit, authz.ActionViewProject)
+	project("POST /api/projects/{projectId}/tasks", a.createTask, authz.ActionCreateTasks)
+	project("PATCH /api/projects/{projectId}/tasks/{taskId}", a.updateTask, authz.ActionEditTasks)
+	project("POST /api/projects/{projectId}/milestones", a.createMilestone, authz.ActionManageSchedule)
+	project("PATCH /api/projects/{projectId}/milestones/{milestoneId}", a.updateMilestone, authz.ActionManageSchedule)
+	project("POST /api/projects/{projectId}/budget-items", a.createBudgetItem, authz.ActionEditBudget)
+	project("POST /api/projects/{projectId}/expenses", a.createExpense, authz.ActionSubmitExpenses)
+	project("PATCH /api/projects/{projectId}/expenses/{expenseId}", a.approveExpense, authz.ActionApproveExpenses)
+	project("POST /api/projects/{projectId}/documents", a.uploadDocument, authz.ActionUploadDocuments)
+	project("GET /api/projects/{projectId}/documents/{documentId}/download", a.downloadDocument, authz.ActionViewDocuments)
+	project("POST /api/projects/{projectId}/reports", a.createReport, authz.ActionSubmitReports)
+	project("POST /api/projects/{projectId}/approvals", a.createApproval, authz.ActionRequestChanges)
+	project("PATCH /api/projects/{projectId}/approvals/{approvalId}", a.decideApproval, authz.ActionDecideApprovals)
+	project("POST /api/projects/{projectId}/quotations", a.createQuotation, authz.ActionSubmitQuotes)
+	project("PATCH /api/projects/{projectId}/quotations/{quotationId}", a.decideQuotation, authz.ActionDecideQuotes)
+	project("POST /api/projects/{projectId}/boq", a.createBOQItem, authz.ActionSubmitBOQ)
+	project("POST /api/projects/{projectId}/issues", a.createIssue, authz.ActionManageIssues)
+	project("PATCH /api/projects/{projectId}/issues/{issueId}", a.updateIssue, authz.ActionManageIssues)
+	project("GET /api/projects/{projectId}/invitations", a.listInvitations, authz.ActionManageMembers)
+	project("POST /api/projects/{projectId}/invitations", a.createInvitation, authz.ActionManageMembers)
+	project("DELETE /api/projects/{projectId}/invitations/{token}", a.revokeInvitation, authz.ActionManageMembers)
+	acceptInvitation := middleware.Chain(http.HandlerFunc(a.acceptInvitation),
+		middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
+		middleware.Audit(a.DB),
+		middleware.RequireVerifiedAccount(a.DB),
+		middleware.RequireVerifiedProfessional(a.DB),
+	)
+	mux.Handle("POST /api/invitations/accept", a.rateLimit(acceptInvitation))
 
 	// Marketplace, engagement and project-funds routes.
-	mux.HandleFunc("GET /api/professionals", a.listProfessionals)
-	mux.HandleFunc("GET /api/professionals/recommendations", a.recommendProfessionals)
-	mux.HandleFunc("GET /api/professionals/{professionalId}", a.getProfessional)
-	mux.HandleFunc("PUT /api/professionals/me", a.saveProfessionalProfile)
-	mux.HandleFunc("GET /api/professionals/me/verification", a.getMyVerification)
-	mux.HandleFunc("POST /api/professionals/me/verification", a.submitVerification)
-	mux.HandleFunc("POST /api/professionals/me/verification/documents", a.uploadVerificationDocument)
-	mux.HandleFunc("GET /api/professionals/me/verification/documents/{documentId}/download", a.downloadMyVerificationDocument)
-	mux.HandleFunc("GET /api/staff/verifications", a.staffVerificationQueue)
-	mux.HandleFunc("GET /api/staff/verifications/{submissionId}", a.staffVerificationDetail)
-	mux.HandleFunc("POST /api/staff/verifications/{submissionId}/review", a.staffReviewVerification)
-	mux.HandleFunc("GET /api/staff/verifications/{submissionId}/documents/{documentId}/download", a.downloadStaffVerificationDocument)
-	mux.HandleFunc("GET /api/projects/{projectId}/engagements", a.listEngagements)
-	mux.HandleFunc("POST /api/projects/{projectId}/engagements", a.createEngagement)
-	mux.HandleFunc("POST /api/projects/{projectId}/engagements/{engagementId}/approve", a.approveEngagement)
-	mux.HandleFunc("POST /api/projects/{projectId}/engagements/{engagementId}/complete", a.completeEngagement)
-	mux.HandleFunc("GET /api/projects/{projectId}/engagements/{engagementId}/variations", a.listVariations)
-	mux.HandleFunc("POST /api/projects/{projectId}/engagements/{engagementId}/variations", a.createVariation)
-	mux.HandleFunc("POST /api/projects/{projectId}/variations/{variationId}/decide", a.decideVariation)
-	mux.HandleFunc("POST /api/projects/{projectId}/engagements/{engagementId}/ratings", a.rateProfessional)
-	mux.HandleFunc("GET /api/projects/{projectId}/funds", a.projectFunds)
-	mux.HandleFunc("POST /api/projects/{projectId}/funds", a.openFundsAccount)
-	mux.HandleFunc("POST /api/projects/{projectId}/deposits", a.depositFunds)
-	mux.HandleFunc("POST /api/projects/{projectId}/funds/allocate", a.allocateFunds)
-	mux.HandleFunc("GET /api/projects/{projectId}/ledger", a.projectLedger)
-	mux.HandleFunc("GET /api/projects/{projectId}/payment-requests", a.listPaymentRequests)
-	mux.HandleFunc("POST /api/projects/{projectId}/payment-requests", a.createPaymentRequest)
-	mux.HandleFunc("POST /api/projects/{projectId}/payment-requests/{requestId}/authorize", a.authorizePayment)
-	mux.HandleFunc("POST /api/projects/{projectId}/payment-requests/{requestId}/reject", a.rejectPayment)
-	mux.HandleFunc("GET /api/projects/{projectId}/payment-requests/{requestId}/instructions", a.paymentInstructions)
-	mux.HandleFunc("GET /api/projects/{projectId}/provider", a.getProvider)
-	mux.HandleFunc("PUT /api/projects/{projectId}/provider", a.configureProvider)
+	protectedFunc("GET /api/professionals", a.listProfessionals)
+	protectedFunc("GET /api/professionals/recommendations", a.recommendProfessionals)
+	protectedFunc("GET /api/professionals/{professionalId}", a.getProfessional)
+	verificationFunc("PUT /api/professionals/me", a.saveProfessionalProfile)
+	verificationFunc("GET /api/professionals/me/verification", a.getMyVerification)
+	verificationFunc("POST /api/professionals/me/verification", a.submitVerification)
+	verificationFunc("POST /api/professionals/me/verification/documents", a.uploadVerificationDocument)
+	verificationFunc("GET /api/professionals/me/verification/documents/{documentId}/download", a.downloadMyVerificationDocument)
+	protectedFunc("GET /api/staff/verifications", a.staffVerificationQueue)
+	protectedFunc("GET /api/staff/verifications/{submissionId}", a.staffVerificationDetail)
+	protectedFunc("POST /api/staff/verifications/{submissionId}/review", a.staffReviewVerification)
+	protectedFunc("GET /api/staff/verifications/{submissionId}/documents/{documentId}/download", a.downloadStaffVerificationDocument)
+	project("GET /api/projects/{projectId}/engagements", a.listEngagements, authz.ActionViewProject)
+	project("POST /api/projects/{projectId}/engagements", a.createEngagement, authz.ActionEditProject)
+	project("POST /api/projects/{projectId}/engagements/{engagementId}/approve", a.approveEngagement, authz.ActionEditProject)
+	project("POST /api/projects/{projectId}/engagements/{engagementId}/complete", a.completeEngagement, authz.ActionEditProject)
+	project("GET /api/projects/{projectId}/engagements/{engagementId}/variations", a.listVariations, authz.ActionViewProject)
+	project("POST /api/projects/{projectId}/engagements/{engagementId}/variations", a.createVariation, authz.ActionViewProject)
+	project("POST /api/projects/{projectId}/variations/{variationId}/decide", a.decideVariation, authz.ActionEditProject)
+	project("POST /api/projects/{projectId}/engagements/{engagementId}/ratings", a.rateProfessional, authz.ActionEditProject)
+	project("GET /api/projects/{projectId}/funds", a.projectFunds, authz.ActionViewBudget)
+	project("POST /api/projects/{projectId}/funds", a.openFundsAccount, authz.ActionEditBudget)
+	project("POST /api/projects/{projectId}/deposits", a.depositFunds, authz.ActionEditBudget)
+	project("POST /api/projects/{projectId}/funds/allocate", a.allocateFunds, authz.ActionEditBudget)
+	project("GET /api/projects/{projectId}/ledger", a.projectLedger, authz.ActionViewBudget)
+	project("GET /api/projects/{projectId}/payment-requests", a.listPaymentRequests, authz.ActionViewExpenses)
+	project("POST /api/projects/{projectId}/payment-requests", a.createPaymentRequest, authz.ActionSubmitExpenses)
+	project("POST /api/projects/{projectId}/payment-requests/{requestId}/authorize", a.authorizePayment, authz.ActionApproveExpenses)
+	project("POST /api/projects/{projectId}/payment-requests/{requestId}/reject", a.rejectPayment, authz.ActionApproveExpenses)
+	project("GET /api/projects/{projectId}/payment-requests/{requestId}/instructions", a.paymentInstructions, authz.ActionViewExpenses)
+	project("GET /api/projects/{projectId}/provider", a.getProvider, authz.ActionViewBudget)
+	project("PUT /api/projects/{projectId}/provider", a.configureProvider, authz.ActionEditProject)
+	// Provider callbacks authenticate with ProviderSecret rather than a user
+	// session and are not part of the professional dashboard.
 	mux.HandleFunc("POST /api/provider/transactions", a.providerTransaction)
 
 	// Integration: opportunities, applications, allocations, messages and the
 	// professional's own financial view.
-	mux.HandleFunc("GET /api/opportunities", a.listOpenOpportunities)
-	mux.HandleFunc("GET /api/opportunities/{opportunityId}", a.getOpportunity)
-	mux.HandleFunc("POST /api/opportunities/{opportunityId}/applications", a.applyToOpportunity)
-	mux.HandleFunc("GET /api/professionals/me/applications", a.listMyApplications)
-	mux.HandleFunc("GET /api/projects/{projectId}/opportunities", a.listProjectOpportunities)
-	mux.HandleFunc("POST /api/projects/{projectId}/opportunities", a.createOpportunity)
-	mux.HandleFunc("POST /api/projects/{projectId}/opportunities/{opportunityId}/close", a.closeOpportunity)
-	mux.HandleFunc("POST /api/projects/{projectId}/applications/{applicationId}/decide", a.decideApplication)
-	mux.HandleFunc("POST /api/projects/{projectId}/applications/{applicationId}/select", a.selectApplication)
-	mux.HandleFunc("POST /api/projects/{projectId}/applications/{applicationId}/withdraw", a.withdrawApplication)
-	mux.HandleFunc("GET /api/projects/{projectId}/recommendations", a.recommendForProject)
-	mux.HandleFunc("GET /api/projects/{projectId}/allocations", a.listAllocations)
-	mux.HandleFunc("POST /api/projects/{projectId}/allocations/{allocationId}/cancel", a.cancelAllocation)
-	mux.HandleFunc("GET /api/projects/{projectId}/financials/me", a.professionalFinancials)
-	mux.HandleFunc("GET /api/projects/{projectId}/messages", a.listMessages)
-	mux.HandleFunc("POST /api/projects/{projectId}/messages", a.postMessage)
-	mux.HandleFunc("POST /api/projects/{projectId}/payment-requests/{requestId}/revisions", a.requestRevisions)
-	mux.HandleFunc("POST /api/projects/{projectId}/payment-requests/{requestId}/resubmit", a.resubmitPayment)
+	protectedFunc("GET /api/opportunities", a.listOpenOpportunities)
+	protectedFunc("GET /api/opportunities/{opportunityId}", a.getOpportunity)
+	protectedFunc("POST /api/opportunities/{opportunityId}/applications", a.applyToOpportunity)
+	protectedFunc("GET /api/professionals/me/applications", a.listMyApplications)
+	project("GET /api/projects/{projectId}/opportunities", a.listProjectOpportunities, authz.ActionViewProject)
+	project("POST /api/projects/{projectId}/opportunities", a.createOpportunity, authz.ActionEditProject)
+	project("POST /api/projects/{projectId}/opportunities/{opportunityId}/close", a.closeOpportunity, authz.ActionEditProject)
+	project("POST /api/projects/{projectId}/applications/{applicationId}/decide", a.decideApplication, authz.ActionManageMembers)
+	project("POST /api/projects/{projectId}/applications/{applicationId}/select", a.selectApplication, authz.ActionManageMembers)
+	project("POST /api/projects/{projectId}/applications/{applicationId}/withdraw", a.withdrawApplication, authz.ActionViewProject)
+	project("GET /api/projects/{projectId}/recommendations", a.recommendForProject, authz.ActionViewProject)
+	project("GET /api/projects/{projectId}/allocations", a.listAllocations, authz.ActionViewBudget)
+	project("POST /api/projects/{projectId}/allocations/{allocationId}/cancel", a.cancelAllocation, authz.ActionEditBudget)
+	project("GET /api/projects/{projectId}/financials/me", a.professionalFinancials, authz.ActionViewExpenses)
+	project("GET /api/projects/{projectId}/messages", a.listMessages, authz.ActionViewProject)
+	project("POST /api/projects/{projectId}/messages", a.postMessage, authz.ActionSubmitReports)
+	project("POST /api/projects/{projectId}/payment-requests/{requestId}/revisions", a.requestRevisions, authz.ActionRequestChanges)
+	project("POST /api/projects/{projectId}/payment-requests/{requestId}/resubmit", a.resubmitPayment, authz.ActionSubmitExpenses)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", a.Origin)
 		w.Header().Set("Access-Control-Allow-Credentials", "true")
@@ -199,7 +272,48 @@ func clientIP(r *http.Request) string {
 
 func (a *API) rateLimit(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		key := clientIP(r) + "|" + r.URL.Path
+		pathKey := clientIP(r) + "|" + r.URL.Path
+		keys := []string{pathKey}
+		limit := 20
+		window := time.Minute
+		if r.URL.Path == "/api/auth/email/verify" {
+			limit = 3
+			window = 5 * time.Minute
+		}
+		if r.URL.Path == "/api/auth/phone/verify" {
+			limit = 5
+			window = 15 * time.Minute
+			if userID, ok := middleware.UserIDFrom(r.Context()); ok {
+				keys = append(keys, r.URL.Path+"|user|"+userID)
+			}
+		}
+		if r.URL.Path == "/api/auth/email/resend" || r.URL.Path == "/api/auth/phone/resend" {
+			limit = 3
+			window = time.Hour
+			if userID, ok := middleware.UserIDFrom(r.Context()); ok {
+				keys = append(keys, r.URL.Path+"|user|"+userID)
+				var value string
+				column := "email"
+				if r.URL.Path == "/api/auth/phone/resend" {
+					column = "phone"
+				}
+				if err := a.DB.QueryRow(`SELECT `+column+` FROM users WHERE id=$1`, userID).Scan(&value); err == nil && strings.TrimSpace(value) != "" {
+					keys = append(keys, r.URL.Path+"|"+column+"|"+strings.TrimSpace(value))
+				}
+			}
+		}
+		if r.URL.Path == "/api/auth/register" {
+			if identifier := rateLimitIdentifier(r); identifier != "" {
+				keys = append(keys, r.URL.Path+"|phone|"+identifier)
+			}
+		}
+		if r.URL.Path == "/api/auth/login" || r.URL.Path == "/api/invitations/accept" {
+			limit = authRateLimitAttempts
+			window = authRateLimitWindow
+			if identifier := rateLimitIdentifier(r); identifier != "" {
+				keys = append(keys, r.URL.Path+"|identifier|"+identifier)
+			}
+		}
 		now := time.Now()
 		a.rateMu.Lock()
 		if a.rateEntries == nil {
@@ -212,20 +326,54 @@ func (a *API) rateLimit(next http.Handler) http.Handler {
 				}
 			}
 		}
-		entry := a.rateEntries[key]
-		if now.After(entry.Reset) {
-			entry = rateEntry{Reset: now.Add(time.Minute)}
+		blocked := false
+		for _, key := range keys {
+			keyLimit, keyWindow := limit, window
+			if strings.Contains(key, "|phone|") {
+				keyLimit = 3
+				keyWindow = time.Hour
+			}
+			entry := a.rateEntries[key]
+			if now.After(entry.Reset) {
+				entry = rateEntry{Reset: now.Add(keyWindow)}
+			}
+			entry.Count++
+			a.rateEntries[key] = entry
+			if entry.Count > keyLimit {
+				blocked = true
+			}
 		}
-		entry.Count++
-		a.rateEntries[key] = entry
 		a.rateMu.Unlock()
-		if entry.Count > 20 {
+		if blocked {
 			w.Header().Set("Retry-After", "60")
 			writeError(w, http.StatusTooManyRequests, "Too many authentication attempts. Try again shortly.")
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func rateLimitIdentifier(r *http.Request) string {
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		return ""
+	}
+	r.Body.Close()
+	r.Body = io.NopCloser(strings.NewReader(string(body)))
+	var input struct{ Email, Token, Phone string }
+	if json.Unmarshal(body, &input) != nil {
+		return ""
+	}
+	if r.URL.Path == "/api/auth/login" {
+		return strings.ToLower(strings.TrimSpace(input.Email))
+	}
+	if r.URL.Path == "/api/auth/register" || r.URL.Path == "/api/auth/phone/verify" {
+		return strings.TrimSpace(input.Phone)
+	}
+	if input.Token != "" {
+		return auth.TokenHash(strings.TrimSpace(input.Token))
+	}
+	return ""
 }
 
 func (a *API) register(w http.ResponseWriter, r *http.Request) {
@@ -236,6 +384,7 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 		ConfirmPassword      string `json:"confirmPassword"`
 		AccountType          string `json:"accountType"`
 		ProfessionalCategory string `json:"professionalCategory"`
+		Phone                string `json:"phone"`
 		// Legacy field kept for backward compatibility with older clients.
 		Role string `json:"role"`
 	}
@@ -247,6 +396,7 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	input.AccountType = strings.ToUpper(strings.TrimSpace(input.AccountType))
 	input.ProfessionalCategory = strings.ToUpper(strings.TrimSpace(input.ProfessionalCategory))
 	input.Role = strings.ToUpper(strings.TrimSpace(input.Role))
+	input.Phone = strings.TrimSpace(input.Phone)
 
 	// Backward compatibility: legacy registrations sent a project role in `role`.
 	if input.AccountType == "" && input.Role != "" {
@@ -315,7 +465,8 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, "Unable to create account.")
 		return
 	}
-	hash, err := hashPassword(input.Password)
+	hashBytes, _, err := auth.Hash(input.Password)
+	hash := string(hashBytes)
 	if err != nil {
 		writeError(w, 500, "Unable to create account.")
 		return
@@ -330,8 +481,8 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback()
 
-	if _, err = tx.Exec(`INSERT INTO users(id,name,email,password_hash,profile_role,account_type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7)`,
-		id, input.Name, input.Email, hash, profileRole, input.AccountType, now); err != nil {
+	if _, err = tx.Exec(`INSERT INTO users(id,name,email,password_hash,profile_role,account_type,phone,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+		id, input.Name, input.Email, hash, profileRole, input.AccountType, input.Phone, now); err != nil {
 		writeError(w, 500, "Unable to create account.")
 		return
 	}
@@ -363,10 +514,24 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user := model.User{ID: id, Name: input.Name, Email: input.Email, AccountType: input.AccountType, ProfileRole: profileRole}
+	var phone *string
+	if input.Phone != "" {
+		phone = &input.Phone
+	}
+	user := model.User{ID: id, Name: input.Name, Email: input.Email, Phone: phone, AccountType: input.AccountType, ProfileRole: profileRole}
 	if !a.newSession(w, user.ID) {
 		writeError(w, 500, "Unable to establish a session.")
 		return
+	}
+	if input.Phone != "" {
+		if err := a.issuePhoneVerification(id, input.Phone); err != nil {
+			log.Printf("phone verification setup failed for user %s: %v", id, err)
+			a.recordNotificationFailure(id, "sms")
+		}
+	}
+	if err := a.issueEmailVerification(id, input.Email); err != nil {
+		log.Printf("email verification setup failed for user %s: %v", id, err)
+		a.recordNotificationFailure(id, "email")
 	}
 	writeJSON(w, 201, map[string]any{"message": "Your account has been created.", "user": user})
 }
@@ -399,7 +564,8 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 		// Spend comparable work so the response time does not reveal whether
 		// the email is registered, and return the same message as a bad
 		// password to prevent account enumeration.
-		_, _ = hashPassword(input.Password)
+		auth.VerifyCredentials(input.Password, nil, false)
+		middleware.Record(r.Context(), a.DB, nil, nil, "auth.login.failure", "unknown account")
 		writeJSON(w, 401, map[string]any{"errors": map[string]string{"form": "The email or password is incorrect."}})
 		return
 	}
@@ -407,8 +573,9 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, "Unable to sign in.")
 		return
 	}
-	valid, err := verifyPassword(input.Password, hash)
-	if err != nil || !valid {
+	if !auth.VerifyCredentials(input.Password, []byte(hash), true) {
+		actor := id
+		middleware.Record(r.Context(), a.DB, &actor, nil, "auth.login.failure", "invalid credentials")
 		writeJSON(w, 401, map[string]any{"errors": map[string]string{"form": "The email or password is incorrect."}})
 		return
 	}
@@ -427,22 +594,13 @@ func (a *API) login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, "Unable to establish a session.")
 		return
 	}
+	actor := id
+	middleware.Record(r.Context(), a.DB, &actor, nil, "auth.login.success", "login")
 	writeJSON(w, 200, map[string]any{"message": "You are signed in.", "user": user})
 }
 
 func (a *API) newSession(w http.ResponseWriter, userID string) bool {
-	token := make([]byte, 32)
-	if _, err := rand.Read(token); err != nil {
-		return false
-	}
-	raw := hex.EncodeToString(token)
-	sum := sha256.Sum256([]byte(raw))
-	now := time.Now().UTC().Format(time.RFC3339Nano)
-	if _, err := a.DB.Exec("INSERT INTO sessions(token_hash,user_id,created_at) VALUES($1,$2,$3)", hex.EncodeToString(sum[:]), userID, now); err != nil {
-		return false
-	}
-	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: raw, Path: "/", HttpOnly: true, Secure: a.CookieSecure, SameSite: http.SameSiteLaxMode, MaxAge: 7 * 24 * 60 * 60})
-	return true
+	return auth.Create(a.DB, userID, "", "", a.CookieSecure, w) == nil
 }
 
 func (a *API) currentUser(r *http.Request) (model.User, error) {
@@ -454,19 +612,25 @@ func (a *API) currentUser(r *http.Request) (model.User, error) {
 	var u model.User
 	var role sql.NullString
 	var accountType sql.NullString
+	var phone, emailVerifiedAt, phoneVerifiedAt sql.NullString
 	var createdAt string
-	err = a.DB.QueryRow(`SELECT u.id,u.name,u.email,u.profile_role,u.account_type,s.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1`, hex.EncodeToString(sum[:])).Scan(&u.ID, &u.Name, &u.Email, &role, &accountType, &createdAt)
+	err = a.DB.QueryRow(`SELECT u.id,u.name,u.email,u.phone,u.email_verified_at,u.phone_verified_at,u.profile_role,u.account_type,s.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at > $2`, hex.EncodeToString(sum[:]), time.Now().UTC().Format(time.RFC3339Nano)).Scan(&u.ID, &u.Name, &u.Email, &phone, &emailVerifiedAt, &phoneVerifiedAt, &role, &accountType, &createdAt)
 	if err != nil {
 		return model.User{}, err
 	}
 	created, parseErr := time.Parse(time.RFC3339Nano, createdAt)
-	if parseErr != nil || time.Since(created) > 7*24*time.Hour || created.After(time.Now().Add(time.Minute)) {
+	if parseErr != nil || created.After(time.Now().Add(time.Minute)) {
 		_, _ = a.DB.Exec("DELETE FROM sessions WHERE token_hash=$1", hex.EncodeToString(sum[:]))
 		return model.User{}, sql.ErrNoRows
 	}
 	if role.Valid {
 		u.ProfileRole = &role.String
 	}
+	if phone.Valid && strings.TrimSpace(phone.String) != "" {
+		u.Phone = &phone.String
+	}
+	u.EmailVerified = emailVerifiedAt.Valid && strings.TrimSpace(emailVerifiedAt.String) != ""
+	u.PhoneVerified = phoneVerifiedAt.Valid && strings.TrimSpace(phoneVerifiedAt.String) != ""
 	if accountType.Valid && strings.TrimSpace(accountType.String) != "" {
 		u.AccountType = accountType.String
 	} else if u.ProfileRole != nil && *u.ProfileRole != "OWNER" {
@@ -482,14 +646,59 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 401, map[string]any{"user": nil})
 		return
 	}
+	if u.AccountType == "PROFESSIONAL" {
+		verification, err := a.verification().Get(u.ID)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "Unable to load verification status.")
+			return
+		}
+		summary := &model.UserVerification{Status: verification.Status}
+		if verification.Submission != nil {
+			summary.SubmittedAt = &verification.Submission.SubmittedAt
+		}
+		if len(verification.Reviews) > 0 {
+			review := verification.Reviews[len(verification.Reviews)-1]
+			summary.ReviewedAt = &review.CreatedAt
+			summary.Reason = &review.Note
+		}
+		u.Verification = summary
+	}
+	u.Memberships = []model.UserMembership{}
+	rows, err := a.DB.QueryContext(r.Context(), `
+		SELECT project_id, role
+		FROM memberships
+		WHERE user_id=$1 AND status='ACTIVE'
+		ORDER BY project_id`, u.ID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Unable to load memberships.")
+		return
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var membership model.UserMembership
+		if err := rows.Scan(&membership.ProjectID, &membership.Role); err != nil {
+			writeError(w, http.StatusInternalServerError, "Unable to load memberships.")
+			return
+		}
+		u.Memberships = append(u.Memberships, membership)
+	}
+	if err := rows.Err(); err != nil {
+		writeError(w, http.StatusInternalServerError, "Unable to load memberships.")
+		return
+	}
 	writeJSON(w, 200, map[string]any{"user": u})
 }
 func (a *API) logout(w http.ResponseWriter, r *http.Request) {
+	var actor *string
+	if u, err := a.currentUser(r); err == nil {
+		actor = &u.ID
+	}
 	if c, err := r.Cookie(sessionCookie); err == nil {
 		sum := sha256.Sum256([]byte(c.Value))
 		_, _ = a.DB.Exec("DELETE FROM sessions WHERE token_hash=$1", hex.EncodeToString(sum[:]))
 	}
 	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", HttpOnly: true, Secure: a.CookieSecure, SameSite: http.SameSiteLaxMode, MaxAge: -1})
+	middleware.Record(r.Context(), a.DB, actor, nil, "auth.logout", "logout")
 	writeJSON(w, 200, map[string]string{"message": "You have been signed out."})
 }
 
@@ -752,34 +961,11 @@ func validEmail(s string) bool {
 	return e == nil && a.Address == s && regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`).MatchString(s)
 }
 func hashPassword(password string) (string, error) {
-	salt := make([]byte, 16)
-	if _, e := rand.Read(salt); e != nil {
-		return "", e
-	}
-	derived, e := scrypt.Key([]byte(password), []byte(hex.EncodeToString(salt)), 16384, 8, 1, 64)
-	if e != nil {
-		return "", e
-	}
-	return hex.EncodeToString(salt) + ":" + hex.EncodeToString(derived), nil
+	h, _, err := auth.Hash(password)
+	return string(h), err
 }
 func verifyPassword(password, encoded string) (bool, error) {
-	parts := strings.Split(encoded, ":")
-	if len(parts) != 2 {
-		return false, nil
-	}
-	salt, e := hex.DecodeString(parts[0])
-	if e != nil {
-		return false, nil
-	}
-	stored, e := hex.DecodeString(parts[1])
-	if e != nil || len(stored) != 64 {
-		return false, nil
-	}
-	derived, e := scrypt.Key([]byte(password), []byte(hex.EncodeToString(salt)), 16384, 8, 1, 64)
-	if e != nil {
-		return false, e
-	}
-	return subtle.ConstantTimeCompare(derived, stored) == 1, nil
+	return auth.Verify(password, []byte(encoded), nil), nil
 }
 func newID() string {
 	b := make([]byte, 16)

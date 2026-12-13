@@ -3,6 +3,8 @@ package config
 import (
 	"errors"
 	"fmt"
+	"log"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -18,6 +20,17 @@ type Config struct {
 	ProviderSecret string
 	DBMaxOpenConns int
 	DBMaxIdleConns int
+	Notification   NotificationConfig
+}
+
+type NotificationConfig struct {
+	Mode           string
+	ATAPIKey       string
+	ATUsername     string
+	ATSenderID     string
+	ResendAPIKey   string
+	ResendFromAddr string
+	FrontendURL    string
 }
 
 func Load() (Config, error) {
@@ -26,10 +39,7 @@ func Load() (Config, error) {
 
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
-		if environment == "production" {
-			return Config{}, errors.New("DATABASE_URL must be set when UBUILD_ENV=production")
-		}
-		databaseURL = "postgres://ubuild:ubuild@localhost:5432/ubuild?sslmode=disable"
+		return Config{}, errors.New("DATABASE_URL must be set")
 	}
 
 	allowedOrigin := strings.TrimRight(env("UBUILD_ALLOWED_ORIGIN", os.Getenv("RENDER_EXTERNAL_URL")), "/")
@@ -71,6 +81,10 @@ func Load() (Config, error) {
 	if maxIdle > maxOpen {
 		maxIdle = maxOpen
 	}
+	notificationConfig, err := loadNotificationConfig()
+	if err != nil {
+		return Config{}, err
+	}
 
 	return Config{
 		Environment:    environment,
@@ -82,7 +96,54 @@ func Load() (Config, error) {
 		ProviderSecret: os.Getenv("UBUILD_PROVIDER_SECRET"),
 		DBMaxOpenConns: maxOpen,
 		DBMaxIdleConns: maxIdle,
+		Notification:   notificationConfig,
 	}, nil
+}
+
+func loadNotificationConfig() (NotificationConfig, error) {
+	mode := strings.ToLower(strings.TrimSpace(env("NOTIFICATION_MODE", "log")))
+	if mode != "log" && mode != "live" {
+		return NotificationConfig{}, errors.New("NOTIFICATION_MODE must be log or live")
+	}
+	frontendURL := strings.TrimSpace(os.Getenv("FRONTEND_URL"))
+	if frontendURL == "" && mode == "log" {
+		frontendURL = "http://localhost:3000"
+		log.Print("config: FRONTEND_URL defaulted to http://localhost:3000 for log mode")
+	}
+	if err := validateFrontendURL(frontendURL); err != nil {
+		return NotificationConfig{}, err
+	}
+	config := NotificationConfig{
+		Mode:           mode,
+		ATAPIKey:       os.Getenv("AT_API_KEY"),
+		ATUsername:     os.Getenv("AT_USERNAME"),
+		ATSenderID:     os.Getenv("AT_SENDER_ID"),
+		ResendAPIKey:   os.Getenv("RESEND_API_KEY"),
+		ResendFromAddr: os.Getenv("RESEND_FROM_ADDR"),
+		FrontendURL:    frontendURL,
+	}
+	if mode == "live" {
+		for key, value := range map[string]string{
+			"AT_API_KEY": config.ATAPIKey, "AT_USERNAME": config.ATUsername, "AT_SENDER_ID": config.ATSenderID,
+			"RESEND_API_KEY": config.ResendAPIKey, "RESEND_FROM_ADDR": config.ResendFromAddr,
+		} {
+			if strings.TrimSpace(value) == "" {
+				return NotificationConfig{}, fmt.Errorf("%s must be set in live notification mode", key)
+			}
+		}
+	}
+	return config, nil
+}
+
+func validateFrontendURL(value string) error {
+	if value == "" {
+		return errors.New("FRONTEND_URL must be set")
+	}
+	parsed, err := url.Parse(value)
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Path != "" || parsed.RawQuery != "" || parsed.Fragment != "" {
+		return errors.New("FRONTEND_URL must be an absolute http(s) URL without a path, query, or fragment")
+	}
+	return nil
 }
 
 func defaultEnvironment() string {

@@ -30,7 +30,7 @@ func uBuildAPI(t *testing.T) (*sql.DB, http.Handler) {
 	}
 	t.Cleanup(func() { db.Close() })
 	api := &API{DB: db, Origin: "http://localhost:3000", UploadDir: filepath.Join(t.TempDir(), "uploads"), ProviderSecret: testProviderSecret}
-	return db, api.Handler()
+	return db, testDBHandler{Handler: api.Handler(), db: db}
 }
 
 // seedVerifiedProfessional writes a complete verified application directly.
@@ -58,7 +58,7 @@ func seedVerifiedProfessional(t *testing.T, db *sql.DB, professionalID string) {
 		"vr-"+professionalID, submissionID, professionalID, expires.Format(time.RFC3339), expires.Unix(), nowValue); err != nil {
 		t.Fatalf("seed verification review: %v", err)
 	}
-	if _, err := db.Exec(`UPDATE professionals SET active_verification_submission_id=$1,verified=1 WHERE user_id=$2`, submissionID, professionalID); err != nil {
+	if _, err := db.Exec(`UPDATE professionals SET active_verification_submission_id=$1 WHERE user_id=$2`, submissionID, professionalID); err != nil {
 		t.Fatalf("activate seeded verification: %v", err)
 	}
 }
@@ -194,7 +194,8 @@ func TestPaymentRequiresApprovedEngagementAndAgreedTerms(t *testing.T) {
 
 	// The engagement is only proposed, so it is not yet a valid UBuild
 	// engagement for payment purposes.
-	if res := requestPayment(t, h, professional, projectID, engagementID, 200_000); res.Code != http.StatusConflict {
+	// A pending engagement creates no active membership, so middleware denies access before service rules.
+	if res := requestPayment(t, h, professional, projectID, engagementID, 200_000); res.Code != http.StatusForbidden {
 		t.Fatalf("payment request against a pending engagement: status=%d body=%s", res.Code, res.Body.String())
 	}
 
@@ -338,7 +339,7 @@ func TestReleaseNeedsExplicitClientAuthorizationAndProviderConfirmation(t *testi
 }
 
 func TestFinancialActionsAreLimitedToTheClient(t *testing.T) {
-	_, h, owner, professional, professionalID, projectID := uBuildFixture(t)
+	db, h, owner, professional, professionalID, projectID := uBuildFixture(t)
 	engagementID := createEngagement(t, h, owner, projectID, professionalID, 300_000)
 	approveEngagement(t, h, owner, projectID, engagementID)
 	res := requestPayment(t, h, professional, projectID, engagementID, 300_000)
@@ -347,7 +348,7 @@ func TestFinancialActionsAreLimitedToTheClient(t *testing.T) {
 	}
 	requestID := dig(t, res, "paymentRequest", "id")
 
-	architect := inviteAndAccept(t, h, owner, projectID, "architect-finance@example.test", "ARCHITECT")
+	architect := inviteAndAccept(t, db, h, owner, projectID, "architect-finance@example.test", "ARCHITECT")
 	for _, path := range []string{"/ledger", "/funds", "/provider"} {
 		if denied := call(h, "GET", "/api/projects/"+projectID+path, nil, architect); denied.Code != http.StatusForbidden {
 			t.Errorf("architect reading %s: status=%d body=%s", path, denied.Code, denied.Body.String())
@@ -369,10 +370,12 @@ func TestFinancialActionsAreLimitedToTheClient(t *testing.T) {
 	}
 
 	outsider, _ := registerTest(h, t, "outsider-finance@example.test", "OWNER")
-	if denied := call(h, "GET", "/api/projects/"+projectID+"/payment-requests", nil, outsider); denied.Code != http.StatusNotFound {
+	// 403 prevents disclosure of financial records to a non-member.
+	if denied := call(h, "GET", "/api/projects/"+projectID+"/payment-requests", nil, outsider); denied.Code != http.StatusForbidden {
 		t.Errorf("outsider listing payment requests: status=%d", denied.Code)
 	}
-	if denied := call(h, "GET", "/api/projects/"+projectID+"/ledger", nil, outsider); denied.Code != http.StatusNotFound {
+	// 403 prevents disclosure of ledger/project existence to a non-member.
+	if denied := call(h, "GET", "/api/projects/"+projectID+"/ledger", nil, outsider); denied.Code != http.StatusForbidden {
 		t.Errorf("outsider reading the ledger: status=%d", denied.Code)
 	}
 }
