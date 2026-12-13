@@ -129,6 +129,7 @@ func migrationFiles(dialect string) []string {
 		"007_auth_hardening.sql",
 		"008_audit_nullable.sql",
 		"009_notifications.sql",
+		"011_verification_channel.sql",
 	}
 	files := make([]string, 0, len(names))
 	for _, name := range names {
