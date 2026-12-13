@@ -178,7 +178,7 @@ func TestUnverifiedAccountCanAccessVerificationEndpoints(t *testing.T) {
 func TestEmailVerifiedButPhoneUnverifiedBlocked(t *testing.T) {
 	db, h := testAPI(t)
 	cookie, userID := registerUnverifiedTest(h, t, "account-phone-required@example.test", "OWNER")
-	if _, err := db.Exec(`UPDATE users SET phone=$1,email_verified_at=$2 WHERE id=$3`, "+254700000002", now(), userID); err != nil {
+	if _, err := db.Exec(`UPDATE users SET phone=$1,verification_channel=NULL,email_verified_at=$2 WHERE id=$3`, "+254700000002", now(), userID); err != nil {
 		t.Fatal(err)
 	}
 	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusForbidden {
@@ -208,6 +208,102 @@ func TestVerificationUnblocksImmediately(t *testing.T) {
 	}
 	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
 		t.Fatalf("updated status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestAccountGateEmailChannelOnlyRequiresEmail(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerUnverifiedTest(h, t, "channel-email@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone=$1,verification_channel='email',email_verified_at=$2,phone_verified_at=NULL WHERE id=$3`, "+254700000021", now(), userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestAccountGateSmsChannelOnlyRequiresPhone(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerUnverifiedTest(h, t, "channel-sms@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone=$1,verification_channel='sms',email_verified_at=NULL,phone_verified_at=$2 WHERE id=$3`, "+254700000022", now(), userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestAccountGateLegacyUserStillRequiresBothWhenPhonePresent(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerTest(h, t, "legacy-phone@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone=$1,verification_channel=NULL,phone_verified_at=NULL WHERE id=$2`, "+254700000023", userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusForbidden {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+	if _, err := db.Exec(`UPDATE users SET phone_verified_at=$1 WHERE id=$2`, now(), userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("updated status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestAccountGateLegacyUserRequiresOnlyEmailWhenNoPhone(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerTest(h, t, "legacy-email@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone='',verification_channel=NULL,phone_verified_at=NULL WHERE id=$1`, userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestChannelSwitchInvalidatesPreviousToken(t *testing.T) {
+	email := &testEmailSender{}
+	sms := &testSMSSender{}
+	db, h := notificationAPI(t, sms, email)
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Switch", "email": "switch@example.test", "phone": "+254700000024", "role": "OWNER", "verificationChannel": "email", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	if res.Code != http.StatusCreated {
+		t.Fatalf("registration status=%d body=%s", res.Code, res.Body.String())
+	}
+	cookie := res.Result().Cookies()[0]
+	if res := call(h, "POST", "/api/auth/verification/channel", map[string]string{"verificationChannel": "sms"}, cookie); res.Code != http.StatusOK {
+		t.Fatalf("switch status=%d body=%s", res.Code, res.Body.String())
+	}
+	var used sql.NullString
+	if err := db.QueryRow(`SELECT used_at FROM email_verifications WHERE email=$1 ORDER BY created_at LIMIT 1`, "switch@example.test").Scan(&used); err != nil {
+		t.Fatal(err)
+	}
+	if !used.Valid {
+		t.Fatal("previous email token was not invalidated")
+	}
+}
+
+func TestChannelSwitchRequiresPhoneForSms(t *testing.T) {
+	_, h := notificationAPI(t, nil, &testEmailSender{})
+	cookie, _ := registerTest(h, t, "switch-no-phone@example.test", "OWNER")
+	if res := call(h, "POST", "/api/auth/verification/channel", map[string]string{"verificationChannel": "sms"}, cookie); res.Code != http.StatusBadRequest {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestChannelSwitchRateLimited(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerTest(h, t, "switch-rate@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone=$1 WHERE id=$2`, "+254700000025", userID); err != nil {
+		t.Fatal(err)
+	}
+	for attempt := 1; attempt <= 4; attempt++ {
+		res := call(h, "POST", "/api/auth/verification/channel", map[string]string{"verificationChannel": "sms"}, cookie)
+		if attempt < 4 && res.Code != http.StatusOK {
+			t.Fatalf("attempt %d status=%d body=%s", attempt, res.Code, res.Body.String())
+		}
+		if attempt == 4 && res.Code != http.StatusTooManyRequests {
+			t.Fatalf("fourth status=%d body=%s", res.Code, res.Body.String())
+		}
 	}
 }
 

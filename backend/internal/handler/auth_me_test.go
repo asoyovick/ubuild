@@ -10,9 +10,10 @@ import (
 
 type authMeResponse struct {
 	User struct {
-		EmailVerified bool `json:"emailVerified"`
-		PhoneVerified bool `json:"phoneVerified"`
-		Memberships   []struct {
+		EmailVerified       bool    `json:"emailVerified"`
+		PhoneVerified       bool    `json:"phoneVerified"`
+		VerificationChannel *string `json:"verificationChannel"`
+		Memberships         []struct {
 			ProjectID string `json:"projectId"`
 			Role      string `json:"role"`
 		} `json:"memberships"`
@@ -38,6 +39,9 @@ func TestAuthMeReturnsEmptyMembershipsArray(t *testing.T) {
 	}
 	if body.User.EmailVerified || body.User.PhoneVerified {
 		t.Fatalf("unexpected verification state: %+v", body.User)
+	}
+	if body.User.VerificationChannel == nil || *body.User.VerificationChannel != "email" {
+		t.Fatalf("verification channel=%v", body.User.VerificationChannel)
 	}
 }
 
@@ -125,7 +129,8 @@ func TestAuthMeReturnsVerificationStateForProfessional(t *testing.T) {
 	submitVerificationApplication(t, h, professional, "ARCHITECT", "BORAQS/ME/1")
 	var body struct {
 		User struct {
-			Verification struct {
+			VerificationChannel *string `json:"verificationChannel"`
+			Verification        struct {
 				Status      string  `json:"status"`
 				SubmittedAt *string `json:"submittedAt"`
 				ReviewedAt  *string `json:"reviewedAt"`
@@ -142,6 +147,9 @@ func TestAuthMeReturnsVerificationStateForProfessional(t *testing.T) {
 	}
 	if body.User.Verification.Status != "submitted" || body.User.Verification.SubmittedAt == nil || body.User.Verification.ReviewedAt != nil || body.User.Verification.Reason != nil {
 		t.Fatalf("verification=%+v", body.User.Verification)
+	}
+	if body.User.VerificationChannel == nil || *body.User.VerificationChannel != "email" {
+		t.Fatalf("verification channel=%v", body.User.VerificationChannel)
 	}
 }
 

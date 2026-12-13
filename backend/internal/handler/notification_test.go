@@ -62,8 +62,8 @@ func TestRegistrationSendsNotificationWhenChannelsEnabled(t *testing.T) {
 	sms := &testSMSSender{}
 	email := &testEmailSender{}
 	_, h := notificationAPI(t, sms, email)
-	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Notify", "email": "notify@example.test", "phone": "+254700000001", "role": "OWNER", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
-	if res.Code != http.StatusCreated || len(sms.messages) != 1 || len(email.bodies) != 1 {
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Notify", "email": "notify@example.test", "phone": "+254700000001", "role": "OWNER", "verificationChannel": "sms", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	if res.Code != http.StatusCreated || len(sms.messages) != 1 || len(email.bodies) != 0 {
 		t.Fatalf("status=%d sms=%v email=%v", res.Code, sms.messages, email.bodies)
 	}
 }
@@ -85,10 +85,29 @@ func TestRegisterIssuesEmailVerificationToken(t *testing.T) {
 	}
 }
 
+func TestRegisterEmailChannelIssuesOnlyEmailToken(t *testing.T) {
+	email := &testEmailSender{}
+	db, h := notificationAPI(t, nil, email)
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Email only", "email": "email-only@example.test", "phone": "+254700000015", "role": "OWNER", "verificationChannel": "email", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	if res.Code != http.StatusCreated {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+	var emailCount, phoneCount int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM email_verifications WHERE email=$1`, "email-only@example.test").Scan(&emailCount); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow(`SELECT COUNT(*) FROM phone_verifications WHERE phone=$1`, "+254700000015").Scan(&phoneCount); err != nil {
+		t.Fatal(err)
+	}
+	if emailCount != 1 || phoneCount != 0 {
+		t.Fatalf("email rows=%d phone rows=%d", emailCount, phoneCount)
+	}
+}
+
 func TestRegisterIssuesPhoneOtpWhenPhoneProvided(t *testing.T) {
 	sms := &testSMSSender{}
 	db, h := notificationAPI(t, sms, nil)
-	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Phone", "email": "otp-row@example.test", "phone": "+254700000010", "role": "OWNER", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Phone", "email": "otp-row@example.test", "phone": "+254700000010", "role": "OWNER", "verificationChannel": "sms", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
 	if res.Code != http.StatusCreated {
 		t.Fatalf("status=%d", res.Code)
 	}
@@ -99,6 +118,49 @@ func TestRegisterIssuesPhoneOtpWhenPhoneProvided(t *testing.T) {
 	}
 	if used.Valid || expires == "" || len(sms.messages) != 1 {
 		t.Fatalf("used=%+v expires=%q messages=%v", used, expires, sms.messages)
+	}
+}
+
+func TestRegisterSmsChannelIssuesOnlyOtp(t *testing.T) {
+	sms := &testSMSSender{}
+	db, h := notificationAPI(t, sms, nil)
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "SMS only", "email": "sms-only@example.test", "phone": "+254700000016", "role": "OWNER", "verificationChannel": "sms", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	if res.Code != http.StatusCreated {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+	var emailCount, phoneCount int
+	_ = db.QueryRow(`SELECT COUNT(*) FROM email_verifications WHERE email=$1`, "sms-only@example.test").Scan(&emailCount)
+	_ = db.QueryRow(`SELECT COUNT(*) FROM phone_verifications WHERE phone=$1`, "+254700000016").Scan(&phoneCount)
+	if emailCount != 0 || phoneCount != 1 || len(sms.messages) != 1 {
+		t.Fatalf("email rows=%d phone rows=%d messages=%v", emailCount, phoneCount, sms.messages)
+	}
+}
+
+func TestRegisterRejectsMissingChannel(t *testing.T) {
+	_, h := notificationAPI(t, nil, nil)
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Professional", "email": "missing-channel@example.test", "role": "ARCHITECT", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	if res.Code != http.StatusUnprocessableEntity || !strings.Contains(res.Body.String(), "verificationChannel") {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestRegisterDefaultsOwnerToEmailChannel(t *testing.T) {
+	db, h := notificationAPI(t, nil, nil)
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Owner", "email": "owner-default@example.test", "role": "OWNER", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	if res.Code != http.StatusCreated || !strings.Contains(res.Body.String(), `"verificationChannel":"email"`) {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+	var channel string
+	if err := db.QueryRow(`SELECT verification_channel FROM users WHERE email=$1`, "owner-default@example.test").Scan(&channel); err != nil || channel != "email" {
+		t.Fatalf("channel=%q err=%v", channel, err)
+	}
+}
+
+func TestRegisterRejectsSmsWithoutPhone(t *testing.T) {
+	_, h := notificationAPI(t, nil, nil)
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "No phone", "email": "sms-no-phone@example.test", "role": "OWNER", "verificationChannel": "sms", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	if res.Code != http.StatusUnprocessableEntity || !strings.Contains(res.Body.String(), "verificationChannel") {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
 	}
 }
 
@@ -119,12 +181,12 @@ func TestRegistrationDoesNotFailWhenSenderIsDown(t *testing.T) {
 	sms := &testSMSSender{err: errors.New("sms down")}
 	email := &testEmailSender{err: errors.New("email down")}
 	db, h := notificationAPI(t, sms, email)
-	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Notify", "email": "down@example.test", "phone": "+254700000002", "role": "OWNER", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Notify", "email": "down@example.test", "phone": "+254700000002", "role": "OWNER", "verificationChannel": "sms", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
 	if res.Code != http.StatusCreated {
 		t.Fatalf("registration status=%d body=%s", res.Code, res.Body.String())
 	}
 	var failures int
-	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_entries WHERE action IN ('notification.sms.failed','notification.email.failed')`).Scan(&failures); err != nil || failures != 2 {
+	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_entries WHERE action IN ('notification.sms.failed','notification.email.failed')`).Scan(&failures); err != nil || failures != 1 {
 		t.Fatalf("notification failures=%d err=%v", failures, err)
 	}
 }
