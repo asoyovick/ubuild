@@ -79,6 +79,39 @@ func (s *AfricaTalkingSender) client() *http.Client {
 	return &http.Client{Timeout: 10 * time.Second}
 }
 
+// RedirectSMSSender routes every SMS to the configured test recipients. When
+// no recipients are configured it delegates to the wrapped sender.
+type RedirectSMSSender struct {
+	Sender     SMSSender
+	Recipients []string
+}
+
+func NewRedirectSMSSender(sender SMSSender, recipients []string) *RedirectSMSSender {
+	return &RedirectSMSSender{Sender: sender, Recipients: recipients}
+}
+
+func (s *RedirectSMSSender) Send(ctx context.Context, toPhone, message string) (string, error) {
+	if s == nil || s.Sender == nil {
+		return "", ErrChannelDisabled
+	}
+	if len(s.Recipients) == 0 {
+		return s.Sender.Send(ctx, toPhone, message)
+	}
+	ids := make([]string, 0, len(s.Recipients))
+	for _, recipient := range s.Recipients {
+		id, err := s.Sender.Send(ctx, recipient, message)
+		if err != nil {
+			return "", err
+		}
+		ids = append(ids, id)
+	}
+	return strings.Join(ids, ","), nil
+}
+
+var _ SMSSender = (*AfricaTalkingSender)(nil)
+var _ SMSSender = (*LogSender)(nil)
+var _ SMSSender = (*RedirectSMSSender)(nil)
+
 type LogSender struct{ Writer io.Writer }
 
 func NewLogSender(writer io.Writer) *LogSender {

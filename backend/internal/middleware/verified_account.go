@@ -1,3 +1,4 @@
+// RequireVerifiedAccount is not currently wired into any route. Account-level verification (email/SMS) is disabled. Re-enable by re-adding it to the chains in API.Handler().
 package middleware
 
 import (

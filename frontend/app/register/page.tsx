@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AlertCircle, Eye, EyeOff, Globe, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Globe, Loader2, Mail, Smartphone } from "lucide-react";
 import { AuthBackground } from "@/components/auth/AuthBackground";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import {
@@ -15,12 +15,40 @@ import {
 import { ApiError, apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
+const VERIFICATION_METHODS = [
+  { value: "email", label: "Email", hint: "Verification link", icon: Mail },
+  { value: "sms", label: "SMS", hint: "6-digit code", icon: Smartphone },
+] as const;
+
+// Mirror the backend's canonical phone rule so users get feedback before
+// submitting: an optional leading "+" followed by 7-15 digits.
+function normalizePhone(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  let digits = 0;
+  let result = "";
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const char = trimmed[i];
+    if (char >= "0" && char <= "9") {
+      result += char;
+      digits += 1;
+    } else if (char === "+" && i === 0) {
+      result += char;
+    } else if (char !== " " && char !== "-" && char !== "(" && char !== ")" && char !== ".") {
+      return null;
+    }
+  }
+  return digits >= 7 && digits <= 15 ? result : null;
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const { refetch } = useAuth();
   const [accountType, setAccountType] = useState<AccountType>("PROJECT_OWNER");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [verificationChannel, setVerificationChannel] = useState<"email" | "sms">("email");
+  const [phone, setPhone] = useState("");
   const [professionalCategory, setProfessionalCategory] = useState<ProfessionalCategory | "">("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -42,6 +70,9 @@ export default function RegisterPage() {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       localErrors.email = "Please enter a valid email address.";
+    }
+    if (verificationChannel === "sms" && !normalizePhone(phone)) {
+      localErrors.phone = "Please enter a valid phone number with 7 to 15 digits.";
     }
     if (accountType === "PROFESSIONAL" && !professionalCategory) {
       localErrors.professionalCategory = "Choose a professional category from the list.";
@@ -66,6 +97,8 @@ export default function RegisterPage() {
           email: email.trim().toLowerCase(),
           accountType,
           ...(accountType === "PROFESSIONAL" ? { professionalCategory } : {}),
+          verificationChannel,
+          ...(verificationChannel === "sms" ? { phone: phone.trim() } : {}),
           password,
           confirmPassword,
         }) }, { skipAuthHandling: true });
@@ -94,6 +127,20 @@ export default function RegisterPage() {
         <span>{errors[field]}</span>
       </p>
     ) : null;
+
+  const clearError = (field: string) =>
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+
+  const selectChannel = (channel: "email" | "sms") => {
+    setVerificationChannel(channel);
+    clearError("verificationChannel");
+    clearError("phone");
+  };
 
   return (
     <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#050D18] text-white [color-scheme:dark]">
@@ -159,6 +206,50 @@ export default function RegisterPage() {
                     <input id="register-email" name="email" type="email" autoComplete="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass("email")} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "register-email-error" : undefined} />
                     {err("email", "register-email-error")}
                   </div>
+
+                  <div>
+                    <span id="register-verification-method-label" className="mb-1.5 block text-sm font-semibold text-white">Verification method</span>
+                    <div role="radiogroup" aria-labelledby="register-verification-method-label" className="grid grid-cols-2 gap-2">
+                      {VERIFICATION_METHODS.map((option) => {
+                        const Icon = option.icon;
+                        const selected = verificationChannel === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => selectChannel(option.value)}
+                            className={`flex items-center gap-2 rounded-[4px] border px-3 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#F5B700] ${
+                              selected
+                                ? "border-[#F5B700] bg-[#F5B700] text-[#1A1300]"
+                                : "border-[#3A475A] bg-[#2A3544] text-white hover:border-[#A9B6C6]"
+                            }`}
+                          >
+                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span className="flex flex-col">
+                              <span>{option.label}</span>
+                              <span className={`text-xs font-normal ${selected ? "text-[#1A1300]/75" : "text-white/75"}`}>{option.hint}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-1.5 text-sm text-white">
+                      {verificationChannel === "email"
+                        ? "We'll email you a verification link."
+                        : "We'll text you a six-digit verification code."}
+                    </p>
+                    {err("verificationChannel", "register-verification-channel-error")}
+                  </div>
+
+                  {verificationChannel === "sms" && (
+                    <div>
+                      <label htmlFor="register-phone" className="sr-only">Phone number</label>
+                      <input id="register-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="Phone number (e.g. +254 700 000 000)" value={phone} onChange={(e) => { setPhone(e.target.value); clearError("phone"); }} className={fieldClass("phone")} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "register-phone-error" : undefined} />
+                      {err("phone", "register-phone-error")}
+                    </div>
+                  )}
 
                   {accountType === "PROFESSIONAL" && (
                     <div>

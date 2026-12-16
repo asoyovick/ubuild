@@ -60,6 +60,11 @@ type API struct {
 	FrontendURL          string
 	EscrowInstructionKey string
 	ReleaseAdapter       escrow.ReleaseAdapter
+	GoogleClientID       string
+	GoogleJWKSURL        string
+	lifecycleOnce        sync.Once
+	hasDeletedAt         bool
+	hasDisabledAt        bool
 	rateMu               sync.Mutex
 	rateEntries          map[string]rateEntry
 }
@@ -81,7 +86,6 @@ func (a *API) Handler() http.Handler {
 		mux.Handle(pattern, middleware.Chain(h,
 			middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
 			middleware.Audit(a.DB),
-			middleware.RequireVerifiedAccount(a.DB),
 			middleware.RequireVerifiedProfessional(a.DB),
 			middleware.RequireProjectAction(a.DB, action),
 		))
@@ -90,7 +94,6 @@ func (a *API) Handler() http.Handler {
 		mux.Handle(pattern, middleware.Chain(h,
 			middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
 			middleware.Audit(a.DB),
-			middleware.RequireVerifiedAccount(a.DB),
 			middleware.RequireVerifiedProfessional(a.DB),
 		))
 	}
@@ -115,6 +118,7 @@ func (a *API) Handler() http.Handler {
 	})
 	mux.Handle("POST /api/auth/register", a.rateLimit(http.HandlerFunc(a.register)))
 	mux.Handle("POST /api/auth/login", middleware.Audit(a.DB)(a.rateLimit(http.HandlerFunc(a.login))))
+	mux.Handle("POST /api/auth/google", a.rateLimit(http.HandlerFunc(a.googleSignIn)))
 	mux.Handle("POST /api/auth/logout", middleware.Audit(a.DB)(http.HandlerFunc(a.logout)))
 	mux.HandleFunc("GET /api/auth/me", a.me)
 	mux.Handle("POST /api/auth/email/verify", a.rateLimit(http.HandlerFunc(a.verifyEmail)))
@@ -178,7 +182,6 @@ func (a *API) Handler() http.Handler {
 	acceptInvitation := middleware.Chain(http.HandlerFunc(a.acceptInvitation),
 		middleware.Authenticate(auth.Service{DB: a.DB, SecureCookies: a.CookieSecure}),
 		middleware.Audit(a.DB),
-		middleware.RequireVerifiedAccount(a.DB),
 		middleware.RequireVerifiedProfessional(a.DB),
 	)
 	mux.Handle("POST /api/invitations/accept", a.rateLimit(acceptInvitation))
@@ -415,6 +418,17 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	input.Phone = strings.TrimSpace(input.Phone)
 	input.VerificationChannel = strings.ToLower(strings.TrimSpace(input.VerificationChannel))
 
+	// Normalise the phone number the same way for every channel so OTP lookup
+	// and SMS delivery agree on a single canonical form.
+	phoneValid := true
+	if input.Phone != "" {
+		if normalized, ok := normalizePhone(input.Phone); ok {
+			input.Phone = normalized
+		} else {
+			phoneValid = false
+		}
+	}
+
 	// Backward compatibility: legacy registrations sent a project role in `role`.
 	if input.AccountType == "" && input.Role != "" {
 		switch {
@@ -471,6 +485,9 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	}
 	if input.VerificationChannel == "" && input.AccountType == "PROJECT_OWNER" {
 		input.VerificationChannel = "email"
+	}
+	if input.Phone != "" && !phoneValid {
+		errs["phone"] = "Please enter a valid phone number."
 	}
 	if input.VerificationChannel != "email" && input.VerificationChannel != "sms" {
 		errs["verificationChannel"] = "Choose how you want to verify your account."
@@ -548,18 +565,6 @@ func (a *API) register(w http.ResponseWriter, r *http.Request) {
 	if !a.newSession(w, user.ID) {
 		writeError(w, 500, "Unable to establish a session.")
 		return
-	}
-	if input.VerificationChannel == "sms" {
-		if err := a.issuePhoneVerification(id, input.Phone); err != nil {
-			log.Printf("phone verification setup failed for user %s: %v", id, err)
-			a.recordNotificationFailure(id, "sms")
-		}
-	}
-	if input.VerificationChannel == "email" {
-		if err := a.issueEmailVerification(id, input.Email); err != nil {
-			log.Printf("email verification setup failed for user %s: %v", id, err)
-			a.recordNotificationFailure(id, "email")
-		}
 	}
 	writeJSON(w, 201, map[string]any{"message": "Your account has been created.", "user": user})
 }

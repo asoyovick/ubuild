@@ -15,6 +15,36 @@ import (
 
 var errNotificationRateLimited = errors.New("notification rate limit exceeded")
 
+// normalizePhone reduces a user-entered phone number to a single canonical
+// form so registration, OTP lookup and SMS delivery all agree: an optional
+// leading "+" followed by 7-15 digits. Spaces, dashes, parentheses and dots
+// are treated as formatting and removed; any other character is rejected.
+func normalizePhone(value string) (string, bool) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return "", false
+	}
+	var b strings.Builder
+	digits := 0
+	for i, r := range value {
+		switch {
+		case r >= '0' && r <= '9':
+			b.WriteRune(r)
+			digits++
+		case r == '+' && i == 0:
+			b.WriteRune(r)
+		case r == ' ' || r == '-' || r == '(' || r == ')' || r == '.':
+			// Formatting character; drop it.
+		default:
+			return "", false
+		}
+	}
+	if digits < 7 || digits > 15 {
+		return "", false
+	}
+	return b.String(), true
+}
+
 func (a *API) consumeNotificationRate(key string) bool {
 	now := time.Now()
 	a.rateMu.Lock()
@@ -35,7 +65,11 @@ func (a *API) issuePhoneVerification(userID, phone string) error {
 	if strings.TrimSpace(phone) == "" {
 		return nil
 	}
-	phone = strings.TrimSpace(phone)
+	normalized, ok := normalizePhone(phone)
+	if !ok {
+		return errors.New("invalid phone number")
+	}
+	phone = normalized
 	if !a.consumeNotificationRate("notification|phone|"+phone) || !a.consumeNotificationRate("notification|user|"+userID) {
 		return errNotificationRateLimited
 	}
@@ -108,12 +142,17 @@ func (a *API) verifyPhone(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &input) {
 		return
 	}
-	input.Phone = strings.TrimSpace(input.Phone)
 	input.OTP = strings.TrimSpace(input.OTP)
 	if u.Phone == nil || strings.TrimSpace(*u.Phone) == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"errors": map[string]string{"phone": "No phone number on file."}})
 		return
 	}
+	normalized, ok := normalizePhone(input.Phone)
+	if !ok {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"errors": map[string]string{"phone": "Please enter a valid phone number."}})
+		return
+	}
+	input.Phone = normalized
 	var id, userID, stored, expires string
 	err = a.DB.QueryRow(`SELECT id,user_id,otp_hash,expires_at FROM phone_verifications WHERE user_id=$1 AND phone=$2 AND used_at IS NULL ORDER BY created_at DESC LIMIT 1`, u.ID, input.Phone).Scan(&id, &userID, &stored, &expires)
 	if err != nil || time.Now().UTC().After(parseNotificationTime(expires)) || subtle.ConstantTimeCompare([]byte(stored), []byte(notification.Hash(input.OTP))) != 1 {

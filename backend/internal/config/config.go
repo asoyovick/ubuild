@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/mail"
 	"net/url"
 	"os"
 	"strconv"
@@ -25,17 +26,28 @@ type Config struct {
 	Notification               NotificationConfig
 	EscrowInstructionKey       string
 	EscrowInstructionOutputDir string
+	GoogleClientID             string
 }
 
 type NotificationConfig struct {
-	Mode           string
-	ATAPIKey       string
-	ATUsername     string
-	ATSenderID     string
-	ResendAPIKey   string
-	ResendFromAddr string
-	FrontendURL    string
+	Mode                string
+	ATAPIKey            string
+	ATUsername          string
+	ATSenderID          string
+	ResendAPIKey        string
+	ResendFromAddr      string
+	FrontendURL         string
+	TestEmailRecipients []string
+	TestPhoneRecipients []string
 }
+
+// Development and test environments route outbound messages to these test
+// destinations by default unless the matching environment variable overrides
+// them.
+const (
+	defaultTestEmailRecipients = "asoyohvick@gmail.com,oumaasoyoh@gmail.com"
+	defaultTestPhoneRecipients = "0799619641"
+)
 
 func Load() (Config, error) {
 	environment := strings.ToLower(strings.TrimSpace(env("UBUILD_ENV", defaultEnvironment())))
@@ -85,7 +97,7 @@ func Load() (Config, error) {
 	if maxIdle > maxOpen {
 		maxIdle = maxOpen
 	}
-	notificationConfig, err := loadNotificationConfig()
+	notificationConfig, err := loadNotificationConfig(environment)
 	if err != nil {
 		return Config{}, err
 	}
@@ -107,6 +119,7 @@ func Load() (Config, error) {
 		Notification:               notificationConfig,
 		EscrowInstructionKey:       escrowKey,
 		EscrowInstructionOutputDir: env("ESCROW_INSTRUCTION_OUTPUT_DIR", "/tmp/ubuild-escrow-instructions"),
+		GoogleClientID:             strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
 	}, nil
 }
 
@@ -128,7 +141,7 @@ func loadEscrowInstructionKey(environment, notificationMode string) (string, err
 	return hex.EncodeToString(key), nil
 }
 
-func loadNotificationConfig() (NotificationConfig, error) {
+func loadNotificationConfig(environment string) (NotificationConfig, error) {
 	mode := strings.ToLower(strings.TrimSpace(env("NOTIFICATION_MODE", "log")))
 	if mode != "log" && mode != "live" {
 		return NotificationConfig{}, errors.New("NOTIFICATION_MODE must be log or live")
@@ -141,14 +154,24 @@ func loadNotificationConfig() (NotificationConfig, error) {
 	if err := validateFrontendURL(frontendURL); err != nil {
 		return NotificationConfig{}, err
 	}
+	testEmailRecipients, err := loadTestEmailRecipients(environment)
+	if err != nil {
+		return NotificationConfig{}, err
+	}
+	testPhoneRecipients, err := loadTestPhoneRecipients(environment)
+	if err != nil {
+		return NotificationConfig{}, err
+	}
 	config := NotificationConfig{
-		Mode:           mode,
-		ATAPIKey:       os.Getenv("AT_API_KEY"),
-		ATUsername:     os.Getenv("AT_USERNAME"),
-		ATSenderID:     os.Getenv("AT_SENDER_ID"),
-		ResendAPIKey:   os.Getenv("RESEND_API_KEY"),
-		ResendFromAddr: os.Getenv("RESEND_FROM_ADDR"),
-		FrontendURL:    frontendURL,
+		Mode:                mode,
+		ATAPIKey:            os.Getenv("AT_API_KEY"),
+		ATUsername:          os.Getenv("AT_USERNAME"),
+		ATSenderID:          os.Getenv("AT_SENDER_ID"),
+		ResendAPIKey:        os.Getenv("RESEND_API_KEY"),
+		ResendFromAddr:      os.Getenv("RESEND_FROM_ADDR"),
+		FrontendURL:         frontendURL,
+		TestEmailRecipients: testEmailRecipients,
+		TestPhoneRecipients: testPhoneRecipients,
 	}
 	if mode == "live" {
 		for key, value := range map[string]string{
@@ -161,6 +184,85 @@ func loadNotificationConfig() (NotificationConfig, error) {
 		}
 	}
 	return config, nil
+}
+
+func loadTestEmailRecipients(environment string) ([]string, error) {
+	raw, explicitlySet := os.LookupEnv("TEST_EMAIL_RECIPIENTS")
+	if !explicitlySet {
+		if environment == "production" {
+			return nil, nil
+		}
+		raw = defaultTestEmailRecipients
+	}
+	recipients := []string{}
+	seen := map[string]bool{}
+	for _, part := range strings.Split(raw, ",") {
+		address := strings.ToLower(strings.TrimSpace(part))
+		if address == "" {
+			continue
+		}
+		parsed, err := mail.ParseAddress(address)
+		if err != nil || parsed.Address != address {
+			return nil, fmt.Errorf("TEST_EMAIL_RECIPIENTS contains an invalid email address: %q", address)
+		}
+		if seen[address] {
+			continue
+		}
+		seen[address] = true
+		recipients = append(recipients, address)
+	}
+	return recipients, nil
+}
+
+func loadTestPhoneRecipients(environment string) ([]string, error) {
+	raw, explicitlySet := os.LookupEnv("TEST_PHONE_RECIPIENTS")
+	if !explicitlySet {
+		if environment == "production" {
+			return nil, nil
+		}
+		raw = defaultTestPhoneRecipients
+	}
+	recipients := []string{}
+	seen := map[string]bool{}
+	for _, part := range strings.Split(raw, ",") {
+		phone, ok := normalizeTestPhone(part)
+		if !ok {
+			return nil, fmt.Errorf("TEST_PHONE_RECIPIENTS contains an invalid phone number: %q", strings.TrimSpace(part))
+		}
+		if seen[phone] {
+			continue
+		}
+		seen[phone] = true
+		recipients = append(recipients, phone)
+	}
+	return recipients, nil
+}
+
+// normalizeTestPhone keeps the configured test destination in a predictable
+// form: optional leading "+" followed by 7-15 digits, with formatting removed.
+func normalizeTestPhone(value string) (string, bool) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return "", false
+	}
+	var b strings.Builder
+	digits := 0
+	for index, r := range value {
+		switch {
+		case r >= '0' && r <= '9':
+			b.WriteRune(r)
+			digits++
+		case r == '+' && index == 0:
+			b.WriteRune(r)
+		case r == ' ' || r == '-' || r == '(' || r == ')' || r == '.':
+		default:
+			return "", false
+		}
+	}
+	if digits < 7 || digits > 15 {
+		return "", false
+	}
+	return b.String(), true
 }
 
 func validateFrontendURL(value string) error {
