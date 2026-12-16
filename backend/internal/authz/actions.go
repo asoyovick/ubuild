@@ -22,4 +22,6 @@ const (
 	ActionManageIssues    = "manage_issues"
 	ActionViewExpenses    = "view_expenses"
 	ActionSubmitExpenses  = "submit_expenses"
+	// Certification is a professional act; it must be separated from the coordinator role that claims milestones.
+	ActionCertifyMilestone = "certify_milestone"
 )

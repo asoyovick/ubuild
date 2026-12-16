@@ -122,38 +122,50 @@ func TestVerificationDenialIsAudited(t *testing.T) {
 		t.Fatalf("pending project status=%d body=%s", res.Code, res.Body.String())
 	}
 	var actor, action string
-	if err := db.QueryRow(`SELECT user_id,action FROM audit_entries WHERE action='authz.account.unverified' ORDER BY created_at DESC LIMIT 1`).Scan(&actor, &action); err != nil {
+	if err := db.QueryRow(`SELECT user_id,action FROM audit_entries WHERE action='authz.professional.unverified' ORDER BY created_at DESC LIMIT 1`).Scan(&actor, &action); err != nil {
 		t.Fatal(err)
 	}
-	if actor != professionalID || action != "authz.account.unverified" {
+	if actor != professionalID || action != "authz.professional.unverified" {
 		t.Fatalf("audit actor=%q action=%q", actor, action)
 	}
 }
 
-func TestUnverifiedAccountBlockedFromDashboard(t *testing.T) {
+// Account-level verification is disabled: a newly registered owner without
+// email/phone verification reaches the dashboard and project routes immediately.
+func TestUnverifiedAccountCanAccessDashboardAndProjectRoutes(t *testing.T) {
 	_, h := testAPI(t)
 	cookie, _ := registerUnverifiedTest(h, t, "account-gate@example.test", "OWNER")
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("dashboard status=%d body=%s", res.Code, res.Body.String())
+	}
+	if res := call(h, "GET", "/api/projects", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("projects status=%d body=%s", res.Code, res.Body.String())
+	}
+	projectID := createTestProject(t, h, cookie, "Unverified owner project")
 	routes := []struct {
 		method string
-		path   string
+		suffix string
 	}{
-		{"GET", "/api/dashboard"}, {"GET", "/api/projects"}, {"POST", "/api/projects"},
-		{"GET", "/api/projects/p"}, {"PATCH", "/api/projects/p"}, {"GET", "/api/projects/p/workspace"}, {"GET", "/api/projects/p/members"}, {"GET", "/api/projects/p/audit"},
-		{"POST", "/api/projects/p/tasks"}, {"PATCH", "/api/projects/p/tasks/t"}, {"POST", "/api/projects/p/milestones"}, {"PATCH", "/api/projects/p/milestones/m"},
-		{"POST", "/api/projects/p/budget-items"}, {"POST", "/api/projects/p/expenses"}, {"PATCH", "/api/projects/p/expenses/e"}, {"POST", "/api/projects/p/documents"},
-		{"GET", "/api/projects/p/documents/d/download"}, {"POST", "/api/projects/p/reports"}, {"POST", "/api/projects/p/approvals"}, {"PATCH", "/api/projects/p/approvals/a"},
-		{"POST", "/api/projects/p/quotations"}, {"PATCH", "/api/projects/p/quotations/q"}, {"POST", "/api/projects/p/boq"}, {"POST", "/api/projects/p/issues"}, {"PATCH", "/api/projects/p/issues/i"},
-		{"GET", "/api/projects/p/invitations"}, {"POST", "/api/projects/p/invitations"}, {"DELETE", "/api/projects/p/invitations/t"},
-		{"GET", "/api/projects/p/engagements"}, {"POST", "/api/projects/p/engagements"}, {"POST", "/api/projects/p/engagements/e/approve"}, {"POST", "/api/projects/p/engagements/e/complete"},
-		{"GET", "/api/projects/p/engagements/e/variations"}, {"POST", "/api/projects/p/engagements/e/variations"}, {"POST", "/api/projects/p/variations/v/decide"}, {"POST", "/api/projects/p/engagements/e/ratings"},
-		{"GET", "/api/projects/p/funds"}, {"POST", "/api/projects/p/funds"}, {"POST", "/api/projects/p/deposits"}, {"POST", "/api/projects/p/funds/allocate"}, {"GET", "/api/projects/p/ledger"},
-		{"GET", "/api/projects/p/payment-requests"}, {"POST", "/api/projects/p/payment-requests"}, {"POST", "/api/projects/p/payment-requests/r/authorize"}, {"POST", "/api/projects/p/payment-requests/r/reject"}, {"GET", "/api/projects/p/payment-requests/r/instructions"}, {"PUT", "/api/projects/p/provider"},
-		{"GET", "/api/projects/p/opportunities"}, {"POST", "/api/projects/p/opportunities"}, {"POST", "/api/projects/p/opportunities/o/close"}, {"POST", "/api/projects/p/applications/a/decide"}, {"POST", "/api/projects/p/applications/a/select"}, {"POST", "/api/projects/p/applications/a/withdraw"}, {"GET", "/api/projects/p/recommendations"}, {"GET", "/api/projects/p/allocations"}, {"POST", "/api/projects/p/allocations/a/cancel"}, {"GET", "/api/projects/p/financials/me"}, {"GET", "/api/projects/p/messages"}, {"POST", "/api/projects/p/messages"}, {"POST", "/api/projects/p/payment-requests/r/revisions"}, {"POST", "/api/projects/p/payment-requests/r/resubmit"},
+		{"GET", ""}, {"PATCH", ""}, {"GET", "/workspace"}, {"GET", "/members"}, {"GET", "/audit"},
+		{"POST", "/tasks"}, {"PATCH", "/tasks/t"}, {"POST", "/milestones"}, {"PATCH", "/milestones/m"},
+		{"POST", "/budget-items"}, {"POST", "/expenses"}, {"PATCH", "/expenses/e"}, {"POST", "/documents"},
+		{"GET", "/documents/d/download"}, {"POST", "/reports"}, {"POST", "/approvals"}, {"PATCH", "/approvals/a"},
+		{"POST", "/quotations"}, {"PATCH", "/quotations/q"}, {"POST", "/boq"}, {"POST", "/issues"}, {"PATCH", "/issues/i"},
+		{"GET", "/invitations"}, {"POST", "/invitations"}, {"DELETE", "/invitations/t"},
+		{"GET", "/engagements"}, {"POST", "/engagements"}, {"POST", "/engagements/e/approve"}, {"POST", "/engagements/e/complete"},
+		{"GET", "/engagements/e/variations"}, {"POST", "/engagements/e/variations"}, {"POST", "/variations/v/decide"}, {"POST", "/engagements/e/ratings"},
+		{"GET", "/funds"}, {"POST", "/funds"}, {"POST", "/deposits"}, {"POST", "/funds/allocate"}, {"GET", "/ledger"},
+		{"GET", "/payment-requests"}, {"POST", "/payment-requests"}, {"POST", "/payment-requests/r/authorize"}, {"POST", "/payment-requests/r/reject"},
+		{"GET", "/payment-requests/r/instructions"}, {"PUT", "/provider"},
+		{"GET", "/opportunities"}, {"POST", "/opportunities"}, {"POST", "/opportunities/o/close"}, {"POST", "/applications/a/decide"},
+		{"POST", "/applications/a/select"}, {"POST", "/applications/a/withdraw"}, {"GET", "/recommendations"}, {"GET", "/allocations"},
+		{"POST", "/allocations/a/cancel"}, {"GET", "/financials/me"}, {"GET", "/messages"}, {"POST", "/messages"},
+		{"POST", "/payment-requests/r/revisions"}, {"POST", "/payment-requests/r/resubmit"},
 	}
 	for _, route := range routes {
-		res := call(h, route.method, route.path, nil, cookie)
-		if res.Code != http.StatusForbidden {
-			t.Errorf("%s %s status=%d body=%s", route.method, route.path, res.Code, res.Body.String())
+		res := call(h, route.method, "/api/projects/"+projectID+route.suffix, nil, cookie)
+		if res.Code == http.StatusForbidden {
+			t.Errorf("%s /api/projects/{id}%s unexpectedly forbidden: body=%s", route.method, route.suffix, res.Body.String())
 		}
 	}
 }
@@ -175,13 +187,15 @@ func TestUnverifiedAccountCanAccessVerificationEndpoints(t *testing.T) {
 	}
 }
 
-func TestEmailVerifiedButPhoneUnverifiedBlocked(t *testing.T) {
+// Account-level verification is disabled, so an unverified phone no longer
+// blocks the dashboard.
+func TestUnverifiedPhoneNoLongerBlocksDashboard(t *testing.T) {
 	db, h := testAPI(t)
 	cookie, userID := registerUnverifiedTest(h, t, "account-phone-required@example.test", "OWNER")
-	if _, err := db.Exec(`UPDATE users SET phone=$1,email_verified_at=$2 WHERE id=$3`, "+254700000002", now(), userID); err != nil {
+	if _, err := db.Exec(`UPDATE users SET phone=$1,verification_channel=NULL,email_verified_at=$2 WHERE id=$3`, "+254700000002", now(), userID); err != nil {
 		t.Fatal(err)
 	}
-	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusForbidden {
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
 		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
 	}
 }
@@ -197,17 +211,122 @@ func TestEmailOnlyUserCanAccessDashboardAfterEmailVerify(t *testing.T) {
 	}
 }
 
-func TestVerificationUnblocksImmediately(t *testing.T) {
+// Account-level verification is disabled: the dashboard is accessible before
+// email_verified_at is set and remains accessible after it is set.
+func TestUnverifiedAccountDashboardAccessIsNotGated(t *testing.T) {
 	db, h := testAPI(t)
 	cookie, userID := registerUnverifiedTest(h, t, "account-immediate@example.test", "OWNER")
-	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusForbidden {
-		t.Fatalf("initial status=%d", res.Code)
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("initial status=%d body=%s", res.Code, res.Body.String())
 	}
 	if _, err := db.Exec(`UPDATE users SET email_verified_at=$1 WHERE id=$2`, now(), userID); err != nil {
 		t.Fatal(err)
 	}
 	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
 		t.Fatalf("updated status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestAccountGateEmailChannelOnlyRequiresEmail(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerUnverifiedTest(h, t, "channel-email@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone=$1,verification_channel='email',email_verified_at=$2,phone_verified_at=NULL WHERE id=$3`, "+254700000021", now(), userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestAccountGateSmsChannelOnlyRequiresPhone(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerUnverifiedTest(h, t, "channel-sms@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone=$1,verification_channel='sms',email_verified_at=NULL,phone_verified_at=$2 WHERE id=$3`, "+254700000022", now(), userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+// Account-level verification is disabled, so a legacy unverified user with a
+// phone on file can reach the dashboard immediately.
+func TestLegacyUnverifiedUserCanAccessDashboard(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerTest(h, t, "legacy-phone@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone=$1,verification_channel=NULL,phone_verified_at=NULL WHERE id=$2`, "+254700000023", userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+	if _, err := db.Exec(`UPDATE users SET phone_verified_at=$1 WHERE id=$2`, now(), userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("updated status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestAccountGateLegacyUserRequiresOnlyEmailWhenNoPhone(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerTest(h, t, "legacy-email@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone='',verification_channel=NULL,phone_verified_at=NULL WHERE id=$1`, userID); err != nil {
+		t.Fatal(err)
+	}
+	if res := call(h, "GET", "/api/dashboard", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestChannelSwitchInvalidatesPreviousToken(t *testing.T) {
+	email := &testEmailSender{}
+	sms := &testSMSSender{}
+	db, h := notificationAPI(t, sms, email)
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Switch", "email": "switch@example.test", "phone": "+254700000024", "role": "OWNER", "verificationChannel": "email", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	if res.Code != http.StatusCreated {
+		t.Fatalf("registration status=%d body=%s", res.Code, res.Body.String())
+	}
+	cookie := res.Result().Cookies()[0]
+	// Registration no longer issues an email token; request one so the switch
+	// has a previous token to invalidate.
+	if res := call(h, "POST", "/api/auth/email/resend", nil, cookie); res.Code != http.StatusOK {
+		t.Fatalf("email resend status=%d body=%s", res.Code, res.Body.String())
+	}
+	if res := call(h, "POST", "/api/auth/verification/channel", map[string]string{"verificationChannel": "sms"}, cookie); res.Code != http.StatusOK {
+		t.Fatalf("switch status=%d body=%s", res.Code, res.Body.String())
+	}
+	var used sql.NullString
+	if err := db.QueryRow(`SELECT used_at FROM email_verifications WHERE email=$1 ORDER BY created_at LIMIT 1`, "switch@example.test").Scan(&used); err != nil {
+		t.Fatal(err)
+	}
+	if !used.Valid {
+		t.Fatal("previous email token was not invalidated")
+	}
+}
+
+func TestChannelSwitchRequiresPhoneForSms(t *testing.T) {
+	_, h := notificationAPI(t, nil, &testEmailSender{})
+	cookie, _ := registerTest(h, t, "switch-no-phone@example.test", "OWNER")
+	if res := call(h, "POST", "/api/auth/verification/channel", map[string]string{"verificationChannel": "sms"}, cookie); res.Code != http.StatusBadRequest {
+		t.Fatalf("status=%d body=%s", res.Code, res.Body.String())
+	}
+}
+
+func TestChannelSwitchRateLimited(t *testing.T) {
+	db, h := testAPI(t)
+	cookie, userID := registerTest(h, t, "switch-rate@example.test", "OWNER")
+	if _, err := db.Exec(`UPDATE users SET phone=$1 WHERE id=$2`, "+254700000025", userID); err != nil {
+		t.Fatal(err)
+	}
+	for attempt := 1; attempt <= 4; attempt++ {
+		res := call(h, "POST", "/api/auth/verification/channel", map[string]string{"verificationChannel": "sms"}, cookie)
+		if attempt < 4 && res.Code != http.StatusOK {
+			t.Fatalf("attempt %d status=%d body=%s", attempt, res.Code, res.Body.String())
+		}
+		if attempt == 4 && res.Code != http.StatusTooManyRequests {
+			t.Fatalf("fourth status=%d body=%s", res.Code, res.Body.String())
+		}
 	}
 }
 

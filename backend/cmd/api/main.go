@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/ubuild/backend/internal/config"
+	"github.com/ubuild/backend/internal/escrow"
 	"github.com/ubuild/backend/internal/handler"
 	"github.com/ubuild/backend/internal/notification"
 	"github.com/ubuild/backend/internal/repository"
@@ -50,18 +51,27 @@ func run() error {
 		smsSender = notification.NewAfricaTalkingSender(cfg.Notification.ATAPIKey, cfg.Notification.ATUsername, cfg.Notification.ATSenderID)
 		emailSender = notification.NewResendSender(cfg.Notification.ResendAPIKey, cfg.Notification.ResendFromAddr)
 	}
+	if len(cfg.Notification.TestEmailRecipients) > 0 {
+		emailSender = notification.NewRedirectEmailSender(emailSender, cfg.Notification.TestEmailRecipients)
+	}
+	if len(cfg.Notification.TestPhoneRecipients) > 0 {
+		smsSender = notification.NewRedirectSMSSender(smsSender, cfg.Notification.TestPhoneRecipients)
+	}
 
 	srv := &http.Server{
 		Addr: cfg.Address,
 		Handler: (&handler.API{
-			DB:             db,
-			Origin:         cfg.AllowedOrigin,
-			CookieSecure:   cfg.CookieSecure,
-			UploadDir:      cfg.UploadDir,
-			ProviderSecret: cfg.ProviderSecret,
-			SMSSender:      smsSender,
-			EmailSender:    emailSender,
-			FrontendURL:    cfg.Notification.FrontendURL,
+			DB:                   db,
+			Origin:               cfg.AllowedOrigin,
+			CookieSecure:         cfg.CookieSecure,
+			UploadDir:            cfg.UploadDir,
+			ProviderSecret:       cfg.ProviderSecret,
+			SMSSender:            smsSender,
+			EmailSender:          emailSender,
+			FrontendURL:          cfg.Notification.FrontendURL,
+			EscrowInstructionKey: cfg.EscrowInstructionKey,
+			ReleaseAdapter:       &escrow.ManualAdapter{OutputDir: cfg.EscrowInstructionOutputDir},
+			GoogleClientID:       cfg.GoogleClientID,
 		}).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,

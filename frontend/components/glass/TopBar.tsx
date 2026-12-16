@@ -28,8 +28,8 @@ export function TopBar({
   return (
     <div className="glass-panel flex flex-wrap items-center gap-3 rounded-full px-3 py-2 sm:px-4">
       <BrandLogo
-        href="/owner/dashboard"
-        ariaLabel="UBuild owner dashboard home"
+        href="/"
+        ariaLabel="UBuild home"
         className="h-8 w-auto shrink-0 sm:h-9"
       />
 

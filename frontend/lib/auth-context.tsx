@@ -14,6 +14,7 @@ export interface AuthUser {
   phone: string | null;
   accountType: "PROJECT_OWNER" | "PROFESSIONAL" | "STAFF";
   profileRole: string | null;
+  verificationChannel?: "email" | "sms" | null;
   emailVerified: boolean;
   phoneVerified: boolean;
   memberships: Array<{ projectId: string; role: string }>;
@@ -43,14 +44,21 @@ const VERIFICATION_PATHS = ["/verify-email", "/verify-phone", "/verification/sub
 function isPublic(path: string) { return PUBLIC_PATHS.includes(path) || path.startsWith("/api/"); }
 function isVerificationPath(path: string) { return VERIFICATION_PATHS.some((item) => path === item || path.startsWith(`${item}/`)); }
 function dashboardFor(user: AuthUser) { return user.accountType === "STAFF" ? "/staff/verifications" : user.accountType === "PROFESSIONAL" ? "/professional/dashboard" : "/owner/dashboard"; }
+function emailRequired(user: AuthUser) { return user.verificationChannel !== "sms"; }
+function phoneRequired(user: AuthUser) {
+  if (user.verificationChannel === "sms") return true;
+  if (user.verificationChannel === "email") return false;
+  return Boolean(user.phone);
+}
 function gatesSatisfied(user: AuthUser) {
-  if (!user.emailVerified || (user.phone && !user.phoneVerified)) return false;
+  if (emailRequired(user) && !user.emailVerified) return false;
+  if (phoneRequired(user) && !user.phoneVerified) return false;
   return user.accountType !== "PROFESSIONAL" || user.verification?.status === "verified" || user.verification?.status === "expiring_soon";
 }
 
 export function routeForUser(user: AuthUser): string {
-  if (!user.emailVerified) return "/verify-email";
-  if (!user.phoneVerified && Boolean(user.phone)) return "/verify-phone";
+  if (emailRequired(user) && !user.emailVerified) return "/verify-email";
+  if (phoneRequired(user) && !user.phoneVerified) return "/verify-phone";
   if (user.accountType === "PROFESSIONAL") {
     switch (user.verification?.status) {
       case "unverified": return "/verification/submit";

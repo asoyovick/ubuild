@@ -80,6 +80,88 @@ func TestLogSenderUsedInDevelopmentMode(t *testing.T) {
 	}
 }
 
+type recordingEmailSender struct {
+	recipients []string
+	subjects   []string
+}
+
+func (s *recordingEmailSender) Send(_ context.Context, toEmail, subject, _ string) (string, error) {
+	s.recipients = append(s.recipients, toEmail)
+	s.subjects = append(s.subjects, subject)
+	return "mail-" + toEmail, nil
+}
+
+func TestRedirectEmailSenderRoutesToTestRecipients(t *testing.T) {
+	base := &recordingEmailSender{}
+	sender := NewRedirectEmailSender(base, []string{"asoyohvick@gmail.com", "oumaasoyoh@gmail.com"})
+	id, err := sender.Send(context.Background(), "real-user@example.com", "Verify your UBuild email", "<p>Verify</p>")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id != "mail-asoyohvick@gmail.com,mail-oumaasoyoh@gmail.com" {
+		t.Fatalf("id=%q", id)
+	}
+	if len(base.recipients) != 2 || base.recipients[0] != "asoyohvick@gmail.com" || base.recipients[1] != "oumaasoyoh@gmail.com" {
+		t.Fatalf("recipients=%v", base.recipients)
+	}
+	if len(base.subjects) != 2 || base.subjects[0] != "Verify your UBuild email" {
+		t.Fatalf("subjects=%v", base.subjects)
+	}
+}
+
+func TestRedirectEmailSenderPreservesRecipientWithoutOverride(t *testing.T) {
+	base := &recordingEmailSender{}
+	sender := NewRedirectEmailSender(base, nil)
+	id, err := sender.Send(context.Background(), "real-user@example.com", "Verify", "<p>Verify</p>")
+	if err != nil || id != "mail-real-user@example.com" {
+		t.Fatalf("id=%q err=%v", id, err)
+	}
+	if len(base.recipients) != 1 || base.recipients[0] != "real-user@example.com" {
+		t.Fatalf("recipients=%v", base.recipients)
+	}
+}
+
+type recordingSMSSender struct {
+	recipients []string
+	messages   []string
+}
+
+func (s *recordingSMSSender) Send(_ context.Context, toPhone, message string) (string, error) {
+	s.recipients = append(s.recipients, toPhone)
+	s.messages = append(s.messages, message)
+	return "sms-" + toPhone, nil
+}
+
+func TestRedirectSMSSenderRoutesToTestRecipients(t *testing.T) {
+	base := &recordingSMSSender{}
+	sender := NewRedirectSMSSender(base, []string{"0799619641"})
+	id, err := sender.Send(context.Background(), "+254700000000", "Your UBuild verification code is 123456")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id != "sms-0799619641" {
+		t.Fatalf("id=%q", id)
+	}
+	if len(base.recipients) != 1 || base.recipients[0] != "0799619641" {
+		t.Fatalf("recipients=%v", base.recipients)
+	}
+	if len(base.messages) != 1 || !strings.Contains(base.messages[0], "123456") {
+		t.Fatalf("messages=%v", base.messages)
+	}
+}
+
+func TestRedirectSMSSenderPreservesRecipientWithoutOverride(t *testing.T) {
+	base := &recordingSMSSender{}
+	sender := NewRedirectSMSSender(base, nil)
+	id, err := sender.Send(context.Background(), "+254700000000", "code")
+	if err != nil || id != "sms-+254700000000" {
+		t.Fatalf("id=%q err=%v", id, err)
+	}
+	if len(base.recipients) != 1 || base.recipients[0] != "+254700000000" {
+		t.Fatalf("recipients=%v", base.recipients)
+	}
+}
+
 func TestTokenGenerationAndHashing(t *testing.T) {
 	otp, err := GenerateOTP()
 	if err != nil || len(otp) != 6 {

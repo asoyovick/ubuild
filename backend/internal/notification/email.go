@@ -88,5 +88,35 @@ func (s *ResendSender) client() *http.Client {
 	return &http.Client{Timeout: 10 * time.Second}
 }
 
+// RedirectEmailSender routes every email to the configured test recipients.
+// When no recipients are configured it delegates to the wrapped sender.
+type RedirectEmailSender struct {
+	Sender     EmailSender
+	Recipients []string
+}
+
+func NewRedirectEmailSender(sender EmailSender, recipients []string) *RedirectEmailSender {
+	return &RedirectEmailSender{Sender: sender, Recipients: recipients}
+}
+
+func (s *RedirectEmailSender) Send(ctx context.Context, toEmail, subject, htmlBody string) (string, error) {
+	if s == nil || s.Sender == nil {
+		return "", ErrChannelDisabled
+	}
+	if len(s.Recipients) == 0 {
+		return s.Sender.Send(ctx, toEmail, subject, htmlBody)
+	}
+	ids := make([]string, 0, len(s.Recipients))
+	for _, recipient := range s.Recipients {
+		id, err := s.Sender.Send(ctx, recipient, subject, htmlBody)
+		if err != nil {
+			return "", err
+		}
+		ids = append(ids, id)
+	}
+	return strings.Join(ids, ","), nil
+}
+
 var _ EmailSender = (*ResendSender)(nil)
 var _ EmailSender = (*LogEmailSender)(nil)
+var _ EmailSender = (*RedirectEmailSender)(nil)

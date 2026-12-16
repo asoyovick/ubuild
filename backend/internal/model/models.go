@@ -1,16 +1,17 @@
 package model
 
 type User struct {
-	ID            string            `json:"id"`
-	Name          string            `json:"name"`
-	Email         string            `json:"email"`
-	Phone         *string           `json:"phone"`
-	AccountType   string            `json:"accountType"`
-	ProfileRole   *string           `json:"profileRole"`
-	Memberships   []UserMembership  `json:"memberships"`
-	Verification  *UserVerification `json:"verification,omitempty"`
-	EmailVerified bool              `json:"emailVerified"`
-	PhoneVerified bool              `json:"phoneVerified"`
+	ID                  string            `json:"id"`
+	Name                string            `json:"name"`
+	Email               string            `json:"email"`
+	Phone               *string           `json:"phone"`
+	VerificationChannel *string           `json:"verificationChannel"`
+	AccountType         string            `json:"accountType"`
+	ProfileRole         *string           `json:"profileRole"`
+	Memberships         []UserMembership  `json:"memberships"`
+	Verification        *UserVerification `json:"verification,omitempty"`
+	EmailVerified       bool              `json:"emailVerified"`
+	PhoneVerified       bool              `json:"phoneVerified"`
 }
 
 // UserMembership is the intentionally narrow membership projection returned
@@ -75,17 +76,19 @@ type Task struct {
 }
 
 type Milestone struct {
-	ID                string `json:"id"`
-	ProjectID         string `json:"projectId"`
-	EngagementID      string `json:"engagementId"`
-	ConstructionStage string `json:"constructionStage"`
-	Title             string `json:"title"`
-	Description       string `json:"description"`
-	Status            string `json:"status"`
-	DueAt             string `json:"dueAt"`
-	CreatedBy         string `json:"createdBy"`
-	CreatedAt         string `json:"createdAt"`
-	UpdatedAt         string `json:"updatedAt"`
+	ID                string  `json:"id"`
+	ProjectID         string  `json:"projectId"`
+	EngagementID      string  `json:"engagementId"`
+	ConstructionStage string  `json:"constructionStage"`
+	Title             string  `json:"title"`
+	Description       string  `json:"description"`
+	Status            string  `json:"status"`
+	DueAt             string  `json:"dueAt"`
+	CreatedBy         string  `json:"createdBy"`
+	CreatedAt         string  `json:"createdAt"`
+	UpdatedAt         string  `json:"updatedAt"`
+	AmountCents       *int64  `json:"amountCents,omitempty"`
+	EscrowStatus      *string `json:"escrowStatus,omitempty"`
 }
 
 type BudgetItem struct {

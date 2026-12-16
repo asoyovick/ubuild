@@ -59,7 +59,9 @@ func registerUnverifiedTest(h http.Handler, t *testing.T, email, role string) (*
 
 func registerRawTest(h http.Handler, t *testing.T, email, role string) (*http.Cookie, string) {
 	t.Helper()
-	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Test User", "email": email, "role": role, "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	// Test fixtures choose email explicitly so professional registrations satisfy
+	// the channel-selection requirement and gated requests remain deterministic.
+	res := call(h, "POST", "/api/auth/register", map[string]string{"name": "Test User", "email": email, "role": role, "verificationChannel": "email", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
 	if res.Code != 201 {
 		t.Fatalf("register: status=%d body=%s", res.Code, res.Body.String())
 	}
@@ -100,7 +102,7 @@ func TestRegistrationValidationDuplicateAndRole(t *testing.T) {
 	if err := db.QueryRow(`SELECT count(*) FROM pragma_table_info('users') WHERE name='confirmPassword'`).Scan(&confirmationColumn); err != nil || confirmationColumn != 0 {
 		t.Fatal("password confirmation must not be persisted")
 	}
-	dupe := call(h, "POST", "/api/auth/register", map[string]string{"name": "Test User", "email": " user@example.test ", "role": "ENGINEER", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
+	dupe := call(h, "POST", "/api/auth/register", map[string]string{"name": "Test User", "email": " user@example.test ", "role": "ENGINEER", "verificationChannel": "email", "password": "correct-horse-battery", "confirmPassword": "correct-horse-battery"}, nil)
 	if dupe.Code != 409 {
 		t.Fatalf("duplicate status=%d", dupe.Code)
 	}
